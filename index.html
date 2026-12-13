@@ -839,20 +839,28 @@ function setProfileColor(color){$('profileBackgroundColor').value=color;document
 function showProfileEditor(){
  const colors=['#24163a','#30204f','#3b245e','#18334a','#24483f','#593047','#30343d','#7040a0'];
  const swatches=colors.map(color=>'<button type="button" class="profile-color" data-profile-color="'+color+'" onclick="setProfileColor(\''+color+'\')" style="width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:'+color+'"></button>').join('');
- showModal('<h3>Редактировать профиль</h3><label>Имя профиля</label><input id="profileDisplayName" maxlength="40" placeholder="Твоё имя"><label>Аватарка</label><input id="profileAvatarFile" type="file" accept="image/*"><label>Баннер профиля</label><input id="profileBannerFile" type="file" accept="image/*"><label>Цвет фона профиля</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px">'+swatches+'</div><input id="profileBackgroundColor" type="hidden" value="#24163a"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveProfileEditor()">Сохранить</button></div>');
+ showModal('<h3>Редактировать профиль</h3><label>Имя профиля</label><input id="profileDisplayName" maxlength="40" placeholder="Твоё имя"><label>Username</label><input id="profileUsername" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="например, valera"><p class="chat-preview">Только латинские буквы, цифры и _. От 3 до 24 символов. Твой адрес: spiretmod/@username</p><label>Аватарка</label><input id="profileAvatarFile" type="file" accept="image/*"><label>Баннер профиля</label><input id="profileBannerFile" type="file" accept="image/*"><label>Цвет фона профиля</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px">'+swatches+'</div><input id="profileBackgroundColor" type="hidden" value="#24163a"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveProfileEditor()">Сохранить</button></div>');
  $('profileDisplayName').value=$('profileName').textContent.replace(/[✓✔☑️]/g,'').trim();
+ $('profileUsername').value=(window.currentProfileUsername||'').replace(/^@/,'');
 }
 async function saveProfileEditor(){
  try{
-  const displayName=$('profileDisplayName').value.trim();if(!displayName)return toast('Укажи имя профиля');
+  const displayName=$('profileDisplayName').value.trim();
+  const username=$('profileUsername').value.trim().toLowerCase().replace(/^@/,'');
+  if(!displayName)return toast('Укажи имя профиля');
+  if(!/^[a-z][a-z0-9_]{2,23}$/.test(username))return toast('Username: 3–24 символа, латиница, цифры и _. Начни с буквы.');
   const avatarFile=$('profileAvatarFile').files[0],bannerFile=$('profileBannerFile').files[0];
   let avatarUrl=null,bannerUrl=null;
   if(avatarFile)avatarUrl=await uploadMedia(avatarFile,'profile');
   if(bannerFile)bannerUrl=await uploadMedia(bannerFile,'profile');
-  const update={display_name:displayName,profile_background:$('profileBackgroundColor').value};
+  const update={display_name:displayName,username,profile_background:$('profileBackgroundColor').value};
   if(avatarUrl)update.avatar_url=avatarUrl;if(bannerUrl)update.banner_url=bannerUrl;
   const {error}=await supabaseClient.from('profiles').update(update).eq('id',currentUser.id);
-  if(error)throw error;
+  if(error){
+   if(error.code==='23505')throw new Error('Этот username уже занят. Попробуй другой.');
+   if(error.code==='23514')throw new Error('Username должен содержать 3–24 символа: латиница, цифры и _.');
+   throw error;
+  }
   closeModal();await updateProfile();toast('Профиль обновлён 💜');
  }catch(e){toast('Не удалось обновить профиль: '+e.message);}
 }
@@ -907,12 +915,13 @@ async function saveRoomSettings(){
 
 async function updateProfile(){
  if(!currentUser)return;
- let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a';
- const {data}=await supabaseClient.from('profiles').select('display_name,avatar_url,banner_url,profile_background').eq('id',currentUser.id).maybeSingle();
- if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
+ let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='';
+ const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background').eq('id',currentUser.id).maybeSingle();
+ if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
+ window.currentProfileUsername=username;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'');
- $('profileEmail').textContent=currentUser.email||'';
+ $('profileEmail').textContent=username?'@'+username:'Username не задан';
  $('profileAvatar').textContent=shortName(displayName);
  let signedAvatar='';try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){}
  $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
@@ -951,7 +960,7 @@ async function searchUsers(query){
  clearTimeout(searchTimer);const q=query.trim();if(q.length<2){$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>';return;}
  searchTimer=setTimeout(async()=>{
   if(!currentUser)return;$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Ищем пользователей…</div>';
-  const {data,error}=await supabaseClient.rpc('search_spiret_users',{search_text:q});
+  const {data,error}=await supabaseClient.rpc('search_spiret_users',{search_text:q.replace(/^@/,'')});
   if(error){$('userResults').textContent='Ошибка поиска: '+error.message;return;}
   $('userResults').innerHTML=(data||[]).map(u=>'<div class="chat-row"><div class="avatar">'+escapeHtml(shortName(u.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(u.display_name)+'</div><div class="chat-preview">'+escapeHtml(u.username?'@'+u.username:'Пользователь SpiretMod')+'</div></div><button class="secondary-btn select-user-btn" data-user-id="'+escapeHtml(u.id)+'">'+(selectedUsers.has(u.id)?'✓ Выбран':'В группу')+'</button><button class="secondary-btn direct-chat-btn" data-user-id="'+escapeHtml(u.id)+'">Чат</button></div>').join('')||'<div class="chat-preview" style="padding:12px">Никого не нашли.</div>';
  },300);
