@@ -775,7 +775,71 @@ async function logout() {
   setAuthMode('login');
   toast('Ты вышел из аккаунта');
 }
+
+let selectedUsers = new Map();
+let activeRoom = null;
+let isSpiretOwner = false;
+const REACTION_EMOJIS = ['❤️','🔥','👍','😂','😮','😢','👏','🎉'];
+
+async function loadChannels(){
+ const box=$('channelList'); if(!box)return;
+ const {data,error}=await supabaseClient.rpc('get_spiret_channels');
+ if(error){box.textContent='Не удалось загрузить каналы';return;}
+ box.innerHTML=(data||[]).map(c=>'<div class="channel-row"><div class="avatar">'+(c.avatar_url?'<img src="'+escapeHtml(c.avatar_url)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+(c.title==='SPIRET'?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>').join('')||'<div class="chat-preview">Каналов пока нет.</div>';
+}
+function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
+function closeModal(){$('modalBackdrop').classList.remove('open');}
+function openCreateMenu(){
+ showModal('<h3>Создать в SpiretMod</h3><button class="primary-btn" style="width:100%;margin-bottom:10px" onclick="openCreateRoom(false)">＋ Групповой чат</button>'+(isSpiretOwner?'<button class="primary-btn" style="width:100%" onclick="openCreateRoom(true)">▣ Создать канал</button>':'')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button></div>');
+}
+function openCreateRoom(channel){
+ showModal('<h3>'+(channel?'Новый канал':'Новый групповой чат')+'</h3><label>Название</label><input id="newRoomTitle" maxlength="60" placeholder="Название"><label>Описание</label><textarea id="newRoomDescription" rows="2" placeholder="Описание (необязательно)"></textarea>'+(channel?'<p class="chat-preview">Публичный канал — пользователи смогут подписываться.</p>':'<p class="chat-preview">Выбрано участников: '+selectedUsers.size+'. Отметь людей кнопкой «В группу» в поиске контактов.</p>')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="createRoomNow('+channel+')">Создать</button></div>');
+}
+async function createRoomNow(channel){
+ const title=$('newRoomTitle').value.trim(),description=$('newRoomDescription').value.trim();
+ if(!title)return toast('Введи название');
+ if(!channel&&!selectedUsers.size)return toast('Выбери участников во вкладке Контакты');
+ const {data:id,error}=await supabaseClient.rpc('create_spiret_room',{p_title:title,p_is_channel:channel,p_member_ids:Array.from(selectedUsers.keys())});
+ if(error)return toast('Не удалось создать: '+error.message);
+ if(description)await supabaseClient.from('conversations').update({description}).eq('id',id).eq('created_by',currentUser.id);
+ selectedUsers.clear();closeModal();await loadConversations();await loadChannels();await openChat(id,title);toast(channel?'Канал создан':'Групповой чат создан');
+}
+async function uploadMedia(file,folder){
+ if(!file||!file.type.startsWith('image/'))throw new Error('Выбери изображение');
+ if(file.size>10*1024*1024)throw new Error('Максимальный размер — 10 МБ');
+ const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
+ const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+ const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;
+ return supabaseClient.storage.from('spiret-media').getPublicUrl(path).data.publicUrl;
+}
+async function sendPhoto(file){
+ if(!file||!activeConversationId||!currentUser)return;
+ try{toast('Загружаем фото…');const url=await uploadMedia(file,'messages');
+ const {error}=await supabaseClient.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content:'📷 Фото',image_url:url});
+ if(error)throw error;await loadMessages();await loadConversations();toast('Фото отправлено 💜');
+ }catch(e){toast('Не удалось отправить фото: '+e.message);}
+}
+async function toggleReaction(messageId,emoji){
+ const own=(currentMessages.find(m=>m.id===messageId)?.reactions||[]).find(r=>r.user_id===currentUser.id&&r.emoji===emoji);
+ const result=own?await supabaseClient.from('message_reactions').delete().eq('id',own.id):await supabaseClient.from('message_reactions').insert({message_id:messageId,user_id:currentUser.id,emoji});
+ if(result.error){toast('Реакция не сохранилась: '+result.error.message);return;} await loadMessages();
+}
+async function showRoomSettings(){
+ if(!activeRoom||activeRoom.created_by!==currentUser.id){toast('Управлять может создатель чата');return;}
+ const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
+ showModal('<h3>'+(activeRoom.is_channel?'Управление каналом':'Управление чатом')+'</h3><label>Название</label><input id="editRoomTitle" maxlength="60" value="'+escapeHtml(activeRoom.title||'')+'"><label>Описание</label><textarea id="editRoomDescription" rows="3">'+escapeHtml(activeRoom.description||'')+'</textarea><p class="chat-preview">'+(members||[]).length+(activeRoom.is_channel?' подписчиков':' участников')+'</p><label>Аватарка из галереи</label><input id="roomAvatarFile" type="file" accept="image/*"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveRoomSettings()">Сохранить</button></div>');
+}
+async function saveRoomSettings(){
+ try{let avatar=activeRoom.avatar_url||null;const file=$('roomAvatarFile').files[0];if(file)avatar=await uploadMedia(file,'rooms');
+ const {error}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:activeConversationId,p_title:$('editRoomTitle').value.trim(),p_description:$('editRoomDescription').value.trim(),p_avatar_url:avatar});
+ if(error)throw error;closeModal();await loadConversations();await loadChannels();await openChat(activeConversationId,activeRoom.title);toast('Изменения сохранены');
+ }catch(e){toast('Не удалось сохранить: '+e.message);}
+}
+
 document.addEventListener('click', function(event) {
+  const channelButton=event.target.closest('.channel-open'); if(channelButton){openChat(channelButton.dataset.id,channelButton.dataset.title);return;}
+  const selectButton=event.target.closest('.select-user-btn'); if(selectButton){const id=selectButton.dataset.userId;if(selectedUsers.has(id)){selectedUsers.delete(id);selectButton.textContent='В группу';}else{selectedUsers.set(id,true);selectButton.textContent='✓ Выбран';}return;}
   const directButton = event.target.closest('.direct-chat-btn');
   if (directButton) {
     event.preventDefault();
@@ -785,6 +849,10 @@ document.addEventListener('click', function(event) {
   const chatRow = event.target.closest('.chat-open');
   if (chatRow) openChat(chatRow.dataset.chatId, chatRow.dataset.chatTitle);
 });
+$('createFab').addEventListener('click',openCreateMenu);
+$('photoPickBtn').addEventListener('click',()=>$('photoInput').click());
+$('photoInput').addEventListener('change',function(){const file=this.files[0];if(file)sendPhoto(file);this.value='';});
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
 $('authForm').addEventListener('submit', function(event) {
   event.preventDefault();
   setAuthStatus('Форма отправлена. Подготавливаем запрос…');
