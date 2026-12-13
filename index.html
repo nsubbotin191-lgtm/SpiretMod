@@ -799,9 +799,9 @@ async function createRoomNow(channel){
  const title=$('newRoomTitle').value.trim(),description=$('newRoomDescription').value.trim();
  if(!title)return toast('Введи название');
  if(!channel&&!selectedUsers.size)return toast('Выбери участников во вкладке Контакты');
- const {data:id,error}=await supabaseClient.rpc('create_spiret_room',{p_title:title,p_is_channel:channel,p_member_ids:Array.from(selectedUsers.keys())});
+ const {data:id,error}=await supabaseClient.rpc('create_spiret_room',{p_title:title,p_is_channel:channel,p_member_ids:Array.from(selectedUsers.keys()),p_description:description});
  if(error)return toast('Не удалось создать: '+error.message);
- if(description)await supabaseClient.from('conversations').update({description}).eq('id',id).eq('created_by',currentUser.id);
+ 
  selectedUsers.clear();closeModal();await loadConversations();await loadChannels();await openChat(id,title);toast(channel?'Канал создан':'Групповой чат создан');
 }
 async function uploadMedia(file,folder){
@@ -910,7 +910,7 @@ async function loadMessages(){
 function renderMessages(){
  const box=$('messages');box.innerHTML='';
  currentMessages.forEach(m=>{
-  const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
+  const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
   if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
   if(m.image_url){const img=document.createElement('img');img.src=m.image_url;img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
   const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
