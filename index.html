@@ -244,10 +244,10 @@ button{cursor:pointer;color:inherit}
  display:flex;gap:9px;padding:12px;
  background:#130d20;border-top:1px solid var(--line);
 }
-.message-input input{
- flex:1;min-width:0;border:1px solid var(--line);
- border-radius:15px;background:#211832;color:white;padding:13px;
- outline:none;
+.message-input textarea{
+ flex:1;min-width:0;min-height:48px;max-height:140px;resize:none;overflow-y:auto;
+ border:1px solid var(--line);border-radius:15px;background:#211832;color:white;
+ padding:13px;outline:none;font:inherit;line-height:1.4;white-space:pre-wrap;
 }
 .toast{
  position:fixed;z-index:99;bottom:105px;left:50%;
@@ -260,7 +260,7 @@ button{cursor:pointer;color:inherit}
  #app{max-width:520px;margin:auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
  .bottom-nav{left:50%;right:auto;width:520px;transform:translateX(-50%)}
 }
-.fab{position:fixed;right:22px;bottom:88px;z-index:25;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#bd8aff,#7538e8);font-size:30px}.modal-backdrop{position:fixed;inset:0;z-index:80;background:#07040dcc;display:none;align-items:flex-end;padding:16px}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:490px;background:#1a1229;border:1px solid var(--line);border-radius:24px;padding:20px;max-height:85vh;overflow:auto}.modal-card input,.modal-card textarea{width:100%;margin:7px 0 12px;padding:13px;border-radius:13px;background:#100b1c;border:1px solid #493765;color:white}.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions>*{flex:1}.verified{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:#3199ff;color:white;font-size:11px}.chat-photo{max-width:220px;max-height:240px;display:block;border-radius:12px;margin-top:5px}.react-picker{display:none;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff20}.message.reactions-open .react-picker{display:flex}.message-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.react-picker button,.react-chip{border:1px solid #ffffff24;background:#100b1c99;border-radius:14px;padding:6px 9px;font-size:13px}.react-chip{background:#24163a;border-color:#a875ef66}.message{touch-action:pan-y}.message.reactions-open{outline:1px solid #a875ef55}#photoInput{display:none}
+.fab{position:fixed;right:22px;bottom:88px;z-index:25;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#bd8aff,#7538e8);font-size:30px}.modal-backdrop{position:fixed;inset:0;z-index:80;background:#07040dcc;display:none;align-items:flex-end;padding:16px}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:490px;background:#1a1229;border:1px solid var(--line);border-radius:24px;padding:20px;max-height:85vh;overflow:auto}.modal-card input,.modal-card textarea{width:100%;margin:7px 0 12px;padding:13px;border-radius:13px;background:#100b1c;border:1px solid #493765;color:white}.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions>*{flex:1}.verified{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:#3199ff;color:white;font-size:11px}.chat-photo{max-width:220px;max-height:240px;display:block;border-radius:12px;margin-top:5px}.react-picker{display:none;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff20}.message.reactions-open .react-picker{display:flex}.message-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.react-picker button,.react-chip{border:1px solid #ffffff24;background:#100b1c99;border-radius:14px;padding:6px 9px;font-size:13px}.react-chip{background:#24163a;border-color:#a875ef66}.message{touch-action:pan-y;white-space:pre-wrap}.message-actions{display:flex;gap:8px;margin-top:8px}.message-actions button{border:1px solid #ffffff24;background:#100b1c99;color:#d9c4ff;border-radius:10px;padding:5px 9px;font-size:11px}.message-actions button.delete{color:#ff9baf}.message.reactions-open{outline:1px solid #a875ef55}#photoInput{display:none}
 </style>
 </head>
 <body>
@@ -458,7 +458,7 @@ button{cursor:pointer;color:inherit}
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
-  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><input id="messageInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary-btn" onclick="sendMessage()">➤</button></div>
+  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
@@ -920,6 +920,12 @@ function renderMessages(){
     Object.entries(counts).forEach(([emoji,n])=>{const x=document.createElement('button');x.className='react-chip';x.textContent=emoji+' '+n;x.onclick=()=>toggleReaction(m.id,emoji);tools.appendChild(x);});
     b.appendChild(tools);
    }
+   if(m.sender_id===currentUser.id){
+    const actions=document.createElement('div');actions.className='message-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.onclick=()=>editMessage(m.id);
+    const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Удалить';del.onclick=()=>deleteMessage(m.id);
+    actions.append(edit,del);b.appendChild(actions);
+   }
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
@@ -928,12 +934,25 @@ function renderMessages(){
   });box.scrollTop=box.scrollHeight;
 }
 
+async function editMessage(messageId){
+ const message=currentMessages.find(m=>m.id===messageId);if(!message||message.sender_id!==currentUser.id)return;
+ const next=window.prompt('Изменить сообщение',message.content||'');if(next===null)return;
+ if(!next.trim()&&!message.image_url){toast('Пустое сообщение нельзя сохранить');return;}
+ const {error}=await supabaseClient.from('messages').update({content:next}).eq('id',messageId).eq('sender_id',currentUser.id);
+ if(error){toast('Не удалось изменить: '+error.message);return;}await loadMessages();await loadConversations();toast('Сообщение изменено');
+}
+async function deleteMessage(messageId){
+ const message=currentMessages.find(m=>m.id===messageId);if(!message||message.sender_id!==currentUser.id)return;
+ if(!window.confirm('Удалить это сообщение?'))return;
+ const {error}=await supabaseClient.from('messages').delete().eq('id',messageId).eq('sender_id',currentUser.id);
+ if(error){toast('Не удалось удалить: '+error.message);return;}await loadMessages();await loadConversations();toast('Сообщение удалено');
+}
 async function sendMessage(){
  const input=$('messageInput'),content=input.value.trim();
  if(!content||!activeConversationId||!currentUser||activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id)return;
  input.disabled=true;const {error}=await supabaseClient.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content});
  input.disabled=!!(activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id);
- if(error){toast('Не удалось отправить: '+error.message);return;}input.value='';await loadMessages();await loadConversations();
+ if(error){toast('Не удалось отправить: '+error.message);return;}input.value='';input.style.height='48px';await loadMessages();await loadConversations();
 }
 
 document.addEventListener('click', function(event) {
