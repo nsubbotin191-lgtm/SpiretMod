@@ -1031,16 +1031,13 @@ async function startApp() {
     if (error) throw error;
     if (data.session?.user) {
       currentUser = data.session.user;
+      await completeMfaIfRequired();
       await enterApp();
     }
   } catch (error) {
     toast('Не удалось подключиться к серверу: ' + friendlyAuthError(error));
   }
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (event === 'SIGNED_IN' && session?.user && currentUser?.id !== session.user.id) {
-      currentUser = session.user;
-      await enterApp();
-    }
     if (event === 'SIGNED_OUT') {
       currentUser = null;
       $('app').style.display = 'none';
