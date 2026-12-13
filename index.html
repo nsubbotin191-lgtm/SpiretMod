@@ -193,7 +193,7 @@ button{cursor:pointer;color:inherit}
 .auth-submit{width:100%;margin-top:16px}
 .auth-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:22px}
 .hidden{display:none!important}
-.profile-head{text-align:center;padding:0 20px 25px;position:relative;overflow:hidden;border-radius:0 0 24px 24px}.profile-banner{height:142px;margin:0 -20px;background:linear-gradient(135deg,#56328b,#24163a);background-size:cover;background-position:center;border-bottom:1px solid var(--line)}.profile-avatar{position:relative;margin-top:-48px;border:4px solid var(--bg)}
+.profile-head{text-align:center;padding:0 20px 25px;position:relative;overflow:hidden;border-radius:0 0 24px 24px;background:#24163a}.profile-banner{position:absolute;inset:0;height:100%;margin:0 -20px;background:linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),linear-gradient(135deg,#56328b,#24163a);background-size:cover;background-position:center;z-index:0}.profile-head>*:not(.profile-banner){position:relative;z-index:1}.profile-avatar{margin-top:110px;border:4px solid var(--bg)}
 .profile-avatar{
  width:100px;height:100px;border-radius:34px;
  margin:0 auto 15px;display:grid;place-items:center;
@@ -840,7 +840,7 @@ function showProfileEditor(){
  const colors=['#24163a','#30204f','#3b245e','#18334a','#24483f','#593047','#30343d','#7040a0'];
  const swatches=colors.map(color=>'<button type="button" class="profile-color" data-profile-color="'+color+'" onclick="setProfileColor(\''+color+'\')" style="width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:'+color+'"></button>').join('');
  showModal('<h3>Редактировать профиль</h3><label>Имя профиля</label><input id="profileDisplayName" maxlength="40" placeholder="Твоё имя"><label>Аватарка</label><input id="profileAvatarFile" type="file" accept="image/*"><label>Баннер профиля</label><input id="profileBannerFile" type="file" accept="image/*"><label>Цвет фона профиля</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px">'+swatches+'</div><input id="profileBackgroundColor" type="hidden" value="#24163a"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveProfileEditor()">Сохранить</button></div>');
- $('profileDisplayName').value=$('profileName').textContent.trim();
+ $('profileDisplayName').value=$('profileName').textContent.replace(/[✓✔☑️]/g,'').trim();
 }
 async function saveProfileEditor(){
  try{
@@ -909,7 +909,7 @@ async function updateProfile(){
  if(!currentUser)return;
  let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a';
  const {data}=await supabaseClient.from('profiles').select('display_name,avatar_url,banner_url,profile_background').eq('id',currentUser.id).maybeSingle();
- if(data?.display_name)displayName=data.display_name;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
+ if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'');
  $('profileEmail').textContent=currentUser.email||'';
@@ -919,7 +919,7 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
  $('profileAvatar').style.backgroundColor=profileBackground;
  let signedBanner='';try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){}
- $('profileBanner').style.backgroundImage=signedBanner?'url("'+signedBanner.replace(/"/g,'')+'")':'';
+ $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
 }
 async function enterApp(){
