@@ -576,6 +576,30 @@ body{background:#07050d}
 #homePage .stories,#homePage>.section-title:first-of-type{display:none!important}
 #homePage .search-wrap{padding-bottom:18px}
 
+
+/* SPIRET PRO identity */
+.spiret-pro-star{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;vertical-align:middle;font-size:.78em;font-weight:900;color:#e3c2ff;text-shadow:0 0 5px #fff,0 0 12px #b56cff,0 0 24px #8e3dff;animation:spiretProPulse 2.2s ease-in-out infinite,spiretProTurn 7s linear infinite}
+@keyframes spiretProPulse{0%,100%{filter:drop-shadow(0 0 3px #a95aff);transform:scale(1)}50%{filter:drop-shadow(0 0 10px #d5a4ff);transform:scale(1.16)}}
+@keyframes spiretProTurn{to{rotate:360deg}}
+.pro-entry-card{display:flex;align-items:center;gap:14px;margin:17px 18px;padding:15px;border-radius:22px;border:1px solid #c18aff55;background:linear-gradient(115deg,rgba(86,39,133,.48),rgba(22,14,34,.96));box-shadow:inset 0 1px #ffffff20,0 10px 28px #0004,0 0 22px #a64cff17;cursor:pointer}
+.pro-entry-icon{flex:0 0 49px;width:49px;height:49px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#d9b3ff,#8e43e8 60%,#4a1b89);box-shadow:inset 0 1px #fff8,0 0 20px #a34dff66;color:white;font-size:30px}
+.pro-entry-icon span{animation:spiretProPulse 2.2s ease-in-out infinite,spiretProTurn 7s linear infinite}
+.pro-entry-copy{flex:1;min-width:0}
+.pro-entry-kicker,.pro-modal-kicker{font-size:9px;letter-spacing:1.7px;color:#d9baff}
+.pro-entry-title{font-size:16px;font-weight:800;letter-spacing:.7px;margin:3px 0}
+.pro-entry-sub{font-size:11px;color:#b8a8ca;line-height:1.35}
+.pro-entry-arrow{font-size:26px;color:#d9baff}
+.pro-modal{text-align:center}
+.pro-modal-star{width:76px;height:76px;margin:0 auto 13px;border-radius:25px;display:grid;place-items:center;font-size:48px;color:white;background:linear-gradient(145deg,#d9b3ff,#8e43e8 60%,#4a1b89);box-shadow:inset 0 1px #fff8,0 0 30px #a34dff77;animation:spiretProPulse 2.2s ease-in-out infinite}
+.pro-modal h2{margin:4px 0 8px;font-size:27px;letter-spacing:1px}.pro-modal h2 span{color:#c28aff}
+.pro-modal-lead{font-size:12px;line-height:1.5;color:#bbaacb;margin:0 0 17px}
+.pro-feature-list{display:grid;gap:10px;text-align:left;padding:15px;border-radius:17px;background:#ffffff08;border:1px solid #ffffff12;font-size:12px;line-height:1.4}
+.pro-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 0}
+.pro-plan b{font-size:12px;display:block}.pro-plan small{font-size:10px;color:#a99bb8;display:block;margin-top:4px}.pro-plan strong{font-size:12px;color:#d4adff;white-space:nowrap}
+.pro-status{padding:10px;border-radius:13px;background:#ffffff0a;color:#c5b5d5;font-size:11px;margin-bottom:12px}
+.pro-status.active{background:#7c44bb24;color:#e0c3ff;border:1px solid #bd8aff55}
+.pro-modal .primary-btn{width:100%;opacity:.85}
+
 </style>
 </head>
 <body>
@@ -676,6 +700,11 @@ body{background:#07050d}
       <div style="margin-top:18px">
         <button class="secondary-btn" onclick="showProfileEditor()">Изменить профиль</button>
       </div>
+    </div>
+    <div class="pro-entry-card" onclick="showSpiretPro()">
+      <div class="pro-entry-icon"><span>✦</span></div>
+      <div class="pro-entry-copy"><div class="pro-entry-kicker">ЭКСКЛЮЗИВНЫЙ СТАТУС</div><div class="pro-entry-title">SPIRET PRO</div><div class="pro-entry-sub" id="proEntrySubtitle">Анимированная звезда и премиум-возможности</div></div>
+      <div class="pro-entry-arrow">›</div>
     </div>
     <div class="feature-card">
       <div class="feature-label">МОЁ ПРОСТРАНСТВО</div>
@@ -1206,14 +1235,21 @@ async function saveRoomSettings(){
 }
 
 
+
+function showSpiretPro(){
+ const active=!!window.currentProfileIsPro;
+ const content='<div class="pro-modal"><div class="pro-modal-star">✦</div><div class="pro-modal-kicker">ЭКСКЛЮЗИВНЫЙ СТАТУС</div><h2>SPIRET <span>PRO</span></h2><p class="pro-modal-lead">Больше индивидуальности. Больше возможностей. Твой особый статус в SpiretMod.</p><div class="pro-feature-list"><div>✦ Анимированная фиолетовая звезда рядом с именем</div><div>✦ Эксклюзивные темы и оформление профиля</div><div>✦ Уникальные PRO-эмодзи и реакции</div><div>✦ Расширенные лимиты и дополнительные настройки</div><div>✦ Ранний доступ к новым функциям</div></div><div class="pro-plan"><div><b>Ежемесячная подписка</b><small>Без пробного периода · отмена по правилам платёжного сервиса</small></div><strong>Цена скоро</strong></div><div class="pro-status '+(active?'active':'')+'">'+(active?'✦ Твоя подписка активна':'Подписка и оплата скоро появятся')+'</div><button class="primary-btn" type="button" onclick="toast(\'Платёжная система SPIRET PRO пока подключается\')">'+(active?'Ты уже в PRO':'Скоро оформить подписку')+'</button></div>';
+ showModal(content);
+}
 async function updateProfile(){
  if(!currentUser)return;
- let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='';
- const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background').eq('id',currentUser.id).maybeSingle();
- if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
- window.currentProfileUsername=username;
+ let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='',isPro=false;
+ const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background,is_pro').eq('id',currentUser.id).maybeSingle();
+ if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;isPro=!!data?.is_pro;
+ window.currentProfileUsername=username;window.currentProfileIsPro=isPro;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
- $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'');
+ $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="spiret-pro-star" title="SPIRET PRO">✦</span>':'');
+ const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
  $('profileAvatar').textContent=shortName(displayName);
  let signedAvatar='';try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){}
