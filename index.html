@@ -354,40 +354,7 @@ button{cursor:pointer;color:inherit}
     </div>
 
     <div class="section-title">Сообщения</div>
-    <div class="chat-list" id="chatList">
-      <div class="chat-row" onclick="openChat('Alex','A')">
-        <div class="avatar">A</div>
-        <div class="chat-info">
-          <div class="chat-name">Alex Morgan</div>
-          <div class="chat-preview">Привет! Как дела?</div>
-        </div>
-        <div class="chat-meta">21:45<div class="unread">2</div></div>
-      </div>
-      <div class="chat-row" onclick="openChat('Mia','M')">
-        <div class="avatar">M</div>
-        <div class="chat-info">
-          <div class="chat-name">Mia Rose</div>
-          <div class="chat-preview">Отправила тебе фотографию</div>
-        </div>
-        <div class="chat-meta">20:18</div>
-      </div>
-      <div class="chat-row" onclick="openChat('Daniel','D')">
-        <div class="avatar">D</div>
-        <div class="chat-info">
-          <div class="chat-name">Daniel</div>
-          <div class="chat-preview">Увидимся завтра 👋</div>
-        </div>
-        <div class="chat-meta">Вчера</div>
-      </div>
-      <div class="chat-row" onclick="openChat('Luna','L')">
-        <div class="avatar">L</div>
-        <div class="chat-info">
-          <div class="chat-name">Luna</div>
-          <div class="chat-preview">Хорошего вечера 💜</div>
-        </div>
-        <div class="chat-meta">Вчера</div>
-      </div>
-    </div>
+    <div class="chat-list" id="chatList"><div class="chat-preview" style="padding:12px">Загружаем твои облачные чаты…</div></div>
   </section>
 
   <!-- КОНТАКТЫ -->
@@ -397,24 +364,12 @@ button{cursor:pointer;color:inherit}
       <button class="icon-btn" onclick="toast('Поиск пользователей появится после подключения сервера')">＋</button>
     </header>
     <div class="search-wrap">
-      <input class="search" placeholder="⌕  Найти пользователя...">
+      <input class="search" id="userSearch" placeholder="⌕  Найти по имени или username..." oninput="searchUsers(this.value)">
     </div>
-    <div class="feature-card">
-      <div class="feature-label">✦ SPІRETMOD COMMUNITY</div>
-      <div class="feature-title">Твои люди — рядом</div>
-      <div class="feature-sub">Здесь будут твои контакты.</div>
-    </div>
-    <div class="section-title">Недавние</div>
-    <div class="chat-list">
-      <div class="chat-row" onclick="openChat('Alex','A')">
-        <div class="avatar">A</div>
-        <div class="chat-info"><div class="chat-name">Alex Morgan</div><div class="chat-preview">Был недавно</div></div>
-      </div>
-      <div class="chat-row" onclick="openChat('Mia','M')">
-        <div class="avatar">M</div>
-        <div class="chat-info"><div class="chat-name">Mia Rose</div><div class="chat-preview">В сети</div></div>
-      </div>
-    </div>
+    <div class="section-title">Пользователи SpiretMod</div>
+    <div class="chat-list" id="userResults"><div class="chat-preview" style="padding:12px">Введи имя или username, чтобы найти собеседника.</div></div>
+    <div class="section-title">Мои чаты</div>
+    <div class="chat-list" id="contactChatList"><div class="chat-preview" style="padding:12px">Загружаем чаты…</div></div>
   </section>
 
   <!-- ПРОФИЛЬ -->
@@ -632,6 +587,7 @@ async function enterApp() {
   chatMessages = readData('spiretmod_messages', {});
   await updateProfile();
   showPage('homePage');
+  await loadConversations();
 }
 async function updateProfile() {
   if (!currentUser) return;
@@ -669,44 +625,111 @@ function showPage(pageId, button) {
     if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
   if (pageId === 'settingsPage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  if (pageId === 'contactsPage') loadConversations();
   $('chatScreen').style.display = 'none';
 }
-function openChat(name, letter) {
-  activeChat = name;
-  $('chatName').textContent = name;
-  $('chatAvatar').textContent = letter;
-  $('chatScreen').style.display = 'block';
-  renderMessages();
+let activeConversationId = null;
+let messageChannel = null;
+let searchTimer = null;
+let currentMessages = [];
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function closeChat() { $('chatScreen').style.display = 'none'; activeChat = ''; }
-function renderMessages() {
-  const container = $('messages');
-  container.innerHTML = '';
-  const messages = chatMessages[activeChat] || [];
-  if (!messages.length) {
-    const welcome = document.createElement('div');
-    welcome.className = 'message';
-    welcome.textContent = 'Начни своё общение в SpiretMod 💜';
-    container.appendChild(welcome);
+function shortName(value) { return (value || 'S').trim().charAt(0).toUpperCase() || 'S'; }
+async function loadConversations() {
+  if (!currentUser) return;
+  const { data, error } = await supabaseClient.from('conversation_members')
+    .select('conversation_id, conversations(id, title, is_group, created_at)')
+    .eq('user_id', currentUser.id).order('joined_at', {ascending:false});
+  if (error) { toast('Не удалось загрузить чаты: ' + error.message); return; }
+  const ids = (data || []).map(x => x.conversation_id);
+  let rows = [];
+  if (ids.length) {
+    const { data: msgs } = await supabaseClient.from('messages')
+      .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
+      .order('created_at', {ascending:false});
+    rows = msgs || [];
   }
-  messages.forEach(item => {
+  const latest = {};
+  rows.forEach(m => { if (!latest[m.conversation_id]) latest[m.conversation_id] = m; });
+  const html = (data || []).map(item => {
+    const c = item.conversations; if (!c) return '';
+    const m = latest[c.id];
+    const title = c.title || 'Личный чат';
+    const preview = m ? m.content : 'Начни общение 💜';
+    return '<div class="chat-row" onclick="openChat('+JSON.stringify(c.id)+','+JSON.stringify(title)+')"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+'</div></div>';
+  }).join('');
+  const empty = '<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
+  $('chatList').innerHTML = html || empty;
+  $('contactChatList').innerHTML = html || empty;
+}
+async function searchUsers(query) {
+  clearTimeout(searchTimer);
+  const q = query.trim();
+  if (q.length < 2) { $('userResults').innerHTML = '<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>'; return; }
+  searchTimer = setTimeout(async () => {
+    const { data, error } = await supabaseClient.rpc('search_spiret_users', {search_text:q});
+    if (error) { $('userResults').textContent = 'Ошибка поиска: ' + error.message; return; }
+    $('userResults').innerHTML = (data || []).map(u =>
+      '<div class="chat-row"><div class="avatar">'+escapeHtml(shortName(u.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(u.display_name)+'</div><div class="chat-preview">'+escapeHtml(u.username ? '@'+u.username : 'Пользователь SpiretMod')+'</div></div><button class="secondary-btn" onclick="startDirectChat('+JSON.stringify(u.id)+')">Написать</button></div>'
+    ).join('') || '<div class="chat-preview" style="padding:12px">Никого не нашли.</div>';
+  }, 300);
+}
+async function startDirectChat(userId) {
+  const { data, error } = await supabaseClient.rpc('create_direct_chat', {other_user:userId});
+  if (error) { toast('Не удалось создать чат: ' + error.message); return; }
+  await loadConversations();
+  const { data: chat } = await supabaseClient.from('conversations').select('id,title').eq('id',data).single();
+  await openChat(data, chat?.title || 'Личный чат');
+}
+async function openChat(conversationId, title) {
+  activeConversationId = conversationId;
+  $('chatName').textContent = title || 'Личный чат';
+  $('chatAvatar').textContent = shortName(title);
+  $('chatScreen').style.display = 'block';
+  await loadMessages();
+  if (messageChannel) await supabaseClient.removeChannel(messageChannel);
+  messageChannel = supabaseClient.channel('messages-'+conversationId)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId}, payload => {
+      if (payload.new.sender_id !== currentUser?.id) { currentMessages.push(payload.new); renderMessages(); }
+    }).subscribe();
+}
+function closeChat() {
+  $('chatScreen').style.display = 'none';
+  activeConversationId = null;
+  if (messageChannel) { supabaseClient.removeChannel(messageChannel); messageChannel = null; }
+}
+async function loadMessages() {
+  if (!activeConversationId) return;
+  const { data, error } = await supabaseClient.from('messages').select('id,content,sender_id,created_at')
+    .eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(300);
+  if (error) { toast('Не удалось загрузить сообщения: ' + error.message); return; }
+  currentMessages = data || []; renderMessages();
+}
+function renderMessages() {
+  const container = $('messages'); container.innerHTML = '';
+  if (!currentMessages.length) {
+    const welcome = document.createElement('div'); welcome.className = 'message';
+    welcome.textContent = 'Начни общение в SpiretMod 💜'; container.appendChild(welcome);
+  }
+  currentMessages.forEach(item => {
     const bubble = document.createElement('div');
-    bubble.className = 'message' + (item.mine ? ' mine' : '');
-    bubble.textContent = item.text;
-    container.appendChild(bubble);
+    bubble.className = 'message' + (item.sender_id === currentUser?.id ? ' mine' : '');
+    bubble.textContent = item.content; container.appendChild(bubble);
   });
   container.scrollTop = container.scrollHeight;
 }
-function sendMessage() {
-  const input = $('messageInput');
-  const messageText = input.value.trim();
-  if (!messageText || !activeChat) return;
-  if (!chatMessages[activeChat]) chatMessages[activeChat] = [];
-  chatMessages[activeChat].push({ text: messageText, mine: true, time: Date.now() });
-  saveData('spiretmod_messages', chatMessages);
-  input.value = '';
-  renderMessages();
-  toast('Сохранено на этом устройстве. Облачные чаты подключим следующим этапом.');
+async function sendMessage() {
+  const input = $('messageInput'); const content = input.value.trim();
+  if (!content || !activeConversationId || !currentUser) return;
+  input.disabled = true;
+  const { error } = await supabaseClient.from('messages').insert({
+    conversation_id:activeConversationId, sender_id:currentUser.id, content
+  });
+  input.disabled = false;
+  if (error) { toast('Не удалось отправить: ' + error.message); return; }
+  input.value = ''; await loadMessages(); await loadConversations();
 }
 async function logout() {
   const { error } = await supabaseClient.auth.signOut();
