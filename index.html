@@ -970,7 +970,19 @@ async function openChat(conversationId,title){
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
  $('chatScreen').style.display='block';await loadMessages();
  if(messageChannel)await supabaseClient.removeChannel(messageChannel);
- messageChannel=supabaseClient.channel('messages-'+conversationId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>{loadMessages();loadConversations();}).subscribe();
+ messageChannel=supabaseClient.channel('messages-'+conversationId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},payload=>{
+   // INSERT, UPDATE и DELETE: перечитываем актуальный список из БД,
+   // чтобы одинаково обрабатывать текстовые и фото-сообщения на всех устройствах.
+   clearTimeout(window.messageRefreshTimer);
+   window.messageRefreshTimer=setTimeout(()=>{
+    if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){
+     loadMessages();loadConversations();
+    }
+   },120);
+  }).subscribe((status)=>{
+   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('[SpiretMod] Realtime status:',status);
+  });
  if(messagePollTimer)clearInterval(messagePollTimer);
  messagePollTimer=setInterval(()=>{if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){loadMessages();loadConversations();}},2500);
 }
