@@ -371,6 +371,7 @@ button{cursor:pointer;color:inherit}
     <div class="chat-list" id="userResults"><div class="chat-preview" style="padding:12px">Введи имя или username, чтобы найти собеседника.</div></div>
     <div class="section-title">Мои чаты</div>
     <div class="chat-list" id="contactChatList"><div class="chat-preview" style="padding:12px">Загружаем чаты…</div></div>
+    <div class="section-title">Каналы</div><div class="chat-list" id="channelList"></div>
   </section>
 
   <!-- ПРОФИЛЬ -->
@@ -451,16 +452,13 @@ button{cursor:pointer;color:inherit}
       <div class="chat-head-name" id="chatName">Alex</div>
       <div class="chat-head-status">● В сети</div>
     </div>
-    <button class="icon-btn" onclick="toast('Информация о чате скоро появится')">⋯</button>
+    <button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
-  <div class="message-input">
-    <input id="messageInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
-    <button class="primary-btn" onclick="sendMessage()">➤</button>
-  </div>
+  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><input id="messageInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
