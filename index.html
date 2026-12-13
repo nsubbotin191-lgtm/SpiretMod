@@ -935,7 +935,7 @@ function renderMessages(){
 }
 
 async function editMessage(messageId){
- const message=currentMessages.find(m=>m.id===messageId);if(!message||message.sender_id!==currentUser.id)return;
+ const message=currentMessages.find(m=>m.id===messageId);if(!message)return;
  const next=window.prompt('Изменить сообщение',message.content||'');if(next===null)return;
  if(!next.trim()&&!message.image_url){toast('Пустое сообщение нельзя сохранить');return;}
  const {error}=await supabaseClient.from('messages').update({content:next}).eq('id',messageId).eq('sender_id',currentUser.id);
