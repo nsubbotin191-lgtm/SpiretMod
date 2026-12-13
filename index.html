@@ -260,6 +260,7 @@ button{cursor:pointer;color:inherit}
  #app{max-width:520px;margin:auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
  .bottom-nav{left:50%;right:auto;width:520px;transform:translateX(-50%)}
 }
+.fab{position:fixed;right:22px;bottom:88px;z-index:25;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#bd8aff,#7538e8);font-size:30px}.modal-backdrop{position:fixed;inset:0;z-index:80;background:#07040dcc;display:none;align-items:flex-end;padding:16px}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:490px;background:#1a1229;border:1px solid var(--line);border-radius:24px;padding:20px;max-height:85vh;overflow:auto}.modal-card input,.modal-card textarea{width:100%;margin:7px 0 12px;padding:13px;border-radius:13px;background:#100b1c;border:1px solid #493765;color:white}.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions>*{flex:1}.verified{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:#3199ff;color:white;font-size:11px}.chat-photo{max-width:220px;max-height:240px;display:block;border-radius:12px;margin-top:5px}.react-picker,.message-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.react-picker button,.react-chip{border:1px solid #ffffff24;background:#100b1c99;border-radius:14px;padding:5px 8px;font-size:12px}#photoInput{display:none}
 </style>
 </head>
 <body>
@@ -439,6 +440,7 @@ button{cursor:pointer;color:inherit}
       <span class="nav-icon">◉</span><span>Профиль</span>
     </button>
   </nav>
+<button class="fab" id="createFab">＋</button>
 </div>
 
 <div id="chatScreen">
@@ -461,7 +463,7 @@ button{cursor:pointer;color:inherit}
   </div>
 </div>
 
-<div id="toastBox" class="toast hidden"></div>
+<input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
