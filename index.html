@@ -646,19 +646,20 @@ async function loadConversations() {
   const ids = (data || []).map(x => x.conversation_id);
   let rows = [];
   if (ids.length) {
-    const { data: msgs } = await supabaseClient.from('messages')
+    const { data: msgs, error: messageError } = await supabaseClient.from('messages')
       .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
       .order('created_at', {ascending:false});
+    if (messageError) console.warn('[SpiretMod] chat previews:', messageError);
     rows = msgs || [];
   }
   const latest = {};
   rows.forEach(m => { if (!latest[m.conversation_id]) latest[m.conversation_id] = m; });
   const html = (data || []).map(item => {
-    const c = item.conversations; if (!c) return '';
-    const m = latest[c.id];
-    const title = c.title || 'Личный чат';
+    const chat = item.conversations; if (!chat) return '';
+    const m = latest[chat.id];
+    const title = chat.title || 'Личный чат';
     const preview = m ? m.content : 'Начни общение 💜';
-    return '<div class="chat-row" onclick="openChat('+JSON.stringify(c.id)+','+JSON.stringify(title)+')"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+'</div></div>';
+    return '<div class="chat-row chat-open" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+'</div></div>';
   }).join('');
   const empty = '<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   $('chatList').innerHTML = html || empty;
@@ -669,19 +670,34 @@ async function searchUsers(query) {
   const q = query.trim();
   if (q.length < 2) { $('userResults').innerHTML = '<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>'; return; }
   searchTimer = setTimeout(async () => {
+    if (!currentUser) { $('userResults').textContent = 'Сначала войди в аккаунт.'; return; }
+    $('userResults').innerHTML = '<div class="chat-preview" style="padding:12px">Ищем пользователей…</div>';
     const { data, error } = await supabaseClient.rpc('search_spiret_users', {search_text:q});
     if (error) { $('userResults').textContent = 'Ошибка поиска: ' + error.message; return; }
     $('userResults').innerHTML = (data || []).map(u =>
-      '<div class="chat-row"><div class="avatar">'+escapeHtml(shortName(u.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(u.display_name)+'</div><div class="chat-preview">'+escapeHtml(u.username ? '@'+u.username : 'Пользователь SpiretMod')+'</div></div><button class="secondary-btn" onclick="startDirectChat('+JSON.stringify(u.id)+')">Написать</button></div>'
+      '<div class="chat-row"><div class="avatar">'+escapeHtml(shortName(u.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(u.display_name)+'</div><div class="chat-preview">'+escapeHtml(u.username ? '@'+u.username : 'Пользователь SpiretMod')+'</div></div><button class="secondary-btn direct-chat-btn" type="button" data-user-id="'+escapeHtml(u.id)+'">Написать</button></div>'
     ).join('') || '<div class="chat-preview" style="padding:12px">Никого не нашли.</div>';
   }, 300);
 }
 async function startDirectChat(userId) {
-  const { data, error } = await supabaseClient.rpc('create_direct_chat', {other_user:userId});
-  if (error) { toast('Не удалось создать чат: ' + error.message); return; }
-  await loadConversations();
-  const { data: chat } = await supabaseClient.from('conversations').select('id,title').eq('id',data).single();
-  await openChat(data, chat?.title || 'Личный чат');
+  if (!userId || !currentUser) { toast('Войди в аккаунт и попробуй снова'); return; }
+  const buttons = document.querySelectorAll('.direct-chat-btn');
+  buttons.forEach(button => button.disabled = true);
+  toast('Открываем чат…');
+  try {
+    const { data: chatId, error } = await supabaseClient.rpc('create_direct_chat', {other_user:userId});
+    if (error) throw error;
+    if (!chatId) throw new Error('Сервер не вернул ID чата');
+    await loadConversations();
+    const { data: chat, error: chatError } = await supabaseClient.from('conversations').select('id,title').eq('id',chatId).single();
+    if (chatError) console.warn('[SpiretMod] chat title:', chatError);
+    await openChat(chatId, chat?.title || 'Личный чат');
+  } catch (error) {
+    console.error('[SpiretMod] create direct chat failed:', error);
+    toast('Не удалось открыть чат: ' + (error.message || 'ошибка сервера'));
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
 }
 async function openChat(conversationId, title) {
   activeConversationId = conversationId;
@@ -742,6 +758,16 @@ async function logout() {
   setAuthMode('login');
   toast('Ты вышел из аккаунта');
 }
+document.addEventListener('click', function(event) {
+  const directButton = event.target.closest('.direct-chat-btn');
+  if (directButton) {
+    event.preventDefault();
+    startDirectChat(directButton.dataset.userId);
+    return;
+  }
+  const chatRow = event.target.closest('.chat-open');
+  if (chatRow) openChat(chatRow.dataset.chatId, chatRow.dataset.chatTitle);
+});
 $('authForm').addEventListener('submit', function(event) {
   event.preventDefault();
   setAuthStatus('Форма отправлена. Подготавливаем запрос…');
