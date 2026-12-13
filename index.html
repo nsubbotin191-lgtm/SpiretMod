@@ -514,6 +514,12 @@ html,body,#app,#chatScreen{max-width:100%;overflow-x:hidden;-webkit-text-size-ad
  .channel-row .channel-open{margin-left:62px}
 }
 
+
+/* Reaction tray stays hidden until the message is deliberately expanded */
+.message-actions,.message-tools{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0}
+.react-picker{display:none!important;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0}
+.message.reactions-open .react-picker{display:flex!important}
+
 </style>
 </head>
 <body>
