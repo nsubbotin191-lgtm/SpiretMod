@@ -193,7 +193,7 @@ button{cursor:pointer;color:inherit}
 .auth-submit{width:100%;margin-top:16px}
 .auth-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:22px}
 .hidden{display:none!important}
-.profile-head{text-align:center;padding:35px 20px 25px}
+.profile-head{text-align:center;padding:0 20px 25px;position:relative;overflow:hidden;border-radius:0 0 24px 24px}.profile-banner{height:142px;margin:0 -20px;background:linear-gradient(135deg,#56328b,#24163a);background-size:cover;background-position:center;border-bottom:1px solid var(--line)}.profile-avatar{position:relative;margin-top:-48px;border:4px solid var(--bg)}
 .profile-avatar{
  width:100px;height:100px;border-radius:34px;
  margin:0 auto 15px;display:grid;place-items:center;
@@ -380,12 +380,13 @@ button{cursor:pointer;color:inherit}
       <div class="brand">Мой профиль<span>.</span></div>
       <button class="icon-btn" onclick="showPage('settingsPage')">⚙</button>
     </header>
-    <div class="profile-head">
+    <div class="profile-head" id="profileHead">
+      <div class="profile-banner" id="profileBanner"></div>
       <div class="profile-avatar" id="profileAvatar">S</div>
       <div class="profile-name" id="profileName">Spiret User</div>
       <div class="profile-handle" id="profileEmail">@user</div>
       <div style="margin-top:18px">
-        <button class="secondary-btn" onclick="toast('Редактирование профиля скоро появится')">Изменить профиль</button>
+        <button class="secondary-btn" onclick="showProfileEditor()">Изменить профиль</button>
       </div>
     </div>
     <div class="feature-card">
@@ -450,7 +451,7 @@ button{cursor:pointer;color:inherit}
     <div class="avatar" id="chatAvatar">A</div>
     <div class="chat-head-info">
       <div class="chat-head-name" id="chatName">Alex</div>
-      <div class="chat-head-status">● В сети</div>
+      <div class="chat-head-status" id="chatStatus">● В сети</div>
     </div>
     <button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
@@ -834,6 +835,27 @@ async function signOutEverywhere(){
 }
 function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
 function closeModal(){$('modalBackdrop').classList.remove('open');}
+function setProfileColor(color){$('profileBackgroundColor').value=color;document.querySelectorAll('.profile-color').forEach(x=>x.style.outline='none');const selected=document.querySelector('[data-profile-color="'+color+'"]');if(selected)selected.style.outline='2px solid white';}
+function showProfileEditor(){
+ const colors=['#24163a','#30204f','#3b245e','#18334a','#24483f','#593047','#30343d','#7040a0'];
+ const swatches=colors.map(color=>'<button type="button" class="profile-color" data-profile-color="'+color+'" onclick="setProfileColor(\''+color+'\')" style="width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:'+color+'"></button>').join('');
+ showModal('<h3>Редактировать профиль</h3><label>Имя профиля</label><input id="profileDisplayName" maxlength="40" placeholder="Твоё имя"><label>Аватарка</label><input id="profileAvatarFile" type="file" accept="image/*"><label>Баннер профиля</label><input id="profileBannerFile" type="file" accept="image/*"><label>Цвет фона профиля</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px">'+swatches+'</div><input id="profileBackgroundColor" type="hidden" value="#24163a"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveProfileEditor()">Сохранить</button></div>');
+ $('profileDisplayName').value=$('profileName').textContent.trim();
+}
+async function saveProfileEditor(){
+ try{
+  const displayName=$('profileDisplayName').value.trim();if(!displayName)return toast('Укажи имя профиля');
+  const avatarFile=$('profileAvatarFile').files[0],bannerFile=$('profileBannerFile').files[0];
+  let avatarUrl=null,bannerUrl=null;
+  if(avatarFile)avatarUrl=await uploadMedia(avatarFile,'profile');
+  if(bannerFile)bannerUrl=await uploadMedia(bannerFile,'profile');
+  const update={display_name:displayName,profile_background:$('profileBackgroundColor').value};
+  if(avatarUrl)update.avatar_url=avatarUrl;if(bannerUrl)update.banner_url=bannerUrl;
+  const {error}=await supabaseClient.from('profiles').update(update).eq('id',currentUser.id);
+  if(error)throw error;
+  closeModal();await updateProfile();toast('Профиль обновлён 💜');
+ }catch(e){toast('Не удалось обновить профиль: '+e.message);}
+}
 function openCreateMenu(){
  showModal('<h3>Создать в SpiretMod</h3><button class="primary-btn" style="width:100%;margin-bottom:10px" onclick="openCreateRoom(false)">＋ Групповой чат</button>'+(isSpiretOwner?'<button class="primary-btn" style="width:100%" onclick="openCreateRoom(true)">▣ Создать канал</button>':'')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button></div>');
 }
@@ -885,9 +907,9 @@ async function saveRoomSettings(){
 
 async function updateProfile(){
  if(!currentUser)return;
- let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='';
- const {data}=await supabaseClient.from('profiles').select('display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
- if(data?.display_name)displayName=data.display_name;if(data?.avatar_url)avatarUrl=data.avatar_url;
+ let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a';
+ const {data}=await supabaseClient.from('profiles').select('display_name,avatar_url,banner_url,profile_background').eq('id',currentUser.id).maybeSingle();
+ if(data?.display_name)displayName=data.display_name;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'');
  $('profileEmail').textContent=currentUser.email||'';
@@ -895,6 +917,10 @@ async function updateProfile(){
  let signedAvatar='';try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){}
  $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
+ $('profileAvatar').style.backgroundColor=profileBackground;
+ let signedBanner='';try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){}
+ $('profileBanner').style.backgroundImage=signedBanner?'url("'+signedBanner.replace(/"/g,'')+'")':'';
+ $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
 }
 async function enterApp(){
  if(!currentUser)return;$('auth').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
@@ -935,6 +961,7 @@ async function openChat(conversationId,title){
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
  activeRoom=room||null;const displayTitle=room?.title||title||'Личный чат';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
+ $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'● В сети');
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
  const canPost=!room?.is_channel||room.created_by===currentUser.id;
@@ -959,7 +986,8 @@ async function renderMessages(){
   const box=$('messages');box.innerHTML='';
   for(const m of currentMessages){
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
-   if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
+   if(activeRoom?.is_channel){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML=escapeHtml(activeRoom.title||'Канал')+(activeRoom.title==='SPIRET'?' <span class="verified">✓</span>':'');b.appendChild(author);}
+   else if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
    if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
