@@ -296,6 +296,7 @@ button{cursor:pointer;color:inherit}
       </div>
       <button class="primary-btn auth-submit" type="submit" id="authSubmit">Войти в SpiretMod</button>
     </form>
+    <div id="authStatus" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;text-align:center;font-size:13px;color:#b9a2ff;line-height:1.45"></div>
     <div class="auth-note">
       Твоё личное пространство для общения.<br>
       Просто. Красиво. По-твоему.
@@ -546,6 +547,12 @@ function setAuthMode(mode) {
   $('passwordInput').value = '';
   $('confirmInput').value = '';
 }
+function setAuthStatus(message, isError = false) {
+  const status = $('authStatus');
+  if (!status) return;
+  status.textContent = message || '';
+  status.style.color = isError ? '#ff9b9b' : '#b9a2ff';
+}
 function setBusy(busy) {
   $('authSubmit').disabled = busy;
   $('authSubmit').style.opacity = busy ? '.65' : '1';
@@ -572,7 +579,14 @@ async function authSubmit(event) {
     if (!name) return toast('Введи своё имя');
     if (password !== confirm) return toast('Пароли не совпадают');
   }
+  if (!supabaseClient || !supabaseClient.auth) {
+    setAuthStatus('Не удалось загрузить модуль авторизации. Обнови страницу и попробуй снова.', true);
+    toast('Supabase не загружен');
+    return;
+  }
   setBusy(true);
+  setAuthStatus(authMode === 'register' ? 'Отправляем запрос регистрации в Supabase…' : 'Проверяем данные в Supabase…');
+  console.info('[SpiretMod] auth submit started', { mode: authMode, email });
   try {
     if (authMode === 'register') {
       const { data, error } = await supabaseClient.auth.signUp({
@@ -584,22 +598,28 @@ async function authSubmit(event) {
         }
       });
       if (error) throw error;
+      console.info('[SpiretMod] Supabase signUp response', { userCreated: !!data.user, sessionCreated: !!data.session });
       if (data.session) {
         currentUser = data.user;
         await enterApp();
         toast('Аккаунт создан! Добро пожаловать 💜');
       } else {
-        toast('Письмо отправлено! Подтверди почту по ссылке, затем войди.');
+        setAuthStatus('Запрос принят Supabase. Если письмо не пришло, проверь «Спам» и настройки SMTP.');
+        toast('Запрос принят. Проверь почту для подтверждения.');
       }
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      console.info('[SpiretMod] Supabase signIn response', { userFound: !!data.user, sessionCreated: !!data.session });
       currentUser = data.user;
       await enterApp();
       toast('С возвращением! 💜');
     }
   } catch (error) {
-    toast(friendlyAuthError(error));
+    console.error('[SpiretMod] Supabase auth error', error);
+    const detail = friendlyAuthError(error);
+    setAuthStatus('Ошибка Supabase: ' + detail, true);
+    toast(detail);
   } finally {
     setBusy(false);
   }
@@ -699,7 +719,11 @@ async function logout() {
   setAuthMode('login');
   toast('Ты вышел из аккаунта');
 }
-$('authForm').addEventListener('submit', authSubmit);
+$('authForm').addEventListener('submit', function(event) {
+  event.preventDefault();
+  setAuthStatus('Форма отправлена. Подготавливаем запрос…');
+  authSubmit(event);
+});
 $('searchInput').addEventListener('input', function() {
   const query = this.value.toLowerCase().trim();
   document.querySelectorAll('#chatList .chat-row').forEach(row => {
