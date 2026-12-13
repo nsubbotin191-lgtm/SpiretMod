@@ -260,7 +260,7 @@ button{cursor:pointer;color:inherit}
  #app{max-width:520px;margin:auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
  .bottom-nav{left:50%;right:auto;width:520px;transform:translateX(-50%)}
 }
-.fab{position:fixed;right:22px;bottom:88px;z-index:25;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#bd8aff,#7538e8);font-size:30px}.modal-backdrop{position:fixed;inset:0;z-index:80;background:#07040dcc;display:none;align-items:flex-end;padding:16px}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:490px;background:#1a1229;border:1px solid var(--line);border-radius:24px;padding:20px;max-height:85vh;overflow:auto}.modal-card input,.modal-card textarea{width:100%;margin:7px 0 12px;padding:13px;border-radius:13px;background:#100b1c;border:1px solid #493765;color:white}.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions>*{flex:1}.verified{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:#3199ff;color:white;font-size:11px}.chat-photo{max-width:220px;max-height:240px;display:block;border-radius:12px;margin-top:5px}.react-picker,.message-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.react-picker button,.react-chip{border:1px solid #ffffff24;background:#100b1c99;border-radius:14px;padding:5px 8px;font-size:12px}#photoInput{display:none}
+.fab{position:fixed;right:22px;bottom:88px;z-index:25;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#bd8aff,#7538e8);font-size:30px}.modal-backdrop{position:fixed;inset:0;z-index:80;background:#07040dcc;display:none;align-items:flex-end;padding:16px}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:490px;background:#1a1229;border:1px solid var(--line);border-radius:24px;padding:20px;max-height:85vh;overflow:auto}.modal-card input,.modal-card textarea{width:100%;margin:7px 0 12px;padding:13px;border-radius:13px;background:#100b1c;border:1px solid #493765;color:white}.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions>*{flex:1}.verified{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:#3199ff;color:white;font-size:11px}.chat-photo{max-width:220px;max-height:240px;display:block;border-radius:12px;margin-top:5px}.react-picker{display:none;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff20}.message.reactions-open .react-picker{display:flex}.message-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.react-picker button,.react-chip{border:1px solid #ffffff24;background:#100b1c99;border-radius:14px;padding:6px 9px;font-size:13px}.react-chip{background:#24163a;border-color:#a875ef66}.message{touch-action:pan-y}.message.reactions-open{outline:1px solid #a875ef55}#photoInput{display:none}
 </style>
 </head>
 <body>
@@ -908,18 +908,26 @@ async function loadMessages(){
  renderMessages();
 }
 function renderMessages(){
- const box=$('messages');box.innerHTML='';
- currentMessages.forEach(m=>{
-  const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
-  if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
-  if(m.image_url){const img=document.createElement('img');img.src=m.image_url;img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
-  const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
-  const tools=document.createElement('div');tools.className='message-tools';
-  Object.entries(counts).forEach(([emoji,n])=>{const x=document.createElement('button');x.className='react-chip';x.textContent=emoji+' '+n;x.onclick=()=>toggleReaction(m.id,emoji);tools.appendChild(x);});
-  const picker=document.createElement('div');picker.className='react-picker';REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.textContent=emoji;x.onclick=()=>toggleReaction(m.id,emoji);picker.appendChild(x);});
-  b.appendChild(tools);b.appendChild(picker);box.appendChild(b);
- });box.scrollTop=box.scrollHeight;
+  const box=$('messages');box.innerHTML='';
+  currentMessages.forEach(m=>{
+   const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
+   if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
+   if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
+   if(m.image_url){const img=document.createElement('img');img.src=m.image_url;img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
+   const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
+   if(Object.keys(counts).length){
+    const tools=document.createElement('div');tools.className='message-tools';
+    Object.entries(counts).forEach(([emoji,n])=>{const x=document.createElement('button');x.className='react-chip';x.textContent=emoji+' '+n;x.onclick=()=>toggleReaction(m.id,emoji);tools.appendChild(x);});
+    b.appendChild(tools);
+   }
+   const picker=document.createElement('div');picker.className='react-picker';
+   REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
+   b.appendChild(picker);
+   b.addEventListener('dblclick',()=>b.classList.toggle('reactions-open'));
+   box.appendChild(b);
+  });box.scrollTop=box.scrollHeight;
 }
+
 async function sendMessage(){
  const input=$('messageInput'),content=input.value.trim();
  if(!content||!activeConversationId||!currentUser||activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id)return;
