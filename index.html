@@ -646,19 +646,37 @@ async function loadConversations() {
   if (error) { toast('Не удалось загрузить чаты: ' + error.message); return; }
   const ids = (data || []).map(x => x.conversation_id);
   let rows = [];
+  let peerNames = {};
   if (ids.length) {
     const { data: msgs, error: messageError } = await supabaseClient.from('messages')
       .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
       .order('created_at', {ascending:false});
     if (messageError) console.warn('[SpiretMod] chat previews:', messageError);
     rows = msgs || [];
+    const { data: members, error: membersError } = await supabaseClient.from('conversation_members')
+      .select('conversation_id,user_id').in('conversation_id', ids);
+    if (membersError) console.warn('[SpiretMod] chat members:', membersError);
+    const peerIds = [...new Set((members || []).filter(m => m.user_id !== currentUser.id).map(m => m.user_id))];
+    if (peerIds.length) {
+      const { data: profiles, error: profilesError } = await supabaseClient.from('profiles')
+        .select('id,display_name,username').in('id', peerIds);
+      if (profilesError) console.warn('[SpiretMod] peer profiles:', profilesError);
+      const names = Object.fromEntries((profiles || []).map(p => [p.id, p.display_name || (p.username ? '@'+p.username : 'Пользователь')]));
+      (members || []).forEach(member => {
+        if (member.user_id !== currentUser.id && names[member.user_id]) {
+          peerNames[member.conversation_id] = peerNames[member.conversation_id]
+            ? peerNames[member.conversation_id] + ', ' + names[member.user_id]
+            : names[member.user_id];
+        }
+      });
+    }
   }
   const latest = {};
   rows.forEach(m => { if (!latest[m.conversation_id]) latest[m.conversation_id] = m; });
   const html = (data || []).map(item => {
     const chat = item.conversations; if (!chat) return '';
     const m = latest[chat.id];
-    const title = chat.title || 'Личный чат';
+    const title = chat.is_group ? (chat.title || 'Групповой чат') : (peerNames[chat.id] || chat.title || 'Личный чат');
     const preview = m ? m.content : 'Начни общение 💜';
     return '<div class="chat-row chat-open" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+'</div></div>';
   }).join('');
@@ -690,9 +708,10 @@ async function startDirectChat(userId) {
     if (error) throw error;
     if (!chatId) throw new Error('Сервер не вернул ID чата');
     await loadConversations();
-    const { data: chat, error: chatError } = await supabaseClient.from('conversations').select('id,title').eq('id',chatId).single();
-    if (chatError) console.warn('[SpiretMod] chat title:', chatError);
-    await openChat(chatId, chat?.title || 'Личный чат');
+    const { data: peer, error: peerError } = await supabaseClient.from('profiles').select('display_name,username').eq('id',userId).single();
+    if (peerError) console.warn('[SpiretMod] peer title:', peerError);
+    const peerTitle = peer?.display_name || (peer?.username ? '@'+peer.username : 'Личный чат');
+    await openChat(chatId, peerTitle);
   } catch (error) {
     console.error('[SpiretMod] create direct chat failed:', error);
     toast('Не удалось открыть чат: ' + (error.message || 'ошибка сервера'));
