@@ -572,6 +572,10 @@ body{background:#07050d}
 @media(min-width:650px){.bottom-nav{left:50%;right:auto;width:496px;transform:translateX(-50%)}}
 @media(max-width:370px){.brand{font-size:26px}.feature-emblem{flex-basis:76px;width:76px;height:76px;font-size:44px}.home-feature{min-height:130px;padding:16px}.nav-item{font-size:9px}}
 
+/* Stories are not implemented yet: remove demo people and reclaim space */
+#homePage .stories,#homePage>.section-title:first-of-type{display:none!important}
+#homePage .search-wrap{padding-bottom:18px}
+
 </style>
 </head>
 <body>
@@ -629,34 +633,6 @@ body{background:#07050d}
 
     <div class="search-wrap">
       <input class="search" id="searchInput" placeholder="⌕  Поиск чатов, пользователей, каналов...">
-    </div>
-
-    <div class="section-title">Истории</div>
-    <div class="stories">
-      <div class="story add" onclick="toast('Создание истории скоро появится')">
-        <div class="story-ring">＋</div>
-        <div class="story-name">Моя история</div>
-      </div>
-      <div class="story">
-        <div class="story-ring"><div class="story-placeholder">A</div></div>
-        <div class="story-name">Alex</div>
-      </div>
-      <div class="story">
-        <div class="story-ring"><div class="story-placeholder">M</div></div>
-        <div class="story-name">Mia</div>
-      </div>
-      <div class="story">
-        <div class="story-ring"><div class="story-placeholder">D</div></div>
-        <div class="story-name">Daniel</div>
-      </div>
-      <div class="story">
-        <div class="story-ring"><div class="story-placeholder">L</div></div>
-        <div class="story-name">Luna</div>
-      </div>
-      <div class="story">
-        <div class="story-ring"><div class="story-placeholder">K</div></div>
-        <div class="story-name">Kevin</div>
-      </div>
     </div>
 
     <div class="feature-card home-feature">
