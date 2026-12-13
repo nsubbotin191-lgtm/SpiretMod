@@ -653,23 +653,10 @@ async function loadConversations() {
       .order('created_at', {ascending:false});
     if (messageError) console.warn('[SpiretMod] chat previews:', messageError);
     rows = msgs || [];
-    const { data: members, error: membersError } = await supabaseClient.from('conversation_members')
-      .select('conversation_id,user_id').in('conversation_id', ids);
-    if (membersError) console.warn('[SpiretMod] chat members:', membersError);
-    const peerIds = [...new Set((members || []).filter(m => m.user_id !== currentUser.id).map(m => m.user_id))];
-    if (peerIds.length) {
-      const { data: profiles, error: profilesError } = await supabaseClient.from('profiles')
-        .select('id,display_name,username').in('id', peerIds);
-      if (profilesError) console.warn('[SpiretMod] peer profiles:', profilesError);
-      const names = Object.fromEntries((profiles || []).map(p => [p.id, p.display_name || (p.username ? '@'+p.username : 'Пользователь')]));
-      (members || []).forEach(member => {
-        if (member.user_id !== currentUser.id && names[member.user_id]) {
-          peerNames[member.conversation_id] = peerNames[member.conversation_id]
-            ? peerNames[member.conversation_id] + ', ' + names[member.user_id]
-            : names[member.user_id];
-        }
-      });
-    }
+    // Resolve each direct chat's other participant on the server, independent of nested PostgREST joins.
+    const { data: titles, error: titlesError } = await supabaseClient.rpc('get_my_chat_titles');
+    if (titlesError) console.warn('[SpiretMod] chat titles:', titlesError);
+    (titles || []).forEach(item => { peerNames[item.conversation_id] = item.chat_title; });
   }
   const latest = {};
   rows.forEach(m => { if (!latest[m.conversation_id]) latest[m.conversation_id] = m; });
