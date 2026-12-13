@@ -506,9 +506,13 @@ button{cursor:pointer;color:inherit}
 </div>
 
 <div id="toastBox" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 const $ = id => document.getElementById(id);
+const SUPABASE_URL = 'https://adbrpjvdxkwbsgfolmiw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qwK1meFQdfJXBKlnBOF2mw_pTfiWlyc';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let authMode = 'login';
 let currentUser = null;
@@ -519,303 +523,216 @@ function readData(key, fallback) {
   try {
     const value = localStorage.getItem(key);
     return value ? JSON.parse(value) : fallback;
-  } catch (e) {
-    return fallback;
-  }
+  } catch (e) { return fallback; }
 }
-
 function saveData(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch (e) {
-    toast('Не удалось сохранить данные');
-    return false;
-  }
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { toast('Не удалось сохранить данные на устройстве'); return false; }
 }
-
 function toast(message) {
   const box = $('toastBox');
   box.textContent = message;
   box.classList.remove('hidden');
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => {
-    box.classList.add('hidden');
-  }, 2500);
+  window.toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
 }
-
 function setAuthMode(mode) {
   authMode = mode;
-
   $('loginTab').classList.toggle('active', mode === 'login');
   $('registerTab').classList.toggle('active', mode === 'register');
-
   $('nameField').classList.toggle('hidden', mode !== 'register');
   $('confirmField').classList.toggle('hidden', mode !== 'register');
-
-  $('authSubmit').textContent =
-    mode === 'login' ? 'Войти в SpiretMod' : 'Создать аккаунт';
-
+  $('authSubmit').textContent = mode === 'login' ? 'Войти в SpiretMod' : 'Создать аккаунт';
   $('passwordInput').value = '';
   $('confirmInput').value = '';
 }
-
-function getUsers() {
-  const users = readData('users', {});
-  return users && typeof users === 'object' ? users : {};
+function setBusy(busy) {
+  $('authSubmit').disabled = busy;
+  $('authSubmit').style.opacity = busy ? '.65' : '1';
+  $('authSubmit').textContent = busy ? 'Подожди…' : (authMode === 'login' ? 'Войти в SpiretMod' : 'Создать аккаунт');
 }
-
-function getCurrentUser() {
-  try {
-    const user = localStorage.getItem('spiretmod_current_user');
-    if (user) return JSON.parse(user);
-
-    // Попытка восстановить старую сессию прототипа
-    const old = localStorage.getItem('currentUser');
-    if (old) {
-      try {
-        return JSON.parse(old);
-      } catch (e) {
-        return null;
-      }
-    }
-  } catch (e) {}
-  return null;
+function friendlyAuthError(error) {
+  const msg = (error && error.message) ? error.message : 'Неизвестная ошибка';
+  if (/Invalid login credentials/i.test(msg)) return 'Неверная почта или пароль.';
+  if (/Email not confirmed/i.test(msg)) return 'Сначала подтверди почту по ссылке из письма.';
+  if (/User already registered/i.test(msg)) return 'Этот адрес уже зарегистрирован. Переключись на «Вход».';
+  if (/Password should be at least/i.test(msg)) return 'Пароль должен содержать не менее 6 символов.';
+  if (/rate limit/i.test(msg)) return 'Слишком много попыток. Попробуй немного позже.';
+  return msg;
 }
-
-function authSubmit(event) {
+async function authSubmit(event) {
   event.preventDefault();
-
   const email = $('emailInput').value.trim().toLowerCase();
   const password = $('passwordInput').value;
   const name = $('nameInput').value.trim();
   const confirm = $('confirmInput').value;
-
-  if (!email || !password) {
-    toast('Заполни почту и пароль');
-    return;
-  }
-
-  if (password.length < 6) {
-    toast('Пароль должен содержать минимум 6 символов');
-    return;
-  }
-
-  const users = getUsers();
-
+  if (!email || !password) return toast('Заполни почту и пароль');
+  if (password.length < 6) return toast('Пароль должен содержать минимум 6 символов');
   if (authMode === 'register') {
-    if (!name) {
-      toast('Введи своё имя');
-      return;
-    }
-
-    if (password !== confirm) {
-      toast('Пароли не совпадают');
-      return;
-    }
-
-    if (users[email]) {
-      toast('Аккаунт с такой почтой уже существует');
-      return;
-    }
-
-    users[email] = {
-      name: name,
-      email: email,
-      password: password
-    };
-
-    if (!saveData('users', users)) return;
-
-    currentUser = users[email];
-    toast('Аккаунт создан! Добро пожаловать 💜');
-    enterApp();
-    return;
+    if (!name) return toast('Введи своё имя');
+    if (password !== confirm) return toast('Пароли не совпадают');
   }
-
-  const user = users[email];
-
-  if (!user || user.password !== password) {
-    toast('Неверная почта или пароль');
-    return;
-  }
-
-  currentUser = user;
-  toast('С возвращением! 💜');
-  enterApp();
-}
-
-function enterApp() {
-  if (!currentUser) return;
-
+  setBusy(true);
   try {
-    localStorage.setItem(
-      'spiretmod_current_user',
-      JSON.stringify(currentUser)
-    );
-  } catch (e) {}
-
+    if (authMode === 'register') {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: name },
+          emailRedirectTo: 'https://nsubbotin191-lgtm.github.io/SpiretMod/'
+        }
+      });
+      if (error) throw error;
+      if (data.session) {
+        currentUser = data.user;
+        await enterApp();
+        toast('Аккаунт создан! Добро пожаловать 💜');
+      } else {
+        toast('Письмо отправлено! Подтверди почту по ссылке, затем войди.');
+      }
+    } else {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      currentUser = data.user;
+      await enterApp();
+      toast('С возвращением! 💜');
+    }
+  } catch (error) {
+    toast(friendlyAuthError(error));
+  } finally {
+    setBusy(false);
+  }
+}
+async function enterApp() {
+  if (!currentUser) return;
   $('auth').style.display = 'none';
   $('app').style.display = 'block';
   $('bottomNav').style.display = 'flex';
-
-  updateProfile();
-  showPage('homePage');
-
   chatMessages = readData('spiretmod_messages', {});
+  await updateProfile();
+  showPage('homePage');
 }
-
-function updateProfile() {
+async function updateProfile() {
   if (!currentUser) return;
-
-  $('profileName').textContent = currentUser.name || 'Spiret User';
+  let displayName = currentUser.user_metadata?.display_name || currentUser.email?.split('@')[0] || 'Spiret User';
+  let avatarUrl = currentUser.user_metadata?.avatar_url || '';
+  try {
+    const { data } = await supabaseClient.from('profiles')
+      .select('display_name, avatar_url')
+      .eq('id', currentUser.id).maybeSingle();
+    if (data?.display_name) displayName = data.display_name;
+    if (data?.avatar_url) avatarUrl = data.avatar_url;
+  } catch (e) {}
+  $('profileName').textContent = displayName;
   $('profileEmail').textContent = currentUser.email || '';
-  $('profileAvatar').textContent =
-    (currentUser.name || 'S').charAt(0).toUpperCase();
+  $('profileAvatar').textContent = displayName.charAt(0).toUpperCase();
+  if (avatarUrl) {
+    $('profileAvatar').style.backgroundImage = 'url("' + avatarUrl.replace(/"/g, '') + '")';
+    $('profileAvatar').style.backgroundSize = 'cover';
+    $('profileAvatar').style.backgroundPosition = 'center';
+    $('profileAvatar').textContent = '';
+  } else {
+    $('profileAvatar').style.backgroundImage = '';
+  }
 }
-
 function showPage(pageId, button) {
-  document.querySelectorAll('.page').forEach(page => {
-    page.classList.remove('active');
-  });
-
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
   const page = $(pageId);
   if (!page) return;
-
   page.classList.add('active');
-
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.classList.remove('active');
-  });
-
-  if (button) {
-    button.classList.add('active');
-  } else {
-    const pages = {
-      homePage: 0,
-      contactsPage: 1,
-      profilePage: 2
-    };
-
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  if (button) button.classList.add('active');
+  else {
+    const pages = { homePage: 0, contactsPage: 1, profilePage: 2 };
     const index = pages[pageId];
-    if (index !== undefined) {
-      document.querySelectorAll('.nav-item')[index]
-        .classList.add('active');
-    }
+    if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
-
-  if (pageId === 'settingsPage') {
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.classList.remove('active');
-    });
-  }
-
+  if (pageId === 'settingsPage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   $('chatScreen').style.display = 'none';
 }
-
 function openChat(name, letter) {
   activeChat = name;
-
   $('chatName').textContent = name;
   $('chatAvatar').textContent = letter;
-
   $('chatScreen').style.display = 'block';
-
   renderMessages();
 }
-
-function closeChat() {
-  $('chatScreen').style.display = 'none';
-  activeChat = '';
-}
-
+function closeChat() { $('chatScreen').style.display = 'none'; activeChat = ''; }
 function renderMessages() {
   const container = $('messages');
   container.innerHTML = '';
-
   const messages = chatMessages[activeChat] || [];
-
-  if (messages.length === 0) {
+  if (!messages.length) {
     const welcome = document.createElement('div');
     welcome.className = 'message';
     welcome.textContent = 'Начни своё общение в SpiretMod 💜';
     container.appendChild(welcome);
   }
-
   messages.forEach(item => {
     const bubble = document.createElement('div');
     bubble.className = 'message' + (item.mine ? ' mine' : '');
     bubble.textContent = item.text;
     container.appendChild(bubble);
   });
-
   container.scrollTop = container.scrollHeight;
 }
-
 function sendMessage() {
   const input = $('messageInput');
-  const text = input.value.trim();
-
-  if (!text || !activeChat) return;
-
-  if (!chatMessages[activeChat]) {
-    chatMessages[activeChat] = [];
-  }
-
-  chatMessages[activeChat].push({
-    text: text,
-    mine: true,
-    time: Date.now()
-  });
-
+  const messageText = input.value.trim();
+  if (!messageText || !activeChat) return;
+  if (!chatMessages[activeChat]) chatMessages[activeChat] = [];
+  chatMessages[activeChat].push({ text: messageText, mine: true, time: Date.now() });
   saveData('spiretmod_messages', chatMessages);
-
   input.value = '';
   renderMessages();
+  toast('Сохранено на этом устройстве. Облачные чаты подключим следующим этапом.');
 }
-
-function logout() {
-  try {
-    localStorage.removeItem('spiretmod_current_user');
-    localStorage.removeItem('currentUser');
-  } catch (e) {}
-
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) return toast(friendlyAuthError(error));
   currentUser = null;
   $('app').style.display = 'none';
   $('auth').style.display = 'flex';
-
   $('passwordInput').value = '';
   $('confirmInput').value = '';
-
   setAuthMode('login');
   toast('Ты вышел из аккаунта');
 }
-
 $('authForm').addEventListener('submit', authSubmit);
-
 $('searchInput').addEventListener('input', function() {
   const query = this.value.toLowerCase().trim();
-
   document.querySelectorAll('#chatList .chat-row').forEach(row => {
-    row.style.display = row.textContent.toLowerCase().includes(query)
-      ? 'flex'
-      : 'none';
+    row.style.display = row.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
   });
 });
-
-function startApp() {
-  const savedUser = getCurrentUser();
-
-  if (savedUser && savedUser.email) {
-    currentUser = savedUser;
-    enterApp();
-  } else {
-    $('auth').style.display = 'flex';
-    $('app').style.display = 'none';
+async function startApp() {
+  $('auth').style.display = 'flex';
+  $('app').style.display = 'none';
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data.session?.user) {
+      currentUser = data.session.user;
+      await enterApp();
+    }
+  } catch (error) {
+    toast('Не удалось подключиться к серверу: ' + friendlyAuthError(error));
   }
+  supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session?.user && currentUser?.id !== session.user.id) {
+      currentUser = session.user;
+      await enterApp();
+    }
+    if (event === 'SIGNED_OUT') {
+      currentUser = null;
+      $('app').style.display = 'none';
+      $('auth').style.display = 'flex';
+    }
+  });
 }
-
 window.addEventListener('load', startApp);
+
 </script>
 </body>
 </html>
