@@ -459,6 +459,7 @@ button{cursor:pointer;color:inherit}
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
+  <div id="replyPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #bd8aff;background:#211832;border-radius:10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span id="replyPreviewText"></span><button type="button" class="secondary-btn" style="padding:3px 8px" onclick="cancelReply()">✕</button></div></div>
   <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px'"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
@@ -635,6 +636,7 @@ let messageChannel = null;
 let messagePollTimer = null;
 let searchTimer = null;
 let currentMessages = [];
+let pendingReplyId = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -997,7 +999,7 @@ async function openChat(conversationId,title){
 }
 async function loadMessages(){
  if(!activeConversationId)return;
- const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(300);
+ const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(300);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  currentMessages=data||[];const ids=currentMessages.map(m=>m.id);
  if(ids.length){const {data:rx}=await supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids);currentMessages.forEach(m=>m.reactions=(rx||[]).filter(r=>r.message_id===m.id));}
@@ -1009,6 +1011,8 @@ async function renderMessages(){
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
    if(activeRoom?.is_channel){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML=escapeHtml(activeRoom.title||'Канал')+(activeRoom.title==='SPIRET'?' <span class="verified">✓</span>':'');b.appendChild(author);}
    else if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
+   if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
+   if(m.reply_to){const original=currentMessages.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
    if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
@@ -1019,9 +1023,11 @@ async function renderMessages(){
    }
    if(m.sender_id===currentUser.id){
     const actions=document.createElement('div');actions.className='message-actions';
+    const reply=document.createElement('button');reply.type='button';reply.textContent='Ответить';reply.onclick=()=>setReply(m.id);
+    const forward=document.createElement('button');forward.type='button';forward.textContent='Переслать';forward.onclick=()=>showForwardPicker(m.id);
     const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.onclick=()=>editMessage(m.id);
     const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Удалить';del.onclick=()=>deleteMessage(m.id);
-    actions.append(edit,del);b.appendChild(actions);
+    actions.append(reply,forward,edit,del);b.appendChild(actions);
    }
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
@@ -1031,6 +1037,32 @@ async function renderMessages(){
   }box.scrollTop=box.scrollHeight;
 }
 
+function setReply(messageId){
+ const m=currentMessages.find(x=>x.id===messageId);if(!m)return;
+ pendingReplyId=messageId;$('replyPreviewText').textContent='Ответ на: '+(m.content||'📷 Фото');
+ $('replyPreview').classList.remove('hidden');$('messageInput').focus();
+}
+function cancelReply(){pendingReplyId=null;if($('replyPreview'))$('replyPreview').classList.add('hidden');}
+async function showForwardPicker(messageId){
+ const m=currentMessages.find(x=>x.id===messageId);if(!m)return;
+ const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,conversations(id,title,is_group,is_channel)').eq('user_id',currentUser.id);
+ if(error)return toast('Не удалось загрузить список чатов: '+error.message);
+ const rooms=(data||[]).map(x=>x.conversations).filter(Boolean);
+ if(!rooms.length)return toast('Нет чатов для пересылки');
+ const options=rooms.map(r=>'<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="forwardMessage(\''+r.id+'\',\''+messageId+'\')">'+escapeHtml(r.title|| (r.is_channel?'Канал':'Личный чат'))+'</button>').join('');
+ showModal('<h3>Переслать сообщение</h3><p class="chat-preview">Выбери чат, куда отправить копию.</p>'+options+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button></div>');
+}
+async function forwardMessage(targetConversationId,messageId){
+ const m=currentMessages.find(x=>x.id===messageId);if(!m)return;
+ const {data:room,error:roomError}=await supabaseClient.from('conversations').select('id,is_channel,created_by').eq('id',targetConversationId).maybeSingle();
+ if(roomError||!room)return toast('Не удалось проверить чат');
+ if(room.is_channel&&room.created_by!==currentUser.id)return toast('В этот канал может публиковать только владелец');
+ const {error}=await supabaseClient.from('messages').insert({conversation_id:targetConversationId,sender_id:currentUser.id,content:m.content||'📷 Фото',image_url:m.image_url,forwarded_from:m.id});
+ if(error)return toast('Не удалось переслать: '+error.message);
+ closeModal();toast('Сообщение переслано 💜');
+ if(activeConversationId===targetConversationId)await loadMessages();
+ await loadConversations();
+}
 async function editMessage(messageId){
  const message=currentMessages.find(m=>m.id===messageId);if(!message)return;
  const next=window.prompt('Изменить сообщение',message.content||'');if(next===null)return;
@@ -1047,9 +1079,11 @@ async function deleteMessage(messageId){
 async function sendMessage(){
  const input=$('messageInput'),content=input.value.trim();
  if(!content||!activeConversationId||!currentUser||activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id)return;
- input.disabled=true;const {error}=await supabaseClient.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content});
+ input.disabled=true;const payload={conversation_id:activeConversationId,sender_id:currentUser.id,content};
+ if(pendingReplyId)payload.reply_to=pendingReplyId;
+ const {error}=await supabaseClient.from('messages').insert(payload);
  input.disabled=!!(activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id);
- if(error){toast('Не удалось отправить: '+error.message);return;}input.value='';input.style.height='48px';await loadMessages();await loadConversations();
+ if(error){toast('Не удалось отправить: '+error.message);return;}input.value='';input.style.height='48px';cancelReply();await loadMessages();await loadConversations();
 }
 
 document.addEventListener('click', function(event) {
