@@ -458,7 +458,7 @@ button{cursor:pointer;color:inherit}
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
-  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
+  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px'"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
