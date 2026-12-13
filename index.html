@@ -418,8 +418,8 @@ button{cursor:pointer;color:inherit}
       <div class="setting-row" onclick="toast('Настройки уведомлений скоро появятся')">
         <div class="setting-icon">🔔</div><div class="setting-text">Уведомления</div><div class="setting-arrow">›</div>
       </div>
-      <div class="setting-row" onclick="toast('Раздел безопасности скоро появится')">
-        <div class="setting-icon">🛡</div><div class="setting-text">Безопасность</div><div class="setting-arrow">›</div>
+      <div class="setting-row" onclick="showSecuritySettings()">
+        <div class="setting-icon">🛡</div><div class="setting-text">Безопасность и вход</div><div class="setting-arrow">›</div>
       </div>
       <div class="setting-row" onclick="toast('SpiretMod 0.7 • Midnight Violet')">
         <div class="setting-icon">✦</div><div class="setting-text">О приложении</div><div class="setting-arrow">›</div>
@@ -567,6 +567,7 @@ async function authSubmit(event) {
       if (error) throw error;
       console.info('[SpiretMod] Supabase signIn response', { userFound: !!data.user, sessionCreated: !!data.session });
       currentUser = data.user;
+      await completeMfaIfRequired();
       await enterApp();
       toast('С возвращением! 💜');
     }
@@ -786,6 +787,46 @@ async function loadChannels(){
  const {data,error}=await supabaseClient.rpc('get_spiret_channels');
  if(error){box.textContent='Не удалось загрузить каналы';return;}
  box.innerHTML=(data||[]).map(c=>'<div class="channel-row"><div class="avatar">'+(c.avatar_url?'<img src="'+escapeHtml(c.avatar_url)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+(c.title==='SPIRET'?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>').join('')||'<div class="chat-preview">Каналов пока нет.</div>';
+}
+let pendingMfaFactorId=null;
+async function completeMfaIfRequired(){
+ const {data,error}=await supabaseClient.auth.mfa.listFactors();if(error)throw error;
+ const factor=(data?.totp||[]).find(x=>x.status==='verified');if(!factor)return;
+ const challenge=await supabaseClient.auth.mfa.challenge({factorId:factor.id});if(challenge.error)throw challenge.error;
+ const code=window.prompt('Введи одноразовый код из приложения-аутентификатора');
+ if(!code)throw new Error('Вход отменён: требуется код двухфакторной аутентификации');
+ const verified=await supabaseClient.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:code.trim()});if(verified.error)throw verified.error;
+}
+async function showSecuritySettings(){
+ const {data,error}=await supabaseClient.auth.mfa.listFactors();if(error){toast('Не удалось проверить 2FA: '+error.message);return;}
+ const factor=(data?.totp||[]).find(x=>x.status==='verified');
+ showModal('<h3>🛡 Безопасность аккаунта</h3><p class="chat-preview">Двухфакторная защита добавляет код из приложения-аутентификатора при новом входе.</p><div class="feature-card"><div class="feature-label">ДВУХФАКТОРНАЯ АУТЕНТИФИКАЦИЯ</div><div class="feature-title">'+(factor?'Включена ✓':'Не включена')+'</div><div class="feature-sub">'+(factor?'Аккаунт защищён вторым фактором.':'Подключи Google Authenticator, 1Password или другое TOTP-приложение.')+'</div></div>'+(factor?'<button class="secondary-btn" style="width:100%;margin-top:12px" onclick="disableMfa()">Отключить 2FA</button>':'<button class="primary-btn" style="width:100%;margin-top:12px" onclick="beginMfaEnrollment()">Включить 2FA</button>')+'<button class="secondary-btn" style="width:100%;margin-top:10px" onclick="signOutEverywhere()">Выйти со всех устройств</button><p class="chat-preview" style="margin-top:12px">После глобального выхода уже выданные короткоживущие токены могут действовать до истечения срока.</p><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+}
+async function beginMfaEnrollment(){
+ try{const {data,error}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'SpiretMod'});if(error)throw error;pendingMfaFactorId=data.id;
+ showModal('<h3>Подключение 2FA</h3><p class="chat-preview">Добавь QR-код в приложение-аутентификатор.</p><div style="background:white;padding:12px;border-radius:14px;text-align:center"><img alt="QR-код 2FA" style="max-width:220px;width:100%" src="'+data.totp.qr_code+'"></div><p class="chat-preview">Введи шестизначный код из приложения.</p><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Позже</button><button class="primary-btn" onclick="verifyMfaEnrollment()">Подтвердить</button></div>');
+ }catch(e){toast('Не удалось включить 2FA: '+e.message);}
+}
+async function verifyMfaEnrollment(){
+ try{const code=$('mfaCode').value.trim();if(!/^\\d{6}$/.test(code))return toast('Введи 6 цифр из приложения');
+ const ch=await supabaseClient.auth.mfa.challenge({factorId:pendingMfaFactorId});if(ch.error)throw ch.error;
+ const v=await supabaseClient.auth.mfa.verify({factorId:pendingMfaFactorId,challengeId:ch.data.id,code});if(v.error)throw v.error;
+ pendingMfaFactorId=null;toast('Двухфакторная защита включена 💜');await showSecuritySettings();
+ }catch(e){toast('Код не принят: '+e.message);}
+}
+async function disableMfa(){
+ try{const {data,error}=await supabaseClient.auth.mfa.listFactors();if(error)throw error;const f=(data?.totp||[]).find(x=>x.status==='verified');if(!f)return showSecuritySettings();
+ const code=window.prompt('Для отключения 2FA введи текущий код из приложения');if(!code)return;
+ const ch=await supabaseClient.auth.mfa.challenge({factorId:f.id});if(ch.error)throw ch.error;
+ const v=await supabaseClient.auth.mfa.verify({factorId:f.id,challengeId:ch.data.id,code:code.trim()});if(v.error)throw v.error;
+ const removed=await supabaseClient.auth.mfa.unenroll({factorId:f.id});if(removed.error)throw removed.error;
+ toast('Двухфакторная защита отключена');await showSecuritySettings();
+ }catch(e){toast('Не удалось отключить 2FA: '+e.message);}
+}
+async function signOutEverywhere(){
+ if(!window.confirm('Завершить все сеансы этого аккаунта на всех устройствах?'))return;
+ const {error}=await supabaseClient.auth.signOut({scope:'global'});if(error){toast('Не удалось завершить сеансы: '+error.message);return;}
+ currentUser=null;closeModal();$('app').style.display='none';$('auth').style.display='flex';toast('Все сеансы отозваны. Войди снова.');
 }
 function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
 function closeModal(){$('modalBackdrop').classList.remove('open');}
