@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#100b20">
+<title>Spiretmod</title>
+
+<style>
+:root {
+  --bg:#100b20;
+  --card:#1c1530;
+  --card2:#251c3d;
+  --line:#392b54;
+  --text:#f6f0ff;
+  --muted:#a99dbc;
+  --accent:#a58aff;
+  --accent2:#7958df;
+  --green:#65d9ad;
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial, sans-serif;
+  min-height:100vh;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none !important;
+}
+
+/* ЗАСТАВКА */
+
+#splash {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:
+    radial-gradient(circle at center,#39245f,#100b20 70%);
+  transition:opacity .7s,visibility .7s;
+}
+
+#splash.hide {
+  opacity:0;
+  visibility:hidden;
+}
+
+.logo {
+  width:100px;
+  height:100px;
+  border-radius:32px;
+  background:linear-gradient(145deg,#7954df,#c49bff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-size:62px;
+  font-weight:900;
+  box-shadow:0 0 45px #a17aff88;
+  animation:logoFloat 2s infinite ease-in-out;
+}
+
+@keyframes logoFloat {
+  0%,100% {transform:translateY(0) rotate(-4deg)}
+  50% {transform:translateY(-9px) rotate(3deg)}
+}
+
+.splash-name {
+  font-size:27px;
+  font-weight:bold;
+  margin-top:22px;
+  letter-spacing:1px;
+}
+
+.splash-sub {
+  font-size:10px;
+  letter-spacing:4px;
+  color:var(--muted);
+  margin-top:8px;
+}
+
+.loader {
+  width:95px;
+  height:3px;
+  background:#ffffff22;
+  border-radius:5px;
+  margin-top:30px;
+  overflow:hidden;
+}
+
+.loader:after {
+  content:"";
+  display:block;
+  height:100%;
+  width:45%;
+  background:var(--accent);
+  animation:loading 1s infinite;
+}
+
+@keyframes loading {
+  from {transform:translateX(-110%)}
+  to {transform:translateX(240%)}
+}
+
+/* АВТОРИЗАЦИЯ */
+
+#auth {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  background:
+    radial-gradient(circle at 10% 10%,#39245f,transparent 40%),
+    radial-gradient(circle at 90% 90%,#30204e,transparent 40%),
+    var(--bg);
+}
+
+.auth-wrap {
+  width:100%;
+  max-width:420px;
+  animation:appear .7s ease;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(25px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.auth-brand {
+  text-align:center;
+  margin-bottom:25px;
+}
+
+.auth-brand .logo {
+  width:75px;
+  height:75px;
+  font-size:46px;
+  margin:auto;
+  border-radius:25px;
+}
+
+.auth-brand h1 {
+  margin:15px 0 5px;
+  font-size:29px;
+}
+
+.auth-brand p {
+  margin:0;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+.auth-card {
+  background:#1c1530ed;
+  border:1px solid var(--line);
+  border-radius:27px;
+  padding:23px;
+  box-shadow:0 20px 60px #0007;
+}
+
+.auth-tabs {
+  display:flex;
+  background:#100b20;
+  padding:4px;
+  border-radius:14px;
+  margin-bottom:20px;
+}
+
+.auth-tabs button {
+  flex:1;
+  padding:12px;
+  border:0;
+  color:var(--muted);
+  background:none;
+  border-radius:11px;
+}
+
+.auth-tabs button.active {
+  color:white;
+  background:linear-gradient(135deg,#7958df,#ad88ff);
+}
+
+.field-label {
+  display:block;
+  color:#c9bddc;
+  font-size:12px;
+  margin:14px 0 7px;
+}
+
+.field {
+  width:100%;
+  padding:14px;
+  color:white;
+  background:#120d23;
+  border:1px solid #493763;
+  border-radius:14px;
+  outline:none;
+}
+
+.field:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px #a58aff22;
+}
+
+.field::placeholder {
+  color:#827594;
+}
+
+.auth-button {
+  width:100%;
+  padding:15px;
+  margin-top:19px;
+  border:0;
+  border-radius:15px;
+  color:white;
+  font-weight:bold;
+  background:linear-gradient(120deg,#7958df,#bd98ff);
+  box-shadow:0 8px 25px #7958df55;
+}
+
+.auth-error {
+  min-height:18px;
+  margin-top:10px;
+  font-size:12px;
+  color:#ff91b0;
+}
+
+.auth-note {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:15px;
+}
+
+/* ОСНОВНОЕ ПРИЛОЖЕНИЕ */
+
+#app {
+  display:none;
+  max-width:520px;
+  min-height:100vh;
+  margin:auto;
+  padding-bottom:90px;
+  background:
+    radial-gradient(ellipse at 90% 0%,#30204b,transparent 35%),
+    var(--bg);
+}
+
+.topbar {
+  padding:22px 19px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand-logo {
+  width:43px;
+  height:43px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#7954df,#c49bff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  font-weight:900;
+  box-shadow:0 5px 20px #a17aff55;
+}
+
+.brand h2 {
+  margin:0;
+  font-size:21px;
+}
+
+.brand small {
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.round-button {
+  width:43px;
+  height:43px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  color:white;
+  background:var(--card2);
+  font-size:19px;
+}
+
+/* СТРАНИЦЫ */
+
+.page {
+  display:none;
+  padding:0 18px;
+}
+
+.page.active {
+  display:block;
+}
+
+.search {
+  width:100%;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--card);
+  color:white;
+  margin:5px 0 22px;
+  outline:none;
+}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:17px 0 13px;
+  font-weight:bold;
+}
+
+.section-title span {
+  color:var(--accent);
+  font-size:12px;
+}
+
+/* ИСТОРИИ */
+
+.stories {
+  display:flex;
+  gap:14px;
+  overflow-x:auto;
+  padding-bottom:20px;
+}
+
+.story {
+  min-width:60px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  cursor:pointer;
+}
+
+.story-avatar {
+  width:57px;
+  height:57px;
+  border-radius:20px;
+  border:3px solid #a58aff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:auto auto 7px;
+  font-size:19px;
+  font-weight:bold;
+  color:white;
+}
+
+.c1 {background:linear-gradient(145deg,#73c5b7,#3c788d)}
+.c2 {background:linear-gradient(145deg,#a18be8,#5d61a8)}
+.c3 {background:linear-gradient(145deg,#e7bd72,#b97856)}
+.c4 {background:linear-gradient(145deg,#87a9dc,#5667a8)}
+
+/* СПИСОК ЧАТОВ */
+
+.chat-panel {
+  background:linear-gradient(145deg,#211938,#171229);
+  border:1px solid var(--line);
+  border-radius:25px;
+  padding:17px;
+  min-height:300px;
+}
+
+.chat-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid #302641;
+  cursor:pointer;
+}
+
+.chat-avatar {
+  width:53px;
+  height:53px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+  font-size:18px;
+  flex-shrink:0;
+}
+
+.chat-info {
+  flex:1;
+  min-width:0;
+}
+
+.chat-name {
+  font-weight:bold;
+  font-size:14px;
+}
+
+.chat-preview {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:6px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.chat-time {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.unread {
+  background:var(--accent2);
+  border-radius:10px;
+  padding:4px 8px;
+  font-size:10px;
+}
+
+/* ПРОФИЛЬ */
+
+.profile-card {
+  text-align:center;
+  padding:28px 15px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:25px;
+  margin:10px 0 15px;
+}
+
+.profile-logo {
+  width:85px;
+  height:85px;
+  border-radius:28px;
+  margin:0 auto 13px;
+  background:linear-gradient(145deg,#7954df,#c49bff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:42px;
+  font-weight:900;
+}
+
+.profile-card small {
+  display:block;
+  color:var(--muted);
+  margin-top:6px;
+}
+
+.setting {
+  width:100%;
+  padding:17px;
+  margin:8px 0;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--card);
+  color:white;
+  text-align:left;
+}
+
+.setting span:last-child {
+  margin-left:auto;
+  color:var(--muted);
+}
+
+/* НИЖНЕЕ МЕНЮ */
+
+.bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(520px,100%);
+  height:76px;
+  background:#171127ee;
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:5;
+}
+
+.bottom-nav button {
+  border:0;
+  background:none;
+  color:#887b9e;
+  font-size:10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+
+.bottom-nav button.active {
+  color:var(--accent);
+}
+
+.bottom-nav strong {
+  font-size:21px;
+}
+
+/* ОКНО ПЕРЕПИСКИ */
+
+#chatScreen {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  max-width:520px;
+  margin:auto;
+  background:var(--bg);
+  display:none;
+  flex-direction:column;
+}
+
+#chatScreen.open {
+  display:flex;
+}
+
+.chat-header {
+  padding:15px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--card);
+  border-bottom:1px solid var(--line);
+}
+
+.chat-header button {
+  border:0;
+  background:none;
+  color:white;
+  font-size:25px;
+}
+
+.messages {
+  flex:1;
+  overflow-y:auto;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.message {
+  max-width:80%;
+  padding:12px;
+  background:var(--card2);
+  border-radius:15px;
+  font-size:13px;
+  align-self:flex-start;
+  overflow-wrap:anywhere;
+}
+
+.message.mine {
+  align-self:flex-end;
+  background:#57418a;
+}
+
+.message-time {
+  display:block;
+  text-align:right;
+  font-size:9px;
+  color:#c5b4df;
+  margin-top:5px;
+}
+
+.composer {
+  display:flex;
+  gap:8px;
+  padding:12px;
+  background:var(--card);
+}
+
+.composer input {
+  flex:1;
+  min-width:0;
+  padding:13px;
+  background:#120d23;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+
+.composer button {
+  width:45px;
+  border:0;
+  border-radius:14px;
+  background:var(--accent2);
+  color:white;
+}
+
+/* ВСПЛЫВАЮЩИЕ ОКНА */
+
+#toast {
+  position:fixed;
+  z-index:200;
+  bottom:95px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:12px 18px;
+  border-radius:14px;
+  background:#392b54;
+  color:white;
+  font-size:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+}
+
+@media(min-width:520px) {
+  #app {
+    border-radius:25px;
+  }
+}
+  </style></head>
+
+<body>
+
+<!-- ЗАСТАВКА -->
+<div id="splash">
+  <div class="logo">S</div>
+  <div class="splash-name">Spiretmod</div>
+  <div class="splash-sub">OWN YOUR SPACE</div>
+  <div class="loader"></div>
+</div>
+
+<!-- АВТОРИЗАЦИЯ -->
+<section id="auth">
+  <div class="auth-wrap">
+
+    <div class="auth-brand">
+      <div class="logo">S</div>
+      <h1>Spiretmod</h1>
+      <p>OWN YOUR SPACE</p>
+    </div>
+
+    <div class="auth-card">
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" type="button"
+          onclick="setAuthMode('login')">Вход</button>
+
+        <button id="registerTab" type="button"
+          onclick="setAuthMode('register')">Регистрация</button>
+      </div>
+
+      <form id="authForm">
+
+        <div id="nameField" class="hidden">
+          <label class="field-label">Твоё имя</label>
+          <input class="field" id="authName"
+            placeholder="Как тебя зовут?" maxlength="24">
+        </div>
+
+        <label class="field-label">Электронная почта</label>
+        <input class="field" id="authEmail"
+          type="email" placeholder="name@example.com"
+          autocomplete="email" required>
+
+        <label class="field-label">Пароль</label>
+        <input class="field" id="authPassword"
+          type="password" placeholder="Минимум 6 символов"
+          autocomplete="current-password" required>
+
+        <div id="confirmField" class="hidden">
+          <label class="field-label">Повтори пароль</label>
+          <input class="field" id="authConfirm"
+            type="password" placeholder="Повтори пароль">
+        </div>
+
+        <div id="authError" class="auth-error"></div>
+
+        <button class="auth-button" id="authSubmit" type="submit">
+          Войти в Spiretmod
+        </button>
+
+      </form>
+
+      <div class="auth-note">
+        Твоё личное пространство для общения.<br>
+        Просто. Красиво. По-твоему.
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ГЛАВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <h2>Spiretmod</h2>
+        <small>OWN YOUR SPACE</small>
+      </div>
+    </div>
+
+    <button class="round-button" onclick="showPage('profile')">
+      ⚙
+    </button>
+  </header>
+
+  <!-- СТРАНИЦА ЧАТОВ -->
+  <section class="page active" id="chatsPage">
+
+    <input class="search" id="searchInput"
+      placeholder="⌕  Найти человека или сообщение"
+      oninput="renderChats()">
+
+    <div class="section-title">
+      Круг общения
+      <span onclick="showToast('Истории скоро появятся')">
+        Смотреть всё ↗
+      </span>
+    </div>
+
+    <div class="stories">
+      <div class="story" onclick="showToast('Добавление истории скоро появится')">
+        <div class="story-avatar c2">+</div>
+        Добавить
+      </div>
+
+      <div class="story">
+        <div class="story-avatar c1">А</div>
+        Алина
+      </div>
+
+      <div class="story">
+        <div class="story-avatar c2">М</div>
+        Макс
+      </div>
+
+      <div class="story">
+        <div class="story-avatar c3">Е</div>
+        Ева
+      </div>
+
+      <div class="story">
+        <div class="story-avatar c4">Д</div>
+        Даня
+      </div>
+    </div>
+
+    <div class="chat-panel">
+      <div class="section-title">
+        Твои диалоги
+        <span onclick="renderChats()">Обновить ↻</span>
+      </div>
+
+      <div id="chatList"></div>
+    </div>
+
+  </section>
+
+  <!-- СТРАНИЦА ЗВОНКОВ -->
+  <section class="page" id="callsPage">
+    <div class="section-title">Звонки</div>
+
+    <div class="chat-panel">
+      <div style="text-align:center;padding:35px 10px">
+        <div style="font-size:45px">◉</div>
+        <h3>Твои звонки</h3>
+        <p style="color:var(--muted);font-size:13px">
+          История звонков появится здесь.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- СТРАНИЦА ЛЮДЕЙ -->
+  <section class="page" id="peoplePage">
+    <div class="section-title">Люди</div>
+
+    <input class="search"
+      placeholder="⌕  Поиск пользователей"
+      oninput="showToast('Поиск пользователей подключим к серверу')">
+
+    <div class="chat-panel">
+      <div style="text-align:center;padding:35px 10px">
+        <div style="font-size:45px">♧</div>
+        <h3>Найди своих людей</h3>
+        <p style="color:var(--muted);font-size:13px">
+          Здесь будут пользователи Spiretmod.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <section class="page" id="profilePage">
+
+    <div class="profile-card">
+      <div class="profile-logo" id="profileInitial">S</div>
+      <h2 id="profileName">Мой профиль</h2>
+      <small id="profileHandle">@spiret_user</small>
+    </div>
+
+    <button class="setting" onclick="editProfile()">
+      ✎ Редактировать профиль <span>›</span>
+    </button>
+
+    <button class="setting" onclick="showToast('Темы скоро появятся')">
+      ◈ Оформление и темы <span>›</span>
+    </button>
+
+    <button class="setting" onclick="showToast('Уведомления скоро появятся')">
+      ♧ Уведомления <span>›</span>
+    </button>
+
+    <button class="setting" onclick="showToast('Настройки приватности скоро появятся')">
+      ◉ Конфиденциальность <span>›</span>
+    </button>
+
+    <button class="setting" onclick="signOut()">
+      ↪ Выйти из аккаунта <span>›</span>
+    </button>
+
+  </section>
+
+</div>
+
+<!-- НИЖНЕЕ МЕНЮ -->
+<nav class="bottom-nav" id="bottomNav">
+
+  <button class="active" onclick="showPage('chats')">
+    <strong>▤</strong>
+    Диалоги
+  </button>
+
+  <button onclick="showPage('calls')">
+    <strong>◉</strong>
+    Звонки
+  </button>
+
+  <button onclick="showPage('people')">
+    <strong>♧</strong>
+    Люди
+  </button>
+
+  <button onclick="showPage('profile')">
+    <strong>◇</strong>
+    Я
+  </button>
+
+</nav>
+
+<!-- ОКНО ПЕРЕПИСКИ -->
+<div id="chatScreen">
+
+  <div class="chat-header">
+    <button onclick="closeChat()">‹</button>
+
+    <div class="chat-avatar c1" id="chatAvatar">А</div>
+
+    <div>
+      <b id="chatTitle">Алина</b>
+      <div style="font-size:10px;color:var(--muted)">
+        Демонстрационный чат
+      </div>
+    </div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <form class="composer" id="messageForm">
+    <input id="messageInput"
+      placeholder="Написать сообщение..."
+      autocomplete="off">
+
+    <button type="submit">➤</button>
+  </form>
+
+</div>
+
+<div id="toast"></div>
+
+<script>const $ = id => document.getElementById(id);
+
+let authMode = 'login';
+let currentChat = '';
+let chats = [
+  {name:'Алина',letter:'А',color:'c1',message:'Привет! Как тебе Spiretmod?',time:'20:18'},
+  {name:'Макс',letter:'М',color:'c2',message:'Зацени, что я нашёл 🔥',time:'19:54'},
+  {name:'Ева',letter:'Е',color:'c3',message:'Увидимся завтра!',time:'18:32'},
+  {name:'Даня',letter:'Д',color:'c4',message:'Голосовое сообщение · 0:18',time:'Вчера'}
+];
+
+function showToast(text) {
+  const toast = $('toast');
+  toast.textContent = text;
+  toast.style.opacity = '1';
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => {
+    toast.style.opacity = '0';
+  }, 2000);
+}
+
+/* АВТОРИЗАЦИЯ */
+
+function setAuthMode(mode) {
+  authMode = mode;
+
+  $('loginTab').classList.toggle('active',mode === 'login');
+  $('registerTab').classList.toggle('active',mode === 'register');
+
+  $('nameField').classList.toggle('hidden',mode !== 'register');
+  $('confirmField').classList.toggle('hidden',mode !== 'register');
+
+  $('authSubmit').textContent =
+    mode === 'register' ? 'Создать аккаунт' : 'Войти в Spiretmod';
+
+  $('authError').textContent = '';
+}
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('spiret_users') || '{}');
+  } catch(e) {
+    return {};
+  }
+}
+
+function saveUsers(users) {
+  localStorage.setItem('spiret_users',JSON.stringify(users));
+}
+
+function enterApp(name,email) {
+  $('profileName').textContent = name;
+  $('profileHandle').textContent =
+    '@' + email.split('@')[0].replace(/[^a-z0-9_]/gi,'_');
+
+  $('profileInitial').textContent = name[0].toUpperCase();
+
+  $('auth').style.display = 'none';
+  $('app').style.display = 'block';
+  $('bottomNav').style.display = 'flex';
+
+  renderChats();
+}
+
+$('authForm').addEventListener('submit',function(e) {
+  e.preventDefault();
+
+  try {
+    const email = $('authEmail').value.trim().toLowerCase();
+    const password = $('authPassword').value;
+    const users = getUsers();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $('authError').textContent = 'Проверь адрес электронной почты.';
+      return;
+    }
+
+    if (password.length < 6) {
+      $('authError').textContent = 'Пароль должен содержать минимум 6 символов.';
+      return;
+    }
+
+    if (authMode === 'register') {
+      const name = $('authName').value.trim();
+      const confirm = $('authConfirm').value;
+
+      if (name.length < 2) {
+        $('authError').textContent = 'Введи имя минимум из двух символов.';
+        return;
+      }
+
+      if (password !== confirm) {
+        $('authError').textContent = 'Пароли не совпадают.';
+        return;
+      }
+
+      if (users[email]) {
+        $('authError').textContent = 'Этот аккаунт уже зарегистрирован.';
+        return;
+      }
+
+      users[email] = {
+        name:name,
+        password:password
+      };
+
+      saveUsers(users);
+    } else {
+      if (!users[email] || users[email].password !== password) {
+        $('authError').textContent = 'Неверная почта или пароль.';
+        return;
+      }
+    }
+
+    localStorage.setItem('spiret_session',email);
+
+    $('authError').textContent = '';
+    enterApp(users[email].name,email);
+
+  } catch(error) {
+    $('authError').textContent =
+      'Ошибка хранения данных. Открой приложение через Chrome или HTTPS.';
+  }
+});
+
+/* ВЫХОД */
+
+function signOut() {
+  localStorage.removeItem('spiret_session');
+
+  $('app').style.display = 'none';
+  $('bottomNav').style.display = 'none';
+  $('auth').style.display = 'flex';
+
+  $('authPassword').value = '';
+  $('authConfirm').value = '';
+
+  setAuthMode('login');
+  showToast('Ты вышел из аккаунта');
+}
+
+/* НАВИГАЦИЯ */
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  document.querySelectorAll('.bottom-nav button').forEach(b => {
+    b.classList.remove('active');
+  });
+
+  const pages = {
+    chats:'chatsPage',
+    calls:'callsPage',
+    people:'peoplePage',
+    profile:'profilePage'
+  };
+
+  $(pages[page]).classList.add('active');
+
+  const index = {
+    chats:0,
+    calls:1,
+    people:2,
+    profile:3
+  };
+
+  document.querySelectorAll('.bottom-nav button')[index[page]]
+    .classList.add('active');
+}
+
+/* ЧАТЫ */
+
+function renderChats() {
+  const query = $('searchInput').value.toLowerCase();
+  const list = $('chatList');
+
+  list.innerHTML = '';
+
+  chats.filter(chat =>
+    (chat.name + ' ' + chat.message).toLowerCase().includes(query)
+  ).forEach(chat => {
+    const row = document.createElement('div');
+    row.className = 'chat-row';
+
+    row.innerHTML = `
+      <div class="chat-avatar ${chat.color}">${chat.letter}</div>
+      <div class="chat-info">
+        <div class="chat-name">${chat.name}</div>
+        <div class="chat-preview">${chat.message}</div>
+      </div>
+      <div class="chat-time">${chat.time}</div>
+    `;
+
+    row.onclick = () => openChat(chat);
+
+    list.appendChild(row);
+  });
+}
+
+function openChat(chat) {
+  currentChat = chat.name;
+
+  $('chatTitle').textContent = chat.name;
+  $('chatAvatar').textContent = chat.letter;
+  $('chatAvatar').className = 'chat-avatar ' + chat.color;
+
+  $('messages').innerHTML = '';
+
+  addMessage(chat.message,false);
+  addMessage('Добро пожаловать в Spiretmod! ✨',true);
+
+  $('chatScreen').classList.add('open');
+}
+
+function closeChat() {
+  $('chatScreen').classList.remove('open');
+}
+
+function addMessage(text,mine) {
+  const message = document.createElement('div');
+  message.className = 'message' + (mine ? ' mine' : '');
+
+  const content = document.createElement('span');
+  content.textContent = text;
+
+  const time = document.createElement('span');
+  time.className = 'message-time';
+  time.textContent = mine ? 'Сейчас ✓✓' : '20:18';
+
+  message.appendChild(content);
+  message.appendChild(time);
+
+  $('messages').appendChild(message);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+$('messageForm').addEventListener('submit',function(e) {
+  e.preventDefault();
+
+  const input = $('messageInput');
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text,true);
+  input.value = '';
+});
+
+/* РЕДАКТИРОВАНИЕ ПРОФИЛЯ */
+
+function editProfile() {
+  const newName = prompt('Введи новое имя:', $('profileName').textContent);
+
+  if (!newName || newName.trim().length < 2) return;
+
+  $('profileName').textContent = newName.trim();
+  $('profileInitial').textContent = newName.trim()[0].toUpperCase();
+
+  showToast('Имя изменено');
+}
+
+/* ВОССТАНОВЛЕНИЕ СЕССИИ */
+
+function startApp() {
+  $('bottomNav').style.display = 'none';
+
+  const splash = $('splash');
+
+  setTimeout(() => {
+    splash.classList.add('hide');
+
+    const email = localStorage.getItem('spiret_session');
+    const users = getUsers();
+
+    if (email && users[email]) {
+      enterApp(users[email].name,email);
+    } else {
+      $('auth').style.display = 'flex';
+    }
+  },1800);
+}
+
+window.addEventListener('load',startApp);
+
+</script>
+</body>
+</html>
