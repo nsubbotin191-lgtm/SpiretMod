@@ -630,6 +630,7 @@ function showPage(pageId, button) {
 }
 let activeConversationId = null;
 let messageChannel = null;
+let messagePollTimer = null;
 let searchTimer = null;
 let currentMessages = [];
 
@@ -707,13 +708,23 @@ async function openChat(conversationId, title) {
   await loadMessages();
   if (messageChannel) await supabaseClient.removeChannel(messageChannel);
   messageChannel = supabaseClient.channel('messages-'+conversationId)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId}, payload => {
-      if (payload.new.sender_id !== currentUser?.id) { currentMessages.push(payload.new); renderMessages(); }
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId}, () => {
+      loadMessages();
+      loadConversations();
     }).subscribe();
+  if (messagePollTimer) clearInterval(messagePollTimer);
+  // Backup refresh for Android WebView if realtime delivery is delayed or dropped.
+  messagePollTimer = setInterval(() => {
+    if (activeConversationId === conversationId && $('chatScreen').style.display !== 'none') {
+      loadMessages();
+      loadConversations();
+    }
+  }, 2500);
 }
 function closeChat() {
   $('chatScreen').style.display = 'none';
   activeConversationId = null;
+  if (messagePollTimer) { clearInterval(messagePollTimer); messagePollTimer = null; }
   if (messageChannel) { supabaseClient.removeChannel(messageChannel); messageChannel = null; }
 }
 async function loadMessages() {
