@@ -1021,14 +1021,16 @@ async function renderMessages(){
     Object.entries(counts).forEach(([emoji,n])=>{const x=document.createElement('button');x.className='react-chip';x.textContent=emoji+' '+n;x.onclick=()=>toggleReaction(m.id,emoji);tools.appendChild(x);});
     b.appendChild(tools);
    }
+   const actions=document.createElement('div');actions.className='message-actions';
+   const reply=document.createElement('button');reply.type='button';reply.textContent='Ответить';reply.onclick=()=>setReply(m.id);
+   const forward=document.createElement('button');forward.type='button';forward.textContent='Переслать';forward.onclick=()=>showForwardPicker(m.id);
+   actions.append(reply,forward);
    if(m.sender_id===currentUser.id){
-    const actions=document.createElement('div');actions.className='message-actions';
-    const reply=document.createElement('button');reply.type='button';reply.textContent='Ответить';reply.onclick=()=>setReply(m.id);
-    const forward=document.createElement('button');forward.type='button';forward.textContent='Переслать';forward.onclick=()=>showForwardPicker(m.id);
     const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.onclick=()=>editMessage(m.id);
     const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Удалить';del.onclick=()=>deleteMessage(m.id);
-    actions.append(reply,forward,edit,del);b.appendChild(actions);
+    actions.append(edit,del);
    }
+   b.appendChild(actions);
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
