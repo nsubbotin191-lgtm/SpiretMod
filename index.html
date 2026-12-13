@@ -954,7 +954,7 @@ async function loadMessages(){
 }
 async function renderMessages(){
   const box=$('messages');box.innerHTML='';
-  currentMessages.forEach(m=>{
+  for(const m of currentMessages){
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
    if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
    if(m.content){const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);}
@@ -976,7 +976,7 @@ async function renderMessages(){
    b.appendChild(picker);
    b.addEventListener('dblclick',()=>b.classList.toggle('reactions-open'));
    box.appendChild(b);
-  });box.scrollTop=box.scrollHeight;
+  }box.scrollTop=box.scrollHeight;
 }
 
 async function editMessage(messageId){
