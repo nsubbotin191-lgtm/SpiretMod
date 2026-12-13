@@ -520,6 +520,58 @@ html,body,#app,#chatScreen{max-width:100%;overflow-x:hidden;-webkit-text-size-ad
 .react-picker{display:none!important;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0}
 .message.reactions-open .react-picker{display:flex!important}
 
+/* SpiretMod selected concept — neon glass */
+:root{--bg:#07050d;--panel:#120d1d;--panel2:#1a1129;--purple:#a65cff;--violet:#d0a6ff;--line:rgba(207,173,255,.16)}
+body{background:#07050d}
+#app{max-width:100%;padding-bottom:calc(118px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 75% 4%,rgba(106,39,190,.22),transparent 34%),radial-gradient(ellipse at 0% 50%,rgba(69,29,123,.12),transparent 34%),#07050d}
+#homePage{position:relative;overflow:hidden}
+#homePage:before{content:"";position:absolute;z-index:0;pointer-events:none;top:-125px;right:-110px;width:340px;height:340px;border-radius:50%;background:conic-gradient(from 220deg,transparent 0 30%,rgba(144,70,255,.23) 44%,transparent 58%);filter:blur(20px)}
+#homePage>*{position:relative;z-index:1}
+.topbar{padding:27px 21px 16px;align-items:center}
+.home-brand-wrap{min-width:0}
+.brand{font-size:30px;font-weight:800;letter-spacing:-1.55px;line-height:1.15}
+.brand span{background:linear-gradient(100deg,#a65aff,#dfbaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.version-pill{display:inline-flex;vertical-align:middle;margin-left:9px;padding:5px 9px;border:1px solid #b77cff66;border-radius:10px;background:linear-gradient(135deg,#a45aff30,#ffffff08);font-size:10px;letter-spacing:0;color:#e5cfff;box-shadow:0 0 15px #9d54ff22}
+.brand-subtitle{margin-top:7px;color:#a89bb9;font-size:12px}
+.top-actions{gap:10px}
+.top-actions .icon-btn{width:48px;height:48px;border-radius:17px;font-size:21px}
+.search-wrap{padding:12px 20px 21px}
+.search{height:54px;border-radius:19px;padding:0 17px 0 48px;background:linear-gradient(110deg,rgba(35,25,49,.92),rgba(17,12,27,.88));border:1px solid rgba(214,184,255,.22);box-shadow:inset 0 1px #ffffff12,0 8px 26px #0005,0 0 18px #9d54ff0b;font-size:13px}
+.stories{gap:15px;padding:0 20px 22px}
+.story{min-width:70px}
+.story-ring{width:68px;height:68px;padding:3px;background:linear-gradient(135deg,#f0d7ff,#a34cff 48%,#5f23d4);box-shadow:0 0 16px #9b54ff28}
+.story-ring .story-placeholder{background:radial-gradient(circle at 30% 20%,#8550c4,#21132f 78%);font-size:22px}
+.story-name{font-size:11px;color:#d0c4dc}
+.story.add .story-ring{border:1px solid #8e54cb;background:linear-gradient(145deg,#241633,#100b19);box-shadow:inset 0 1px #ffffff18}
+.home-feature{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:145px;margin:0 19px 23px;padding:20px 18px 20px 21px;border-radius:25px;background:linear-gradient(112deg,rgba(79,39,118,.72),rgba(28,17,43,.96) 62%,rgba(18,12,28,.98));border:1px solid rgba(216,181,255,.34);box-shadow:inset 0 1px #ffffff25,0 12px 32px #0005,0 0 24px #a354ff18;overflow:hidden}
+.home-feature:after{content:"";position:absolute;width:170px;height:170px;right:-35px;top:-72px;border-radius:50%;background:radial-gradient(circle,#b15dff35,transparent 70%);pointer-events:none}
+.feature-copy{min-width:0;position:relative;z-index:1}
+.feature-label{font-size:10px;letter-spacing:1.8px;color:#d9bdff;margin-bottom:12px}
+.feature-title{font-size:18px;line-height:1.25;letter-spacing:-.4px}
+.feature-sub{font-size:12px;line-height:1.45;margin-top:8px;color:#c2b2d3}
+.feature-emblem{position:relative;z-index:1;flex:0 0 94px;width:94px;height:94px;border-radius:27px;display:grid;place-items:center;font-size:55px;font-weight:800;color:#fff;background:radial-gradient(circle at 35% 22%,#d1a2ff,#8137e8 53%,#35106d);border:1px solid #e4caff77;box-shadow:inset 0 2px 9px #ffffff5c,0 0 26px #a34dff8c;text-shadow:0 2px 15px #fff9}
+.feature-emblem span{position:absolute;right:13px;top:10px;font-size:17px;color:#fff}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;padding:0 21px 10px}
+.home-section-head .section-title{padding:7px 0 8px;font-size:19px}
+.home-section-caption{font-size:9px;letter-spacing:1.5px;color:#8f7da5}
+.chat-list{padding:0 13px}
+.chat-row{position:relative;gap:13px;padding:14px 12px;margin:5px 0;border:1px solid rgba(207,173,255,.09);border-radius:23px;background:linear-gradient(112deg,rgba(31,22,45,.82),rgba(14,10,22,.86));box-shadow:inset 0 1px #ffffff08,0 6px 17px #0002}
+.chat-row:active{background:linear-gradient(112deg,rgba(61,37,87,.9),rgba(22,14,34,.95))}
+.chat-row .avatar{width:58px;height:58px;border-radius:50%;border:1px solid #c69aff55;box-shadow:0 0 15px #9a55ff22}
+.chat-name{font-size:14px;font-weight:700}
+.chat-preview{font-size:12px;color:#b5a9c5}
+.chat-meta{font-size:10px;color:#b5a6c8;white-space:nowrap}
+.bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 7px;background:linear-gradient(145deg,rgba(31,22,46,.92),rgba(12,9,19,.94));border:1px solid rgba(210,176,255,.2);border-radius:27px;box-shadow:0 12px 34px #0008,inset 0 1px #ffffff13;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);justify-content:space-around}
+.nav-item{flex:1;min-width:0;min-height:65px;border-radius:19px;gap:4px;font-size:10px}
+.nav-icon{font-size:22px}
+.nav-item.active{color:#f0dcff;background:linear-gradient(145deg,rgba(148,78,224,.28),rgba(94,45,145,.13));box-shadow:inset 0 1px #ffffff1b,0 0 22px #a354ff22}
+.nav-item.active:before{top:0;width:46px;height:3px}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 8px #b66cff);transform:translateY(-1px)}
+.fab{bottom:calc(105px + env(safe-area-inset-bottom));right:22px}
+.channel-row{border-radius:20px}
+@media(min-width:650px){.bottom-nav{left:50%;right:auto;width:496px;transform:translateX(-50%)}}
+@media(max-width:370px){.brand{font-size:26px}.feature-emblem{flex-basis:76px;width:76px;height:76px;font-size:44px}.home-feature{min-height:130px;padding:16px}.nav-item{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -568,15 +620,15 @@ html,body,#app,#chatScreen{max-width:100%;overflow-x:hidden;-webkit-text-size-ad
   <!-- ГЛАВНАЯ -->
   <section id="homePage" class="page active">
     <header class="topbar">
-      <div class="brand">spiret<span>mod</span></div>
+      <div class="home-brand-wrap"><div class="brand">Spiret<span>Mod</span><small class="version-pill">v0.7 ✦</small></div><div class="brand-subtitle">Мессенджер нового поколения</div></div>
       <div class="top-actions">
-        <button class="icon-btn" onclick="toast('Поиск скоро появится')">⌕</button>
-        <button class="icon-btn" onclick="showPage('profilePage')">◉</button>
+        <button class="icon-btn" aria-label="Поиск" onclick="document.getElementById('searchInput').focus()">⌕</button>
+        <button class="icon-btn" aria-label="Профиль" onclick="showPage('profilePage')">♙</button>
       </div>
     </header>
 
     <div class="search-wrap">
-      <input class="search" id="searchInput" placeholder="⌕  Поиск чатов...">
+      <input class="search" id="searchInput" placeholder="⌕  Поиск чатов, пользователей, каналов...">
     </div>
 
     <div class="section-title">Истории</div>
@@ -607,13 +659,14 @@ html,body,#app,#chatScreen{max-width:100%;overflow-x:hidden;-webkit-text-size-ad
       </div>
     </div>
 
-    <div class="feature-card">
-      <div class="feature-label">✦  ТВОЁ ПРОСТРАНСТВО</div>
+    <div class="feature-card home-feature">
+      <div class="feature-copy"><div class="feature-label">✦  ТВОЁ ПРОСТРАНСТВО</div>
       <div class="feature-title">Общение в своём стиле</div>
-      <div class="feature-sub">Добро пожаловать в новый SpiretMod.</div>
+      <div class="feature-sub">Добро пожаловать в новый SpiretMod.</div></div>
+      <div class="feature-emblem" aria-hidden="true">S<span>✦</span></div>
     </div>
 
-    <div class="section-title">Сообщения</div>
+    <div class="home-section-head"><div class="section-title">Сообщения</div><span class="home-section-caption">ТВОИ ДИАЛОГИ</span></div>
     <div class="chat-list" id="chatList"><div class="chat-preview" style="padding:12px">Загружаем твои облачные чаты…</div></div>
   </section>
 
@@ -697,8 +750,11 @@ html,body,#app,#chatScreen{max-width:100%;overflow-x:hidden;-webkit-text-size-ad
     <button class="nav-item" onclick="showPage('contactsPage',this)">
       <span class="nav-icon">♧</span><span>Контакты</span>
     </button>
+    <button class="nav-item" onclick="showPage('contactsPage',this);setTimeout(()=>document.getElementById('channelList')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">
+      <span class="nav-icon">◇</span><span>Каналы</span>
+    </button>
     <button class="nav-item" onclick="showPage('profilePage',this)">
-      <span class="nav-icon">◉</span><span>Профиль</span>
+      <span class="nav-icon">♙</span><span>Профиль</span>
     </button>
   </nav>
 <button class="fab" id="createFab">＋</button>
@@ -882,7 +938,7 @@ function showPage(pageId, button) {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (button) button.classList.add('active');
   else {
-    const pages = { homePage: 0, contactsPage: 1, profilePage: 2 };
+    const pages = { homePage: 0, contactsPage: 1, profilePage: 3 };
     const index = pages[pageId];
     if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
