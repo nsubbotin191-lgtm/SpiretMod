@@ -1089,6 +1089,7 @@ async function sendMessage() {
   input.value = ''; await loadMessages(); await loadConversations();
 }
 async function logout() {
+  await stopSpiretPresence();
   const { error } = await supabaseClient.auth.signOut();
   if (error) return toast(friendlyAuthError(error));
   currentUser = null;
@@ -1262,7 +1263,7 @@ async function updateProfile(){
 }
 async function enterApp(){
  if(!currentUser)return;$('auth').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
- chatMessages=readData('spiretmod_messages',{});await updateProfile();showPage('homePage');await loadConversations();await loadChannels();
+ chatMessages=readData('spiretmod_messages',{});await updateProfile();showPage('homePage');await loadConversations();await loadChannels();await startSpiretPresence();
 }
 async function loadConversations(){
  if(!currentUser)return;
@@ -1299,19 +1300,19 @@ async function openChat(conversationId,title){
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
  activeRoom=room||null;const displayTitle=room?.title||title||'Личный чат';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
- $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'● В сети');
+ $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'Подключаемся…');
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
  const canPost=!room?.is_channel||room.created_by===currentUser.id;
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
- $('chatScreen').style.display='block';await loadMessages();
+ $('chatScreen').style.display='block';
+ await refreshPeerStatus();
+ await loadMessages();
  if(messageChannel)await supabaseClient.removeChannel(messageChannel);
  messageChannel=supabaseClient.channel('messages-'+conversationId)
-  .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},payload=>{
-   // INSERT, UPDATE и DELETE: перечитываем актуальный список из БД,
-   // чтобы одинаково обрабатывать текстовые и фото-сообщения на всех устройствах.
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>{
    clearTimeout(window.messageRefreshTimer);
    window.messageRefreshTimer=setTimeout(()=>{
     if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){
@@ -1322,14 +1323,31 @@ async function openChat(conversationId,title){
    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('[SpiretMod] Realtime status:',status);
   });
  if(messagePollTimer)clearInterval(messagePollTimer);
- messagePollTimer=setInterval(()=>{if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){loadMessages();loadConversations();}},2500);
+ messagePollTimer=setInterval(()=>{
+  if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){
+   loadMessages();loadConversations();refreshPeerStatus();
+  }
+ },12000);
 }
 async function loadMessages(){
  if(!activeConversationId)return;
- const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',activeConversationId).order('created_at',{ascending:true}).limit(300);
+ const conversationId=activeConversationId;
+ const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(300);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
+ if(activeConversationId!==conversationId)return;
  currentMessages=data||[];const ids=currentMessages.map(m=>m.id);
- if(ids.length){const {data:rx}=await supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids);currentMessages.forEach(m=>m.reactions=(rx||[]).filter(r=>r.message_id===m.id));}
+ if(ids.length){
+  const {data:rx}=await supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids);
+  currentMessages.forEach(m=>m.reactions=(rx||[]).filter(r=>r.message_id===m.id));
+  const {data:receipts}=await supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids);
+  currentMessages.forEach(m=>m.receipts=(receipts||[]).filter(x=>x.message_id===m.id));
+  const incoming=currentMessages.filter(m=>m.sender_id!==currentUser.id).map(m=>m.id);
+  if(incoming.length){
+   const now=new Date().toISOString();
+   await supabaseClient.from('message_receipts').update({delivered_at:now,read_at:now})
+    .eq('user_id',currentUser.id).in('message_id',incoming).is('read_at',null);
+  }
+ }
  await renderMessages();
 }
 async function renderMessages(){
@@ -1358,6 +1376,11 @@ async function renderMessages(){
     actions.append(edit,del);
    }
    b.appendChild(actions);
+   if(m.sender_id===currentUser.id){
+    const receipt=document.createElement('div');receipt.className='message-receipt';
+    receipt.style.cssText='font-size:10px;opacity:.72;text-align:right;margin-top:5px';
+    receipt.textContent=getReceiptLabel(m);b.appendChild(receipt);
+   }
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
@@ -1458,12 +1481,104 @@ async function startApp() {
   }
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_OUT') {
+      await stopSpiretPresence();
       currentUser = null;
       $('app').style.display = 'none';
       $('auth').style.display = 'flex';
     }
   });
 }
+
+/* Presence, last-seen and per-recipient read receipts */
+let spiretPresenceChannel=null;
+let spiretPresenceHeartbeat=null;
+let spiretLastSeenTimer=null;
+let spiretPeerId=null;
+let spiretReceiptRefresh=null;
+let spiretPresenceState={};
+
+function presenceUsers(){
+ const state=spiretPresenceChannel?.presenceState?.()||{};
+ const ids=new Set();
+ Object.entries(state).forEach(([key,metas])=>{
+  if((metas||[]).some(meta=>meta.user_id))ids.add(String((metas||[])[0].user_id||key));
+ });
+ return ids;
+}
+function isSpiretUserOnline(userId){return !!userId&&presenceUsers().has(String(userId));}
+function lastSeenLabel(value){
+ if(!value)return 'был(а) недавно';
+ const mins=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/60000));
+ if(mins<1)return 'был(а) недавно';
+ if(mins<60)return 'был(а) '+mins+' мин. назад';
+ const hours=Math.floor(mins/60);
+ if(hours<24)return 'был(а) '+hours+' ч. назад';
+ const days=Math.floor(hours/24);
+ return 'был(а) '+days+' дн. назад';
+}
+async function persistLastSeen(){
+ if(!currentUser)return;
+ await supabaseClient.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);
+}
+async function startSpiretPresence(){
+ if(!currentUser)return;
+ if(spiretPresenceChannel){await supabaseClient.removeChannel(spiretPresenceChannel);spiretPresenceChannel=null;}
+ spiretPresenceChannel=supabaseClient.channel('spiret-online',{config:{presence:{key:currentUser.id}}});
+ spiretPresenceChannel
+  .on('presence',{event:'sync'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
+  .on('presence',{event:'join'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
+  .on('presence',{event:'leave'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
+  .subscribe(async status=>{
+   if(status==='SUBSCRIBED'){
+    await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+    await persistLastSeen();
+   }
+  });
+ if(spiretPresenceHeartbeat)clearInterval(spiretPresenceHeartbeat);
+ spiretPresenceHeartbeat=setInterval(async()=>{
+  if(document.visibilityState==='visible'&&spiretPresenceChannel){
+   await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+   await persistLastSeen();
+  }
+ },30000);
+}
+async function stopSpiretPresence(){
+ if(spiretPresenceHeartbeat){clearInterval(spiretPresenceHeartbeat);spiretPresenceHeartbeat=null;}
+ if(spiretPresenceChannel){try{await spiretPresenceChannel.untrack();}catch(e){}await supabaseClient.removeChannel(spiretPresenceChannel);spiretPresenceChannel=null;}
+ await persistLastSeen();
+}
+document.addEventListener('visibilitychange',async()=>{
+ if(!currentUser)return;
+ if(document.visibilityState==='hidden'){await persistLastSeen();if(spiretPresenceChannel)await spiretPresenceChannel.untrack();}
+ else if(document.visibilityState==='visible'&&spiretPresenceChannel){
+  await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+  await persistLastSeen();
+ }
+});
+async function refreshPeerStatus(){
+ if(!activeRoom||activeRoom.is_channel||activeRoom.is_group||!currentUser)return;
+ const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
+ const peer=(members||[]).find(x=>x.user_id!==currentUser.id);
+ if(!peer){$('chatStatus').textContent='Личный чат';return;}
+ spiretPeerId=peer.user_id;
+ const {data:profile}=await supabaseClient.from('profiles').select('last_seen_at').eq('id',peer.user_id).maybeSingle();
+ if(isSpiretUserOnline(peer.user_id))$('chatStatus').textContent='● В сети';
+ else $('chatStatus').textContent=lastSeenLabel(profile?.last_seen_at);
+}
+function getReceiptLabel(message){
+ const receipts=message.receipts||[];
+ if(!receipts.length)return '✓ Отправлено';
+ const read=receipts.filter(x=>x.read_at).length;
+ const delivered=receipts.filter(x=>x.delivered_at).length;
+ if(read){
+  return receipts.length===1?'✓✓ Прочитано':'✓✓ Прочитали '+read;
+ }
+ if(delivered){
+  return receipts.length===1?'✓✓ Доставлено':'✓✓ Доставлено '+delivered;
+ }
+ return '✓ Отправлено';
+}
+
 window.addEventListener('load', startApp);
 
 </script>
