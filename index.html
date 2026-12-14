@@ -749,7 +749,7 @@ body{background:#07050d}
 
 .profile-hero .profile-name{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .profile-hero .profile-handle{font-size:14px;margin-top:5px;color:#d0c3e4}
-.profile-pro-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:linear-gradient(110deg,#8b45e8,#c17aff);font-size:10px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 14px #a65cff66}
+.profile-pro-pill{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-left:6px;vertical-align:middle;border-radius:50%;background:linear-gradient(135deg,#a84cff,#7025cf);color:#fff;font-size:15px;font-weight:800;line-height:1;box-shadow:0 0 13px #a65cff88}
 .profile-online{display:flex;align-items:center;gap:9px;width:100%;margin-top:22px;padding:12px 14px;border:1px solid #d5b5ff22;border-radius:15px;background:rgba(23,16,39,.72);text-align:left;font-size:13px;color:#eee5ff}
 .profile-online i{width:9px;height:9px;border-radius:50%;background:#32e58d;box-shadow:0 0 10px #32e58d;flex:none}
 .profile-online-arrow{margin-left:auto;font-size:23px;color:#c7b1e6}
@@ -1589,7 +1589,7 @@ function showProfileEditor(){
  const colors=['#24163a','#30204f','#3b245e','#18334a','#24483f','#593047','#30343d','#7040a0'];
  const swatches=colors.map(color=>'<button type="button" class="profile-color" data-profile-color="'+color+'" onclick="setProfileColor(\''+color+'\')" style="width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:'+color+'"></button>').join('');
  showModal('<h3>Редактировать профиль</h3><label>Имя профиля</label><input id="profileDisplayName" maxlength="40" placeholder="Твоё имя"><label>Username</label><input id="profileUsername" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="например, valera"><p class="chat-preview">Только латинские буквы, цифры и _. От 3 до 24 символов. Твой адрес: spiretmod/@username</p><label>Аватарка</label><input id="profileAvatarFile" type="file" accept="image/*"><label>Баннер профиля</label><input id="profileBannerFile" type="file" accept="image/*"><label>Цвет фона профиля</label><div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px">'+swatches+'</div><input id="profileBackgroundColor" type="hidden" value="#24163a"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveProfileEditor()">Сохранить</button></div>');
- $('profileDisplayName').value=$('profileName').textContent.replace(/[✓✔☑️]/g,'').trim();
+ $('profileDisplayName').value=window.currentProfileDisplayName||$('profileName').textContent.replace(/[✓✔☑️♛]/g,'').replace(/PRO/g,'').trim();
  $('profileUsername').value=(window.currentProfileUsername||'').replace(/^@/,'');
 }
 async function saveProfileEditor(){
@@ -1770,9 +1770,9 @@ async function updateProfile(){
  let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='',isPro=false;
  const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background,is_pro').eq('id',currentUser.id).maybeSingle();
  if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;isPro=!!data?.is_pro;
- window.currentProfileUsername=username;window.currentProfileIsPro=isPro;
+ window.currentProfileUsername=username;window.currentProfileIsPro=isPro;window.currentProfileDisplayName=displayName;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
- $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO">♛ PRO</span>':'');
+ $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO" aria-label="SPIRET PRO">♛</span>':'');
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
