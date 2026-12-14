@@ -1,13 +1,19 @@
 {
- "name":"SpiretMod",
- "short_name":"SpiretMod",
- "description":"Твоё пространство для общения",
- "start_url":"/",
- "scope":"/",
- "display":"standalone",
- "background_color":"#090511",
- "theme_color":"#10091e",
- "icons":[
-  {"src":"/assets/spiretmod-logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
- ]
+  "id": "./",
+  "name": "SpiretMod",
+  "short_name": "SpiretMod",
+  "description": "Твоё пространство для общения",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090511",
+  "theme_color": "#10091e",
+  "icons": [
+    {
+      "src": "./assets/spiretmod-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
