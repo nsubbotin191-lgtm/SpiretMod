@@ -859,6 +859,11 @@ body{background:#07050d}
  box-shadow:none!important;
 }
 #homePage #chatList{background:transparent!important}
+
+.chat-video{display:block;width:min(100%,290px);max-height:300px;border-radius:14px;margin-top:7px;background:#090610}
+.chat-file-attachment{display:flex;align-items:center;gap:8px;max-width:260px;padding:11px 13px;margin-top:7px;border:1px solid rgba(201,165,255,.28);border-radius:13px;background:rgba(127,75,183,.16);color:#ead9ff;text-decoration:none;overflow-wrap:anywhere;font-size:12px}
+.privacy-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+#chatPeerInfoBtn{flex:0 0 42px}
 </style>
 </head>
 <body class="neon-glass">
@@ -1007,7 +1012,7 @@ body{background:#07050d}
     </div>
     <div class="profile-menu profile-menu-secondary">
       <button class="profile-menu-row" onclick="showNotificationSettings()"><span class="profile-menu-icon">♧</span><span>Уведомления</span><b>›</b></button>
-      <button class="profile-menu-row" onclick="showSecuritySettings()"><span class="profile-menu-icon">▣</span><span>Конфиденциальность</span><b>›</b></button>
+      <button class="profile-menu-row" onclick="showPrivacySettings()"><span class="profile-menu-icon">▣</span><span>Конфиденциальность</span><b>›</b></button>
     </div>
     <div class="profile-pro-card" onclick="showSpiretPro()">
       <div class="profile-pro-icon">✦</div><div><small>ЭКСКЛЮЗИВНЫЙ СТАТУС</small><strong>SPIRET PRO</strong><span id="proEntrySubtitle">Премиум-возможности и оформление</span></div><b>›</b>
@@ -1066,7 +1071,7 @@ body{background:#07050d}
       <div class="chat-head-name" id="chatName">Alex</div>
       <div class="chat-head-status" id="chatStatus">● В сети</div>
     </div>
-    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatPeerInfoBtn" style="display:none" aria-label="Профиль собеседника" onclick="showPeerProfile()">♙</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
@@ -1076,7 +1081,7 @@ body{background:#07050d}
   <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><button class="pro-emoji-button" type="button" onclick="showProEmojiPack()" aria-label="PRO эмодзи">🎄</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px';scheduleSpiretTyping()"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
-<input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
+<input id="photoInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
 <script>
 
@@ -1444,6 +1449,58 @@ async function completeMfaIfRequired(){
  if(!code)throw new Error('Вход отменён: требуется код двухфакторной аутентификации');
  const verified=await supabaseClient.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:code.trim()});if(verified.error)throw verified.error;
 }
+function formatAttachmentSize(bytes){
+ const n=Number(bytes||0);if(!n)return 'файл';
+ if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(0)+' КБ';return (n/1048576).toFixed(1)+' МБ';
+}
+async function showPrivacySettings(){
+ const {data,error}=await supabaseClient.from('profiles').select('privacy_last_seen,privacy_messages').eq('id',currentUser.id).maybeSingle();
+ if(error){toast('Не удалось загрузить приватность: '+error.message);return;}
+ const seen=data?.privacy_last_seen||'everyone',messages=data?.privacy_messages||'everyone';
+ showModal('<h3>🔒 Конфиденциальность</h3><p class="chat-preview">Настрой, кто видит твою активность и кто может начинать с тобой личный диалог.</p><label>Кто видит время последнего посещения</label><select id="privacySeen"><option value="everyone" '+(seen==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(seen==='favorites'?'selected':'')+'>Избранные</option><option value="nobody" '+(seen==='nobody'?'selected':'')+'>Никто</option></select><label>Кто может писать тебе</label><select id="privacyMessages"><option value="everyone" '+(messages==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(messages==='favorites'?'selected':'')+'>Только избранные</option></select><button class="primary-btn" style="width:100%;margin-top:8px" onclick="savePrivacySettings()">Сохранить настройки</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="showBlockedUsers()">Заблокированные пользователи</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+}
+async function savePrivacySettings(){
+ const privacy_last_seen=$('privacySeen').value,privacy_messages=$('privacyMessages').value;
+ const {error}=await supabaseClient.from('profiles').update({privacy_last_seen,privacy_messages}).eq('id',currentUser.id);
+ if(error){toast('Не удалось сохранить: '+error.message);return;}
+ toast('Настройки приватности сохранены 💜');showPrivacySettings();
+}
+async function showBlockedUsers(){
+ const {data,error}=await supabaseClient.from('spiret_blocks').select('blocked_user_id,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){toast('Не удалось загрузить блокировки: '+error.message);return;}
+ const ids=(data||[]).map(x=>x.blocked_user_id);
+ const {data:profiles}=ids.length?await supabaseClient.from('profiles').select('id,display_name,username').in('id',ids):{data:[]};
+ const names=new Map((profiles||[]).map(p=>[p.id,p]));
+ const rows=(data||[]).map(x=>{const p=names.get(x.blocked_user_id)||{};return '<div class="privacy-user-row"><span>'+escapeHtml(p.display_name||p.username||'Пользователь')+'</span><button class="secondary-btn" onclick="unblockSpiretUser(\''+x.blocked_user_id+'\')">Разблокировать</button></div>';}).join('');
+ showModal('<h3>Заблокированные</h3><div>'+ (rows||'<p class="chat-preview">Заблокированных пользователей нет.</p>')+'</div><div class="modal-actions"><button class="secondary-btn" onclick="showPrivacySettings()">Назад</button></div>');
+}
+async function unblockSpiretUser(userId){
+ const {error}=await supabaseClient.from('spiret_blocks').delete().eq('user_id',currentUser.id).eq('blocked_user_id',userId);
+ if(error){toast('Не удалось разблокировать: '+error.message);return;}showBlockedUsers();toast('Пользователь разблокирован');
+}
+async function showPeerProfile(){
+ if(!activeConversationId||!activeRoom||activeRoom.is_group||activeRoom.is_channel)return;
+ const {data:members,error}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
+ if(error){toast(error.message);return;}
+ const peer=(members||[]).find(x=>x.user_id!==currentUser.id);if(!peer)return;
+ const {data:p,error:profileError}=await supabaseClient.from('profiles').select('id,display_name,username,avatar_url,is_pro').eq('id',peer.user_id).maybeSingle();
+ if(profileError||!p){toast('Не удалось загрузить профиль собеседника');return;}
+ const [fav,blocked]=await Promise.all([
+  supabaseClient.from('spiret_favorites').select('favorite_user_id').eq('user_id',currentUser.id).eq('favorite_user_id',peer.user_id).maybeSingle(),
+  supabaseClient.from('spiret_blocks').select('blocked_user_id').eq('user_id',currentUser.id).eq('blocked_user_id',peer.user_id).maybeSingle()
+ ]);
+ let avatar='';try{avatar=await resolveMediaUrl(p.avatar_url);}catch(e){}
+ showModal('<div style="text-align:center"><div class="avatar" style="margin:0 auto 12px;width:78px;height:78px">'+(avatar?'<img src="'+escapeHtml(avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapeHtml(shortName(p.display_name)))+'</div><h3>'+escapeHtml(p.display_name||'Пользователь')+(p.is_pro?' <span class="profile-pro-pill">PRO</span>':'')+'</h3><p class="chat-preview">@'+escapeHtml(p.username||'username не задан')+'</p></div><button class="secondary-btn" style="width:100%;margin-top:8px" onclick="toggleSpiretFavorite(\''+peer.user_id+'\','+(!fav.data)+')">'+(fav.data?'★ Убрать из избранного':'☆ Добавить в избранное')+'</button><button class="secondary-btn" style="width:100%;margin-top:9px;color:#ff9eae" onclick="toggleSpiretBlock(\''+peer.user_id+'\','+(!blocked.data)+')">'+(blocked.data?'Разблокировать пользователя':'Заблокировать пользователя')+'</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+}
+async function toggleSpiretFavorite(userId,add){
+ const result=add?await supabaseClient.from('spiret_favorites').insert({user_id:currentUser.id,favorite_user_id:userId}):await supabaseClient.from('spiret_favorites').delete().eq('user_id',currentUser.id).eq('favorite_user_id',userId);
+ if(result.error){toast('Не удалось изменить избранное: '+result.error.message);return;}toast(add?'Добавлено в избранное ⭐':'Удалено из избранного');showPeerProfile();
+}
+async function toggleSpiretBlock(userId,add){
+ if(add&&!window.confirm('Заблокировать пользователя? Он не сможет отправлять тебе сообщения в личном чате.'))return;
+ const result=add?await supabaseClient.from('spiret_blocks').insert({user_id:currentUser.id,blocked_user_id:userId}):await supabaseClient.from('spiret_blocks').delete().eq('user_id',currentUser.id).eq('blocked_user_id',userId);
+ if(result.error){toast('Не удалось изменить блокировку: '+result.error.message);return;}toast(add?'Пользователь заблокирован':'Пользователь разблокирован');showPeerProfile();
+}
 async function showSecuritySettings(){
  const {data,error}=await supabaseClient.auth.mfa.listFactors();if(error){toast('Не удалось проверить 2FA: '+error.message);return;}
  const factor=(data?.totp||[]).find(x=>x.status==='verified');
@@ -1548,20 +1605,27 @@ async function createRoomNow(channel){
  }catch(e){if(submit)submit.disabled=false;toast('Не удалось создать: '+(e.message||e));}
 }
 async function uploadMedia(file,folder){
- if(!file||!file.type.startsWith('image/'))throw new Error('Выбери изображение');
- if(file.size>10*1024*1024)throw new Error('Максимальный размер — 10 МБ');
- const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
+ if(!file)throw new Error('Выбери файл');
+ const allowed=/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|application\/(pdf|zip|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet))|text\/plain)$/i;
+ if(!allowed.test(file.type))throw new Error('Этот тип файла пока не поддерживается');
+ if(file.size>95*1024*1024)throw new Error('Максимальный размер файла — 95 МБ');
+ const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin';
  const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
  const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,upsert:false});
  if(error)throw error;
  return 'spiret-media:'+path;
 }
-async function sendPhoto(file){
+async function sendAttachment(file){
  if(!file||!activeConversationId||!currentUser)return;
- try{toast('Загружаем фото…');const url=await uploadMedia(file,'messages');
- const {error}=await supabaseClient.from('messages').insert({conversation_id:activeConversationId,sender_id:currentUser.id,content:'📷 Фото',image_url:url});
- if(error)throw error;await loadMessages();await loadConversations();toast('Фото отправлено 💜');
- }catch(e){toast('Не удалось отправить фото: '+e.message);}
+ try{
+  toast('Загружаем вложение…');const url=await uploadMedia(file,'messages');
+  const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'file';
+  const label=type==='image'?'📷 Фото':type==='video'?'🎬 Видео':'📎 '+file.name;
+  const payload={conversation_id:activeConversationId,sender_id:currentUser.id,content:label,attachment_url:url,attachment_type:type,attachment_name:file.name,attachment_size:file.size,attachment_mime:file.type||'application/octet-stream'};
+  if(type==='image')payload.image_url=url;
+  const {error}=await supabaseClient.from('messages').insert(payload);if(error)throw error;
+  await loadMessages();await loadConversations();toast('Вложение отправлено 💜');
+ }catch(e){toast('Не удалось отправить файл: '+e.message);}
 }
 async function toggleReaction(messageId,emoji){
  const own=(currentMessages.find(m=>m.id===messageId)?.reactions||[]).find(r=>r.user_id===currentUser.id&&r.emoji===emoji);
@@ -1707,7 +1771,7 @@ async function loadConversations(){
  const ids=(data||[]).map(x=>x.conversation_id);let rows=[],peerNames={};
  if(ids.length){
   /* Fetch a bounded recent window instead of the full lifetime history of every chat. */
-  const {data:msgs,error:me}=await supabaseClient.from('messages').select('conversation_id,content,image_url,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300);
+  const {data:msgs,error:me}=await supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300);
   if(!me)rows=msgs||[];
   const {data:titles}=await supabaseClient.rpc('get_my_chat_titles');(titles||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
  }
@@ -1715,7 +1779,7 @@ async function loadConversations(){
  const html=(await Promise.all((data||[]).map(async item=>{
   const c=item.conversations;if(!c)return '';
   const title=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
-  const m=latest[c.id],preview=m?(m.image_url?'📷 Фото':m.content):'Начни общение 💜';
+  const m=latest[c.id],preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):'Начни общение 💜';
    let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}
   const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
   return '<div class="chat-row chat-open home-neon-chat-row" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(c.is_channel?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
@@ -1763,6 +1827,7 @@ async function openChat(conversationId,title){
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
+ $('chatPeerInfoBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatScreen').style.display='flex';
  /* Load the conversation timeline before nonessential status/avatar work. */
  const messagesTask=loadMessages();
@@ -1791,7 +1856,7 @@ async function openChat(conversationId,title){
 async function loadMessages(){
  if(!activeConversationId)return;
  const conversationId=activeConversationId;
- const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,attachment_url,attachment_type,attachment_name,attachment_size,attachment_mime,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(150);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  if(activeConversationId!==conversationId)return;
  currentMessages=(data||[]).reverse();
@@ -1853,7 +1918,9 @@ async function renderMessages(){
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
    if(m.reply_to){const original=currentMessages.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
    if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
-   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
+   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank');b.appendChild(img);}
+   else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');try{video.src=await resolveMediaUrl(m.attachment_url);}catch(e){}video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
+   else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');try{fileLink.href=await resolveMediaUrl(m.attachment_url);}catch(e){}fileLink.target='_blank';fileLink.rel='noopener';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
    if(Object.keys(counts).length){
     const tools=document.createElement('div');tools.className='message-tools';
@@ -1965,7 +2032,7 @@ document.addEventListener('click', function(event) {
 });
 $('createFab').addEventListener('click',openCreateMenu);
 $('photoPickBtn').addEventListener('click',()=>$('photoInput').click());
-$('photoInput').addEventListener('change',function(){const file=this.files[0];if(file)sendPhoto(file);this.value='';});
+$('photoInput').addEventListener('change',function(){const file=this.files[0];if(file)sendAttachment(file);this.value='';});
 $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
 $('authForm').addEventListener('submit', function(event) {
   event.preventDefault();
@@ -2147,9 +2214,9 @@ async function refreshPeerStatus(){
  const peer=(members||[]).find(x=>x.user_id!==currentUser.id);
  if(!peer){$('chatStatus').textContent='Личный чат';$('chatStatus').style.color='var(--muted)';return;}
  spiretPeerId=peer.user_id;
- const {data:profile}=await supabaseClient.from('profiles').select('last_seen_at').eq('id',peer.user_id).maybeSingle();
- if(isSpiretUserOnline(peer.user_id)){$('chatStatus').textContent='● В сети';$('chatStatus').style.color='var(--green)';}
- else{$('chatStatus').textContent=lastSeenLabel(profile?.last_seen_at);$('chatStatus').style.color='var(--muted)';}
+ const {data:lastSeen}=await supabaseClient.rpc('get_spiret_last_seen',{p_user_id:peer.user_id});
+ if(isSpiretUserOnline(peer.user_id)&&lastSeen){$('chatStatus').textContent='● В сети';$('chatStatus').style.color='var(--green)';}
+ else{$('chatStatus').textContent=lastSeenLabel(lastSeen);$('chatStatus').style.color='var(--muted)';}
  refreshTypingStatus();
 }
 function getReceiptLabel(message){
@@ -2245,15 +2312,15 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   const inp=$('spiretSearchQuery');let timer;
   inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
    const q=inp.value.trim();if(q.length<2)return;
-   let query=supabaseClient.from('messages').select('id,content,image_url,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(40);
-   if(kind==='media')query=query.not('image_url','is',null);
-   else if(kind==='files')query=query.ilike('content','%.%');
+   let query=supabaseClient.from('messages').select('id,content,image_url,attachment_url,attachment_type,attachment_name,attachment_size,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(40);
+   if(kind==='media')query=query.not('attachment_url','is',null);
+   else if(kind==='files')query=query.eq('attachment_type','file');
    else query=query.ilike('content','%'+q+'%');
    if(kind!=='media'&&kind!=='files'&&q.length<2)return;
    const {data,error}=await query;
    const box=$('spiretSearchResults');if(!box)return;
    if(error){box.textContent='Ошибка поиска: '+error.message;return;}
-   box.innerHTML=(data||[]).map(x=>'<div style="padding:9px;border-bottom:1px solid #ffffff18"><div>'+escapeHtml(x.content||'📷 Медиа')+'</div><small>'+new Date(x.created_at).toLocaleString()+'</small></div>').join('')||'Ничего не найдено.';
+   box.innerHTML=(data||[]).map(x=>'<div style="padding:9px;border-bottom:1px solid #ffffff18"><div>'+escapeHtml(x.attachment_name||x.content||'📷 Медиа')+'</div><small>'+new Date(x.created_at).toLocaleString()+(x.attachment_size?' · '+formatAttachmentSize(x.attachment_size):'')+'</small></div>').join('')||'Ничего не найдено.';
   },250);});
   if(kind==='media'||kind==='files'){inp.value=' ';inp.dispatchEvent(new Event('input'));}
  };
