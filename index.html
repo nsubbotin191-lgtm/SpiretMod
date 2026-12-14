@@ -1998,6 +1998,13 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  const style=document.createElement('style');
  style.textContent=`
  .spiret-tools{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.07)}
+ .spiret-more-menu{position:absolute;right:12px;bottom:calc(100% + 10px);z-index:10002;min-width:185px;padding:7px;background:#211832;border:1px solid rgba(190,150,255,.35);border-radius:15px;box-shadow:0 12px 32px #000b}
+ .spiret-more-menu button{display:block;width:100%;text-align:left;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#f1e7ff;font-size:14px}
+ .spiret-more-menu button:active{background:#68439a}
+ #chatScreen .message-input{bottom:30px}
+ #chatScreen .messages{height:calc(100vh - 175px)}
+ #chatScreen #replyPreview{bottom:102px!important}
+
  .spiret-tools button{white-space:nowrap;border:1px solid rgba(190,150,255,.22);background:rgba(150,100,220,.12);color:#e8d8ff;border-radius:12px;padding:7px 10px;font-size:12px}
  .spiret-mention-list{position:absolute;left:12px;right:12px;bottom:66px;z-index:10001;background:#211832;border:1px solid #7952a8;border-radius:12px;max-height:180px;overflow:auto;box-shadow:0 12px 30px #0008}
  .spiret-mention-list button{display:block;width:100%;text-align:left;padding:10px;background:transparent;color:#fff;border:0;border-bottom:1px solid #ffffff12}
@@ -2007,10 +2014,21 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  document.head.appendChild(style);
  function addTools(){
   const head=document.querySelector('#chatScreen .chat-head');
-  if(!head||document.getElementById('spiretTools'))return;
-  const bar=document.createElement('div');bar.id='spiretTools';bar.className='spiret-tools';
-  bar.innerHTML='<button onclick="spiretOpenSearch(\'all\')">⌕ Поиск</button><button onclick="spiretOpenSearch(\'media\')">▧ Медиа</button><button onclick="spiretOpenSearch(\'files\')">▤ Файлы</button><button onclick="spiretOpenPolls()">☑ Опросы</button><button onclick="spiretManageMembers()">♙ Участники</button>';
-  head.insertAdjacentElement('afterend',bar);
+  if(!head)return;
+  const oldBar=document.getElementById('spiretTools');if(oldBar)oldBar.remove();
+  const composer=document.querySelector('#chatScreen .message-input');
+  if(composer&&!document.getElementById('spiretMoreBtn')){
+   const more=document.createElement('button');
+   more.type='button';more.id='spiretMoreBtn';more.className='icon-btn';
+   more.textContent='⋯';more.setAttribute('aria-label','Дополнительные функции');
+   more.style.cssText='flex:0 0 46px;font-size:25px;padding:0';
+   more.onclick=()=>{const menu=document.getElementById('spiretMoreMenu');if(menu)menu.style.display=menu.style.display==='block'?'none':'block';};
+   const menu=document.createElement('div');menu.id='spiretMoreMenu';menu.className='spiret-more-menu';
+   menu.style.display='none';
+   menu.innerHTML='<button onclick="spiretOpenSearch(\\'all\\');spiretCloseMore()">⌕ Поиск</button><button onclick="spiretOpenSearch(\\'media\\');spiretCloseMore()">▧ Медиа</button><button onclick="spiretOpenSearch(\\'files\\');spiretCloseMore()">▤ Файлы</button><button onclick="spiretOpenPolls();spiretCloseMore()">☑ Опросы</button><button onclick="spiretManageMembers();spiretCloseMore()">♙ Участники</button>';
+   composer.insertBefore(more,composer.querySelector('textarea'));
+   composer.appendChild(menu);
+  }
   const input=$('messageInput');
   if(input&&!document.getElementById('spiretMentionList')){
    const list=document.createElement('div');list.id='spiretMentionList';list.className='spiret-mention-list';list.style.display='none';
@@ -2018,6 +2036,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
    input.addEventListener('input',spiretMentionLookup);
   }
  }
+ window.spiretCloseMore=function(){const menu=document.getElementById('spiretMoreMenu');if(menu)menu.style.display='none';};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTools);else addTools();
  const mo=new MutationObserver(addTools);mo.observe(document.body,{childList:true,subtree:true});
  window.spiretMentionLookup=async function(){
