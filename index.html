@@ -600,8 +600,9 @@ body{background:#07050d}
 .pro-status.active{background:#7c44bb24;color:#e0c3ff;border:1px solid #bd8aff55}
 .pro-modal .primary-btn{width:100%;opacity:.85}
 
-#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease}
+#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease};animation:splashFailsafe .4s ease 12s forwards
 #startupSplash.leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-mark{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:55px;font-weight:900;background:linear-gradient(145deg,#d9b3ff,#9650f2 55%,#5e25bd);box-shadow:0 0 0 1px #ffffff30,inset 0 1px #ffffff66,0 0 65px #984dff88;animation:splashFloat 2s ease-in-out infinite}
 .splash-title{font-size:30px;font-weight:850;letter-spacing:-1.3px}.splash-title span{color:#c99aff}
 .splash-caption{font-size:9px;letter-spacing:5px;color:#a99bb8}
@@ -631,7 +632,7 @@ body{background:#07050d}
   },10000);
 })();
 </script>
-<div id="auth" style="display:none">
+<div id="auth" style="display:flex">
   <div class="auth-logo">
     <div class="logo-mark">S</div>
     <h1>SpiretMod</h1>
@@ -811,7 +812,7 @@ body{background:#07050d}
 </div>
 
 <input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
 <script>
 
 const $ = id => document.getElementById(id);
