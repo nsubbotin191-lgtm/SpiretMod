@@ -1597,10 +1597,10 @@ async function openChat(conversationId,title){
 async function loadMessages(){
  if(!activeConversationId)return;
  const conversationId=activeConversationId;
- const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(150);
+ const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(150);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  if(activeConversationId!==conversationId)return;
- currentMessages=data||[];
+ currentMessages=(data||[]).reverse();
  const ids=currentMessages.map(m=>m.id);
  const senderIds=[...new Set(currentMessages.map(m=>m.sender_id).filter(Boolean))];
  if(ids.length){
