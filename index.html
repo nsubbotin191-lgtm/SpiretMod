@@ -1168,6 +1168,30 @@ body{
 @media(prefers-reduced-motion:reduce){
  #homePage .home-pro-button,#homePage .home-compose-fab,#profilePage .profile-pro-icon{animation:none!important}
 }
+
+
+/* Remove decorative separator strokes from chat/channel lists */
+#homePage .home-neon-chat-list:before,
+#homePage .home-neon-chat-row:after,
+#contactsPage .chat-list .chat-row:after,
+#homePage .home-neon-chat-row:before,
+#contactsPage .chat-list .chat-row:before{
+ content:none!important;display:none!important;
+}
+#homePage #chatList .home-neon-chat-row,
+#homePage #chatList .home-neon-chat-row:nth-child(n),
+#contactsPage .chat-list .chat-row,
+#contactsPage .chat-list .chat-row:nth-child(n){
+ border:0!important;
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
+#homePage .home-neon-chat-list,
+#contactsPage .chat-list{
+ background-image:none!important;
+}
+#homePage .home-neon-chat-row{margin-bottom:3px!important}
+#contactsPage .chat-list .chat-row{margin-bottom:3px!important}
 </style>
 </head>
 <body class="neon-glass">
