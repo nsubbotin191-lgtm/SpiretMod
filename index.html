@@ -2326,7 +2326,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
    const q=inp.value.trim();if(kind!=='media'&&kind!=='files'&&q.length<2)return;
    let query=supabaseClient.from('messages').select('id,content,image_url,attachment_url,attachment_type,attachment_name,attachment_size,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(40);
-   if(kind==='media')query=query.not('attachment_url','is',null);
+   if(kind==='media')query=query.or('attachment_url.not.is.null,image_url.not.is.null');
    else if(kind==='files')query=query.eq('attachment_type','file');
    else query=query.ilike('content','%'+q+'%');
    if(kind!=='media'&&kind!=='files'&&q.length<2)return;
