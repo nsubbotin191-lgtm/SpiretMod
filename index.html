@@ -1513,7 +1513,8 @@ async function loadConversations(){
  if(error){toast('Не удалось загрузить чаты: '+error.message);return;}
  const ids=(data||[]).map(x=>x.conversation_id);let rows=[],peerNames={};
  if(ids.length){
-  const {data:msgs,error:me}=await supabaseClient.from('messages').select('conversation_id,content,image_url,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false});
+  /* Fetch a bounded recent window instead of the full lifetime history of every chat. */
+  const {data:msgs,error:me}=await supabaseClient.from('messages').select('conversation_id,content,image_url,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300);
   if(!me)rows=msgs||[];
   const {data:titles}=await supabaseClient.rpc('get_my_chat_titles');(titles||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
  }
@@ -1586,16 +1587,17 @@ async function openChat(conversationId,title){
    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('[SpiretMod] Realtime status:',status);
   });
  if(messagePollTimer)clearInterval(messagePollTimer);
+ /* Realtime delivers normal updates; this slower poll is only a recovery fallback. */
  messagePollTimer=setInterval(()=>{
-  if(activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){
-   loadMessages();loadConversations();refreshPeerStatus();
+  if(document.visibilityState==='visible'&&activeConversationId===conversationId&&$('chatScreen').style.display!=='none'){
+   loadMessages();
   }
- },12000);
+ },45000);
 }
 async function loadMessages(){
  if(!activeConversationId)return;
  const conversationId=activeConversationId;
- const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(300);
+ const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(150);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  if(activeConversationId!==conversationId)return;
  currentMessages=data||[];
@@ -1896,7 +1898,7 @@ async function startSpiretPresence(){
   .on('postgres_changes',{event:'*',schema:'public',table:'message_receipts'},()=>{
    if(activeConversationId&&$('chatScreen').style.display!=='none'){
     clearTimeout(spiretReceiptRefresh);
-    spiretReceiptRefresh=setTimeout(()=>loadMessages(),180);
+    spiretReceiptRefresh=setTimeout(()=>{if(document.visibilityState==='visible')loadMessages();},650);
    }
   })
   .subscribe(async status=>{
@@ -1920,7 +1922,7 @@ async function startSpiretPresence(){
    await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
    await persistLastSeen();
   }
- },30000);
+ },45000);
 }
 async function stopSpiretPresence(){
  if(spiretPresenceHeartbeat){clearInterval(spiretPresenceHeartbeat);spiretPresenceHeartbeat=null;}
