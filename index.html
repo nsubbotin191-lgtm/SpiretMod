@@ -1758,7 +1758,26 @@ let activeRoom = null;
 let isSpiretOwner = false;
 const REACTION_EMOJIS = ['❤️','🔥','👍','😂','😮','😢','👏','🎉'];
 
-async function resolveMediaUrl(value){if(!value)return '';if(!value.startsWith('spiret-media:'))return value;const path=value.slice('spiret-media:'.length);const {data,error}=await supabaseClient.storage.from('spiret-media').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
+async function resolveMediaUrl(value){
+ if(!value)return '';
+ if(!value.startsWith('spiret-media:'))return value;
+ const path=value.slice('spiret-media:'.length);
+ const {data,error}=await supabaseClient.storage.from('spiret-media').createSignedUrl(path,3600);
+ if(error)throw new Error('Не удалось получить ссылку на изображение: '+(error.message||error));
+ if(!data?.signedUrl)throw new Error('Хранилище не вернуло ссылку на изображение');
+ return data.signedUrl;
+}
+function preloadProfileImage(url){
+ if(!url)return Promise.resolve(false);
+ return new Promise(resolve=>{
+  const image=new Image();let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;resolve(ok);};
+  image.onload=()=>finish(true);image.onerror=()=>finish(false);
+  image.src=url;
+  if(image.complete)finish(image.naturalWidth>0);
+  setTimeout(()=>finish(false),12000);
+ });
+}
 async function loadChannels(){
  const box=$('channelList'); if(!box)return;
  const {data,error}=await supabaseClient.rpc('get_spiret_channels');
@@ -1903,15 +1922,17 @@ function showProfileEditor(){
  $('profileUsername').value=(window.currentProfileUsername||'').replace(/^@/,'');
 }
 async function saveProfileEditor(){
+ const submit=document.querySelector('#modalCard .primary-btn');
+ if(submit){submit.disabled=true;submit.textContent='Загружаем…';}
  try{
   const displayName=$('profileDisplayName').value.replace(/[✓✔☑️♛♕]/g,'').replace(/\bPRO\b/gi,'').replace(/\s{2,}/g,' ').trim();
   const username=$('profileUsername').value.trim().toLowerCase().replace(/^@/,'');
-  if(!displayName)return toast('Укажи имя профиля');
-  if(!/^[a-z][a-z0-9_]{2,23}$/.test(username))return toast('Username: 3–24 символа, латиница, цифры и _. Начни с буквы.');
+  if(!displayName)throw new Error('Укажи имя профиля');
+  if(!/^[a-z][a-z0-9_]{2,23}$/.test(username))throw new Error('Username: 3–24 символа, латиница, цифры и _. Начни с буквы.');
   const avatarFile=$('profileAvatarFile').files[0],bannerFile=$('profileBannerFile').files[0];
-  let avatarUrl=null,bannerUrl=null;
-  if(avatarFile)avatarUrl=await uploadMedia(avatarFile,'profile');
-  if(bannerFile)bannerUrl=await uploadMedia(bannerFile,'profile');
+  let avatarUrl=null,bannerUrl=null,avatarPreview='',bannerPreview='';
+  if(avatarFile){avatarUrl=await uploadMedia(avatarFile,'profile');avatarPreview=await resolveMediaUrl(avatarUrl);if(!(await preloadProfileImage(avatarPreview)))throw new Error('Аватар загрузился, но изображение не открывается. Проверь доступ к хранилищу и попробуй ещё раз.');}
+  if(bannerFile){bannerUrl=await uploadMedia(bannerFile,'profile');bannerPreview=await resolveMediaUrl(bannerUrl);if(!(await preloadProfileImage(bannerPreview)))throw new Error('Баннер загрузился, но изображение не открывается. Проверь доступ к хранилищу и попробуй ещё раз.');}
   const update={display_name:displayName,username,profile_background:$('profileBackgroundColor').value};
   if(avatarUrl)update.avatar_url=avatarUrl;if(bannerUrl)update.banner_url=bannerUrl;
   const {error}=await supabaseClient.from('profiles').update(update).eq('id',currentUser.id);
@@ -1920,8 +1941,11 @@ async function saveProfileEditor(){
    if(error.code==='23514')throw new Error('Username должен содержать 3–24 символа: латиница, цифры и _.');
    throw error;
   }
+  // Update visible media immediately from the exact uploaded objects, without waiting for a stale profile cache.
+  if(avatarPreview){$('profileAvatar').style.backgroundImage='url("'+avatarPreview.replace(/"/g,'')+'")';$('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';$('profileAvatar').textContent='';}
+  if(bannerPreview)$('profileBanner').style.backgroundImage='linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+bannerPreview.replace(/"/g,'')+'")';
   closeModal();await updateProfile();toast('Профиль обновлён 💜');
- }catch(e){toast('Не удалось обновить профиль: '+e.message);}
+ }catch(e){if(submit){submit.disabled=false;submit.textContent='Сохранить';}toast('Не удалось обновить профиль: '+(e.message||e));}
 }
 function openCreateMenu(){
  showModal('<h3>Создать в SpiretMod</h3><button class="primary-btn" style="width:100%;margin-bottom:10px" onclick="openCreateRoom(false)">＋ Групповой чат</button>'+(isSpiretOwner?'<button class="primary-btn" style="width:100%" onclick="openCreateRoom(true)">▣ Создать канал</button>':'')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button></div>');
@@ -1953,7 +1977,7 @@ async function uploadMedia(file,folder){
  if(file.size>45*1024*1024)throw new Error('Максимальный размер файла — 45 МБ');
  const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin';
  const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
- const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,upsert:false});
+ const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,cacheControl:'0',upsert:false});
  if(error)throw error;
  return 'spiret-media:'+path;
 }
@@ -2086,14 +2110,15 @@ async function updateProfile(){
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
- let signedAvatar='';try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){}
- // Show the fallback initial only when no avatar is available; otherwise it overlays the uploaded photo.
- $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
- $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
+ let signedAvatar='',signedBanner='';
+ try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){console.warn('[SpiretMod] avatar URL:',e);}
+ try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){console.warn('[SpiretMod] banner URL:',e);}
+ const [avatarLoaded,bannerLoaded]=await Promise.all([preloadProfileImage(signedAvatar),preloadProfileImage(signedBanner)]);
+ $('profileAvatar').textContent=avatarLoaded?'':shortName(displayName);
+ $('profileAvatar').style.backgroundImage=avatarLoaded?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
  $('profileAvatar').style.backgroundColor=profileBackground;
- let signedBanner='';try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){}
- $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
+ $('profileBanner').style.backgroundImage=bannerLoaded?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
  applyProFrame();applySpiretProfilePreferences();
 }
