@@ -1776,8 +1776,9 @@ async function updateProfile(){
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
- $('profileAvatar').textContent=shortName(displayName);
  let signedAvatar='';try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){}
+ // Show the fallback initial only when no avatar is available; otherwise it overlays the uploaded photo.
+ $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
  $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
  $('profileAvatar').style.backgroundColor=profileBackground;
