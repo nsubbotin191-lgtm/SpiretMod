@@ -1536,7 +1536,11 @@ async function startApp() {
   $('app').style.display = 'none';
   $('startupSplash').classList.remove('leaving');
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
+    const sessionResult = await Promise.race([
+      supabaseClient.auth.getSession(),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),8000))
+    ]);
+    const { data, error } = sessionResult;
     if (error) throw error;
     if (data.session?.user) {
       currentUser = data.session.user;
@@ -1544,8 +1548,10 @@ async function startApp() {
       await enterApp();
     } else { $('startupSplash').classList.add('leaving'); $('auth').style.display='flex'; }
   } catch (error) {
-    toast('Не удалось подключиться к серверу: ' + friendlyAuthError(error));
+    console.error('[SpiretMod] startup failed:',error);
+    toast('Не удалось загрузить сессию. Проверь интернет и войди снова.');
     $('startupSplash').classList.add('leaving'); $('auth').style.display='flex';
+    $('authStatus').textContent='Не удалось автоматически восстановить вход. Попробуй войти вручную.';
   }
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_OUT') {
