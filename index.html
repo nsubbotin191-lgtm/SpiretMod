@@ -837,6 +837,28 @@ body{background:#07050d}
 }
 #homePage .home-neon-header .brand{white-space:nowrap}
 @media(max-width:370px){#homePage .home-logo-mark{width:43px;height:43px;flex-basis:43px;font-size:28px}}
+
+/* Remove every inherited Neon Glass panel/reflection from chat rows on the home screen. */
+#homePage #chatList .home-neon-chat-row,
+#homePage #chatList .home-neon-chat-row:nth-child(n){
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ border-bottom:1px solid rgba(185,136,255,.13)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ animation:none!important;
+ transform:none!important;
+}
+#homePage #chatList .home-neon-chat-row:active{
+ background:rgba(132,70,204,.10)!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+#homePage #chatList{background:transparent!important}
 </style>
 </head>
 <body class="neon-glass">
