@@ -1554,11 +1554,22 @@ $('searchInput').addEventListener('input', function() {
   });
 });
 async function startApp() {
-  /* Show a brief launch screen while restoring the saved session. */
+  /* Keep the branded splash brief; switch to a compact connection state
+     while Supabase restores the session in the background. */
   $('auth').style.display = 'none';
   $('app').style.display = 'none';
   $('startupSplash').style.display = 'flex';
   $('startupSplash').classList.remove('leaving');
+  const splashMark=$('startupSplash').querySelector('.splash-mark');
+  const splashTitle=$('startupSplash').querySelector('.splash-title');
+  const splashCaption=$('startupSplash').querySelector('.splash-caption');
+  const splashDelay=setTimeout(()=>{
+    if($('startupSplash').style.display!=='none' && $('app').style.display!=='block'){
+      if(splashMark)splashMark.style.display='none';
+      if(splashTitle)splashTitle.style.display='none';
+      if(splashCaption)splashCaption.textContent='Подключаемся к SpiretMod…';
+    }
+  },2000);
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
@@ -1578,6 +1589,7 @@ async function startApp() {
     $('startupSplash').style.display='none'; $('auth').style.display='flex';
     $('authStatus').textContent='Не удалось автоматически восстановить вход. Попробуй войти вручную.';
   }
+  clearTimeout(splashDelay);
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_OUT') {
       await stopSpiretPresence();
