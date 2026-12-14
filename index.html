@@ -600,7 +600,7 @@ body{background:#07050d}
 .pro-status.active{background:#7c44bb24;color:#e0c3ff;border:1px solid #bd8aff55}
 .pro-modal .primary-btn{width:100%;opacity:.85}
 
-#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease;animation:splashFailsafe .4s ease 12s forwards}
+#startupSplash{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease;animation:splashFailsafe .4s ease 12s forwards}
 #startupSplash.leaving{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-mark{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:55px;font-weight:900;background:linear-gradient(145deg,#d9b3ff,#9650f2 55%,#5e25bd);box-shadow:0 0 0 1px #ffffff30,inset 0 1px #ffffff66,0 0 65px #984dff88;animation:splashFloat 2s ease-in-out infinite}
@@ -934,7 +934,7 @@ async function enterApp() {
   if (!currentUser) return;
   if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog);
   const savedPrefs=readData('spiretmod_preferences_'+currentUser.id,{});if(savedPrefs.theme)applySpiretTheme(savedPrefs.theme);
-  $('startupSplash').classList.add('leaving');
+  $('startupSplash').style.display='none';
   $('auth').style.display = 'none';
   $('app').style.display = 'block';
   $('bottomNav').style.display = 'flex';
@@ -1550,9 +1550,10 @@ $('searchInput').addEventListener('input', function() {
   });
 });
 async function startApp() {
-  $('auth').style.display = 'none';
+  /* Keep the login screen available unless a valid session is restored. */
+  $('auth').style.display = 'flex';
   $('app').style.display = 'none';
-  $('startupSplash').classList.remove('leaving');
+  $('startupSplash').style.display = 'none';
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
@@ -1564,7 +1565,7 @@ async function startApp() {
       currentUser = data.session.user;
       await completeMfaIfRequired();
       await enterApp();
-    } else { if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog); $('startupSplash').classList.add('leaving'); $('auth').style.display='flex'; }
+    } else { if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog); $('startupSplash').style.display='none'; $('auth').style.display='flex'; }
   } catch (error) {
     console.error('[SpiretMod] startup failed:',error);
     toast('Не удалось загрузить сессию. Проверь интернет и войди снова.');
