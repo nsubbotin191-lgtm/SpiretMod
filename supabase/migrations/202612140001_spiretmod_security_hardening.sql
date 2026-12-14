@@ -4,7 +4,7 @@
 
 REVOKE UPDATE ON TABLE public.profiles FROM authenticated;
 GRANT UPDATE (username, display_name, avatar_url, banner_url, profile_background,
-              privacy_last_seen, privacy_messages)
+              privacy_last_seen, privacy_messages, last_seen_at)
 ON TABLE public.profiles TO authenticated;
 REVOKE SELECT (privacy_last_seen, privacy_messages)
 ON TABLE public.profiles FROM authenticated;
@@ -24,6 +24,23 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.set_my_last_seen() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_my_last_seen() TO authenticated;
+
+-- Backward-compatible presence writes: old clients may still issue a direct
+-- self-update, but the database always replaces the supplied value with now().
+CREATE OR REPLACE FUNCTION private.protect_profile_last_seen_update()
+RETURNS trigger LANGUAGE plpgsql SET search_path = ''
+AS $
+BEGIN
+  IF NEW.last_seen_at IS DISTINCT FROM OLD.last_seen_at THEN
+    NEW.last_seen_at := now();
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS protect_profile_last_seen_before_update ON public.profiles;
+CREATE TRIGGER protect_profile_last_seen_before_update
+BEFORE UPDATE OF last_seen_at ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION private.protect_profile_last_seen_update();
 
 CREATE OR REPLACE FUNCTION private.protect_message_receipt_update()
 RETURNS trigger LANGUAGE plpgsql SET search_path = ''
