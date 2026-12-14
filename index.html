@@ -2001,7 +2001,11 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  .spiret-more-menu{position:absolute;right:12px;bottom:calc(100% + 10px);z-index:10002;min-width:185px;padding:7px;background:#211832;border:1px solid rgba(190,150,255,.35);border-radius:15px;box-shadow:0 12px 32px #000b}
  .spiret-more-menu button{display:block;width:100%;text-align:left;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#f1e7ff;font-size:14px}
  .spiret-more-menu button:active{background:#68439a}
- #chatScreen .message-input{bottom:30px}
+
+ #chatScreen .message-input{bottom:30px;display:flex;align-items:center;gap:8px;box-sizing:border-box}
+ #chatScreen .message-input>button{flex:0 0 48px;width:48px;min-width:48px;height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
+ #chatScreen .message-input textarea{flex:1 1 0;width:0;min-width:0;height:54px;min-height:54px;max-height:54px;box-sizing:border-box;white-space:pre;overflow:hidden;overflow-wrap:normal;line-height:1.2;padding:0 11px;font-size:14px;align-self:center}
+
  #chatScreen .messages{height:calc(100vh - 175px)}
  #chatScreen #replyPreview{bottom:102px!important}
 
