@@ -1515,12 +1515,13 @@ async function openChat(conversationId,title){
  activePeerName=baseTitle;
  $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
- $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Загружаем участников…':'Подключаемся…');
- if(room?.is_group){
+ $('chatStatus').textContent=(room?.is_channel||room?.is_group)?'Загружаем…':'Подключаемся…';
+ if(room?.is_channel||room?.is_group){
   const {count}=await supabaseClient.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',conversationId);
   if(activeConversationId!==conversationId)return;
   const n=Number(count||0);
-  $('chatStatus').textContent=n+' '+(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
+  const noun=room.is_channel?(n===1?'подписчик':(n>=2&&n<=4?'подписчика':'подписчиков')):(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
+  $('chatStatus').textContent=n+' '+noun;
  }
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
  if(activeConversationId!==conversationId)return;
