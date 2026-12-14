@@ -605,7 +605,7 @@ body{background:#07050d}
 @keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-mark{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:55px;font-weight:900;background:linear-gradient(145deg,#d9b3ff,#9650f2 55%,#5e25bd);box-shadow:0 0 0 1px #ffffff30,inset 0 1px #ffffff66,0 0 65px #984dff88;animation:splashFloat 2s ease-in-out infinite}
 .splash-title{font-size:30px;font-weight:850;letter-spacing:-1.3px}.splash-title span{color:#c99aff}
-.splash-caption{font-size:9px;letter-spacing:5px;color:#a99bb8}
+.splash-caption{font-size:9px;letter-spacing:5px;color:#a99bb8;transition:font-size .2s ease,letter-spacing .2s ease}.splash-caption.connecting{font-size:13px;letter-spacing:1px;color:#d9c4ff}
 .splash-loader{width:112px;height:3px;border-radius:9px;background:#ffffff18;overflow:hidden;margin-top:18px}
 .splash-loader:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#9250ee,#e0bdff);box-shadow:0 0 12px #b47aff;animation:splashLoad 1.15s ease-in-out infinite}
 @keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
@@ -1348,8 +1348,13 @@ async function updateProfile(){
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
 }
 async function enterApp(){
- if(!currentUser)return;$('auth').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
- chatMessages=readData('spiretmod_messages',{});await updateProfile();showPage('homePage');await loadConversations();await loadChannels();await startSpiretPresence();
+ if(!currentUser)return;
+ $('auth').style.display='none';$('startupSplash').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
+ chatMessages=readData('spiretmod_messages',{});showPage('homePage');
+ /* Show the shell immediately; remote profile, chats and presence hydrate after first paint. */
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+ const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
+ tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
 }
 async function loadConversations(){
  if(!currentUser)return;
@@ -1567,9 +1572,9 @@ async function startApp() {
     if($('startupSplash').style.display!=='none' && $('app').style.display!=='block'){
       if(splashMark)splashMark.style.display='none';
       if(splashTitle)splashTitle.style.display='none';
-      if(splashCaption)splashCaption.textContent='Подключаемся к SpiretMod…';
+      if(splashCaption){splashCaption.textContent='Подключаемся к SpiretMod…';splashCaption.classList.add('connecting');}
     }
-  },2000);
+  },900);
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
