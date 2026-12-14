@@ -1192,6 +1192,18 @@ body{
 }
 #homePage .home-neon-chat-row{margin-bottom:3px!important}
 #contactsPage .chat-list .chat-row{margin-bottom:3px!important}
+
+/* SPIRET PRO 2.0 profile effects */
+.pro-avatar-pulse{animation:spiretProPulse 2.4s ease-in-out infinite;}
+.pro-avatar-neon{box-shadow:0 0 0 3px #a66cff,0 0 20px #a66cff,0 0 42px #7538e8!important;}
+.pro-avatar-holo{box-shadow:0 0 0 3px #a66cff,0 0 22px #67d9ff,0 0 42px #f08bff!important;animation:spiretProHue 5s linear infinite;}
+.pro-name-violet{color:#c49aff!important;text-shadow:0 0 14px #9d63ff88;}
+.pro-name-cyan{color:#8ceaff!important;text-shadow:0 0 14px #55dfff88;}
+.pro-name-gold{color:#ffd47c!important;text-shadow:0 0 14px #ffbd4a88;}
+.pro-name-pink{color:#ff9bd5!important;text-shadow:0 0 14px #ff69bb88;}
+@keyframes spiretProPulse{50%{box-shadow:0 0 0 5px #a66cff66,0 0 28px #a66cff99;transform:scale(1.025)}}
+@keyframes spiretProHue{to{filter:hue-rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pro-avatar-pulse,.pro-avatar-holo,.profile-avatar.pro-frame-rainbow:after{animation:none!important}}
 </style>
 </head>
 <body class="neon-glass">
@@ -1901,14 +1913,35 @@ function closeModal(){$('modalBackdrop').classList.remove('open');}
 function setProfileColor(color){$('profileBackgroundColor').value=color;document.querySelectorAll('.profile-color').forEach(x=>x.style.outline='none');const selected=document.querySelector('[data-profile-color="'+color+'"]');if(selected)selected.style.outline='2px solid white';}
 function getSpiretProPrefs(){return readData('spiretmod_pro_'+(currentUser?.id||'guest'),{frame:'none'});}
 function showProFrames(){
- if(!window.currentProfileIsPro)return showModal('<h3>✦ PRO-рамки</h3><p class="chat-preview">Цветные рамки профиля доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Узнать о PRO</button>');
- const current=getSpiretProPrefs().frame||'none';
- const frames=[['none','Без рамки','#777777'],['violet','Neon Violet','#bd8aff'],['ice','Arctic Ice','#a9eaff'],['gold','Royal Gold','#ffd47c'],['rainbow','Rainbow Glow','linear-gradient(135deg,#ff6d9a,#ffd36b,#6ee7c4,#70aaff,#c18aff)']];
- const rows=frames.map(([id,label,color])=>'<button class="pro-frame-choice" onclick="setProFrame(\''+id+'\')"><span class="pro-frame-swatch" style="color:'+(color.startsWith('linear')?'#c18aff':color)+';background:'+(color.startsWith('linear')?color:'#ffffff08')+'"></span><span style="flex:1">'+label+'</span>'+(current===id?'✓':'')+'</button>').join('');
- showModal('<h3>✦ Рамка профиля</h3><p class="chat-preview">Выбери сияющую рамку — она будет видна в твоём профиле на этом устройстве.</p>'+rows+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+ if(!window.currentProfileIsPro)return showModal('<h3>✦ PRO-оформление</h3><p class="chat-preview">Анимированные аватары и премиум-оформление доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Узнать о PRO</button>');
+ const style=window.spiretProStyle||{avatar:'none',frame:'none',name:'default'};
+ const select=(id,label,items)=>'<label style="display:block;margin:13px 0 6px">'+label+'</label><select id="'+id+'" style="width:100%;padding:13px;border-radius:13px;background:#100b1c;color:white;border:1px solid #493765">'+items.map(x=>'<option value="'+x[0]+'" '+(style[id]===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
+ const html='<h3>✦ SPIRET PRO — оформление</h3><p class="chat-preview">Эффекты сохраняются в профиле и будут отображаться другим пользователям.</p>'+
+ select('avatar','Эффект аватара',[['none','Без эффекта'],['pulse','Pulse — мягкое дыхание'],['neon','Neon — фиолетовое свечение'],['holo','Holo — переливающийся ореол']])+
+ select('frame','Рамка профиля',[['none','Без рамки'],['violet','Neon Violet'],['ice','Arctic Ice'],['gold','Royal Gold'],['rainbow','Rainbow Glow']])+
+ select('name','Цвет имени',[['default','Обычный'],['violet','Violet'],['cyan','Arctic Cyan'],['gold','Royal Gold'],['pink','Pink']])+
+ '<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveSpiretProStyle()">Сохранить</button></div>';
+ showModal(html);
 }
-function setProFrame(frame){if(!window.currentProfileIsPro)return toast('Эта функция доступна только SPIRET PRO');const prefs=getSpiretProPrefs();prefs.frame=frame;saveData('spiretmod_pro_'+currentUser.id,prefs);applyProFrame();showProFrames();}
-function applyProFrame(){const avatar=$('profileAvatar');if(!avatar)return;avatar.classList.remove('pro-frame-violet','pro-frame-ice','pro-frame-gold','pro-frame-rainbow');const isPro=!!window.currentProfileIsPro;$('profileHead')?.classList.toggle('is-pro',isPro);if(!isPro)return;const frame=getSpiretProPrefs().frame;if(['violet','ice','gold','rainbow'].includes(frame))avatar.classList.add('pro-frame-'+frame);}
+async function saveSpiretProStyle(){
+ if(!window.currentProfileIsPro)return toast('Нужна активная подписка SPIRET PRO');
+ const style={avatar:$('avatar').value,frame:$('frame').value,name:$('name').value};
+ const {error}=await supabaseClient.from('profiles').update({pro_avatar_effect:style.avatar,pro_profile_frame:style.frame,pro_name_color:style.name}).eq('id',currentUser.id);
+ if(error){toast(error.code==='42501'?'Для изменения оформления нужна активная подписка PRO':('Не удалось сохранить: '+error.message));return;}
+ window.spiretProStyle=style;applySpiretProProfileStyle();closeModal();toast('Оформление SPIRET PRO сохранено 💜');
+}
+function applySpiretProProfileStyle(){
+ const style=window.spiretProStyle||{avatar:'none',frame:'none',name:'default'};
+ const avatar=$('profileAvatar'),name=$('profileName');
+ if(!avatar||!name)return;
+ avatar.classList.remove('pro-avatar-pulse','pro-avatar-neon','pro-avatar-holo','pro-frame-violet','pro-frame-ice','pro-frame-gold','pro-frame-rainbow');
+ if(!window.currentProfileIsPro)return;
+ if(['pulse','neon','holo'].includes(style.avatar))avatar.classList.add('pro-avatar-'+style.avatar);
+ if(['violet','ice','gold','rainbow'].includes(style.frame))avatar.classList.add('pro-frame-'+style.frame);
+ name.classList.remove('pro-name-violet','pro-name-cyan','pro-name-gold','pro-name-pink');
+ if(['violet','cyan','gold','pink'].includes(style.name))name.classList.add('pro-name-'+style.name);
+}
+function applyProFrame(){applySpiretProProfileStyle();}
 const SPIRET_MERRY_EMOJIS=[['🎄','Ёлка'],['☃️','Снеговик'],['🎁','Подарок'],['🔔','Колокольчик'],['❄️','Снежинка'],['🦌','Олень'],['🧦','Носок'],['🕯️','Свеча']];
 function showProEmojiPack(){if(!window.currentProfileIsPro)return showModal('<h3>🎄 Merry Christmas Emoji</h3><p class="chat-preview">Анимированные праздничные эмодзи доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Открыть SPIRET PRO</button>');
  const grid=SPIRET_MERRY_EMOJIS.map(([emoji,label])=>'<button class="pro-emoji-pick" onclick="insertProEmoji(\''+emoji+'\')"><span class="pro-animated-emoji">'+emoji+'</span><small>'+label+'</small></button>').join('');
@@ -2105,7 +2138,7 @@ function showSpiretPro(){
 async function updateProfile(){
  if(!currentUser)return;
  let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='',isPro=false;
- const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background,is_pro').eq('id',currentUser.id).maybeSingle();
+ const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color').eq('id',currentUser.id).maybeSingle();
  if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️♛♕]/g,'').replace(/\bPRO\b/gi,'').replace(/\s{2,}/g,' ').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;isPro=!!data?.is_pro;
  window.currentProfileUsername=username;window.currentProfileIsPro=isPro;window.currentProfileDisplayName=displayName;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
@@ -2123,7 +2156,7 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundColor=profileBackground;
  $('profileBanner').style.backgroundImage=bannerLoaded?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
- applyProFrame();applySpiretProfilePreferences();
+ applyProFrame();applySpiretProfilePreferences();window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};applySpiretProProfileStyle();
 }
 async function enterApp(){
  if(!currentUser)return;
