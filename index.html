@@ -2025,7 +2025,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
    more.onclick=()=>{const menu=document.getElementById('spiretMoreMenu');if(menu)menu.style.display=menu.style.display==='block'?'none':'block';};
    const menu=document.createElement('div');menu.id='spiretMoreMenu';menu.className='spiret-more-menu';
    menu.style.display='none';
-   menu.innerHTML='<button onclick="spiretOpenSearch(\\'all\\');spiretCloseMore()">⌕ Поиск</button><button onclick="spiretOpenSearch(\\'media\\');spiretCloseMore()">▧ Медиа</button><button onclick="spiretOpenSearch(\\'files\\');spiretCloseMore()">▤ Файлы</button><button onclick="spiretOpenPolls();spiretCloseMore()">☑ Опросы</button><button onclick="spiretManageMembers();spiretCloseMore()">♙ Участники</button>';
+   menu.innerHTML=`<button onclick="spiretOpenSearch('all');spiretCloseMore()">⌕ Поиск</button><button onclick="spiretOpenSearch('media');spiretCloseMore()">▧ Медиа</button><button onclick="spiretOpenSearch('files');spiretCloseMore()">▤ Файлы</button><button onclick="spiretOpenPolls();spiretCloseMore()">☑ Опросы</button><button onclick="spiretManageMembers();spiretCloseMore()">♙ Участники</button>`;
    composer.insertBefore(more,composer.querySelector('textarea'));
    composer.appendChild(menu);
   }
