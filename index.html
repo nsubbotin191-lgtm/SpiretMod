@@ -1772,10 +1772,13 @@ function preloadProfileImage(url){
  return new Promise(resolve=>{
   const image=new Image();let settled=false;
   const finish=ok=>{if(settled)return;settled=true;resolve(ok);};
-  image.onload=()=>finish(true);image.onerror=()=>finish(false);
+  image.onload=()=>finish(image.naturalWidth>0);
+  image.onerror=()=>finish(false);
   image.src=url;
-  if(image.complete)finish(image.naturalWidth>0);
-  setTimeout(()=>finish(false),12000);
+  // Android WebView may report complete=true before a newly assigned URL
+  // has decoded. Only accept the synchronous path when pixels are available.
+  if(image.complete&&image.naturalWidth>0)finish(true);
+  setTimeout(()=>finish(false),20000);
  });
 }
 async function loadChannels(){
