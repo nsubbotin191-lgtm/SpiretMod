@@ -615,6 +615,22 @@ body{background:#07050d}
 <body>
 
 <div id="startupSplash" aria-label="SpiretMod загружается"><div class="splash-mark">S</div><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
+<script>
+/* Independent boot watchdog: runs before the app/Supabase scripts. */
+(function(){
+  window.__spiretBootWatchdog=setTimeout(function(){
+    var splash=document.getElementById('startupSplash');
+    var auth=document.getElementById('auth');
+    var app=document.getElementById('app');
+    if(splash&&!splash.classList.contains('leaving')&&(!app||getComputedStyle(app).display==='none')){
+      splash.classList.add('leaving');
+      if(auth){auth.style.display='flex';}
+      var status=document.getElementById('authStatus');
+      if(status)status.textContent='Не удалось запустить приложение автоматически. Проверь интернет и попробуй войти вручную.';
+    }
+  },10000);
+})();
+</script>
 <div id="auth" style="display:none">
   <div class="auth-logo">
     <div class="logo-mark">S</div>
@@ -915,6 +931,7 @@ async function authSubmit(event) {
 }
 async function enterApp() {
   if (!currentUser) return;
+  if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog);
   const savedPrefs=readData('spiretmod_preferences_'+currentUser.id,{});if(savedPrefs.theme)applySpiretTheme(savedPrefs.theme);
   $('startupSplash').classList.add('leaving');
   $('auth').style.display = 'none';
@@ -1546,10 +1563,11 @@ async function startApp() {
       currentUser = data.session.user;
       await completeMfaIfRequired();
       await enterApp();
-    } else { $('startupSplash').classList.add('leaving'); $('auth').style.display='flex'; }
+    } else { if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog); $('startupSplash').classList.add('leaving'); $('auth').style.display='flex'; }
   } catch (error) {
     console.error('[SpiretMod] startup failed:',error);
     toast('Не удалось загрузить сессию. Проверь интернет и войди снова.');
+    if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog);
     $('startupSplash').classList.add('leaving'); $('auth').style.display='flex';
     $('authStatus').textContent='Не удалось автоматически восстановить вход. Попробуй войти вручную.';
   }
