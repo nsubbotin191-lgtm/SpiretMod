@@ -981,6 +981,8 @@ body{background:#07050d}
     <div class="search-wrap">
       <input class="search" id="userSearch" placeholder="⌕  Найти по имени или username..." oninput="searchUsers(this.value)">
     </div>
+    <div class="section-title">Избранные</div>
+    <div class="chat-list" id="favoriteContactsList"><div class="chat-preview" style="padding:12px">Загружаем избранные контакты…</div></div>
     <div class="section-title">Пользователи SpiretMod</div>
     <div class="chat-list" id="userResults"><div class="chat-preview" style="padding:12px">Введи имя или username, чтобы найти собеседника.</div></div>
     <div class="section-title">Мои чаты</div>
@@ -1249,7 +1251,7 @@ function showPage(pageId, button) {
     if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
   if (pageId === 'settingsPage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-  if (pageId === 'contactsPage') { loadConversations(); if(typeof loadChannels==='function') loadChannels(); }
+  if (pageId === 'contactsPage') { loadConversations(); if(typeof loadChannels==='function') loadChannels(); if(typeof loadFavoriteContacts==='function') loadFavoriteContacts(); }
   $('chatScreen').style.display = 'none';
 }
 let activeConversationId = null;
@@ -1452,6 +1454,16 @@ async function completeMfaIfRequired(){
 function formatAttachmentSize(bytes){
  const n=Number(bytes||0);if(!n)return 'файл';
  if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(0)+' КБ';return (n/1048576).toFixed(1)+' МБ';
+}
+async function loadFavoriteContacts(){
+ const box=$('favoriteContactsList');if(!box||!currentUser)return;
+ const {data:links,error}=await supabaseClient.from('spiret_favorites').select('favorite_user_id').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){box.textContent='Не удалось загрузить избранное';return;}
+ const ids=(links||[]).map(x=>x.favorite_user_id);
+ if(!ids.length){box.innerHTML='<div class="chat-preview" style="padding:12px">Добавляй собеседников в избранное через их профиль ⭐</div>';return;}
+ const {data:profiles,error:pe}=await supabaseClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);
+ if(pe){box.textContent='Не удалось загрузить профили';return;}
+ box.innerHTML=(profiles||[]).map(p=>'<div class="chat-row favorite-contact-row" data-user-id="'+p.id+'"><div class="avatar">'+escapeHtml(shortName(p.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(p.display_name||'Пользователь')+'</div><div class="chat-preview">@'+escapeHtml(p.username||'')+'</div></div><button class="secondary-btn" data-favorite-open="'+p.id+'">Написать</button></div>').join('')||'<div class="chat-preview">Избранных контактов пока нет.</div>';
 }
 async function showPrivacySettings(){
  const {data,error}=await supabaseClient.from('profiles').select('privacy_last_seen,privacy_messages').eq('id',currentUser.id).maybeSingle();
@@ -2021,6 +2033,7 @@ async function sendMessage(){
 document.addEventListener('click', function(event) {
   const channelButton=event.target.closest('.channel-open'); if(channelButton){(async()=>{const {error}=await supabaseClient.rpc('join_spiret_channel',{p_conversation_id:channelButton.dataset.id});if(error){toast('Не удалось подписаться: '+error.message);return;}await loadConversations();await loadChannels();await openChat(channelButton.dataset.id,channelButton.dataset.title);})();return;}
   const selectButton=event.target.closest('.select-user-btn'); if(selectButton){const id=selectButton.dataset.userId;if(selectedUsers.has(id)){selectedUsers.delete(id);selectButton.textContent='В группу';}else{selectedUsers.set(id,true);selectButton.textContent='✓ Выбран';}return;}
+  const favoriteOpen=event.target.closest('[data-favorite-open]');if(favoriteOpen){event.preventDefault();startDirectChat(favoriteOpen.dataset.favoriteOpen);return;}
   const directButton = event.target.closest('.direct-chat-btn');
   if (directButton) {
     event.preventDefault();
@@ -2311,7 +2324,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   showModal('<h3>'+label+'</h3><input id="spiretSearchQuery" placeholder="Поиск по сообщениям…"><div id="spiretSearchResults" style="max-height:55vh;overflow:auto;margin-top:10px">Введи запрос для поиска.</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
   const inp=$('spiretSearchQuery');let timer;
   inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
-   const q=inp.value.trim();if(q.length<2)return;
+   const q=inp.value.trim();if(kind!=='media'&&kind!=='files'&&q.length<2)return;
    let query=supabaseClient.from('messages').select('id,content,image_url,attachment_url,attachment_type,attachment_name,attachment_size,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(40);
    if(kind==='media')query=query.not('attachment_url','is',null);
    else if(kind==='files')query=query.eq('attachment_type','file');
