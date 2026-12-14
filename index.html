@@ -692,23 +692,33 @@ body{background:#07050d}
 }
 
 
-/* SPIRET PRO profile frames and animated emoji */
-.profile-avatar.pro-frame-violet{border:4px solid #bd8aff;box-shadow:0 0 0 3px #bd8aff55,0 0 24px #a65cffaa,0 0 48px #8a45ff66}
-.profile-avatar.pro-frame-ice{border:4px solid #a9eaff;box-shadow:0 0 0 3px #a9eaff55,0 0 25px #67d9ffbb,0 0 48px #4baaff66}
-.profile-avatar.pro-frame-gold{border:4px solid #ffd47c;box-shadow:0 0 0 3px #ffd47c55,0 0 25px #ffbd4abb,0 0 48px #e89a2e66}
-.profile-avatar.pro-frame-rainbow{border:4px solid transparent;background-origin:border-box;box-shadow:0 0 0 3px #ffffff22,0 0 28px #d16cffaa;position:relative}
-/* Android WebView-safe rainbow frame: avoid mask-composite, which rendered as a narrow vertical oval on some devices. */
-.profile-avatar.pro-frame-rainbow:after{
- content:'';position:absolute;inset:-8px;width:auto;height:auto;box-sizing:border-box;
- border:4px solid;border-top-color:#ff6d9a;border-right-color:#ffd36b;
- border-bottom-color:#6ee7c4;border-left-color:#70aaff;
- border-radius:42px;background:transparent;
- pointer-events:none;animation:proFrameSpin 5s linear infinite;
-}
-.profile-hero.is-pro .profile-avatar.pro-frame-rainbow:before{
- content:'♛';position:absolute;left:50%;top:-29px;transform:translateX(-50%);
+/* SPIRET PRO profile frames — independent crown + reliable outer frame for Android WebView. */
+.profile-hero .profile-avatar{position:relative;overflow:visible}
+.profile-hero.is-pro .profile-avatar:before{
+ content:'♛';position:absolute;z-index:3;left:50%;top:-31px;transform:translateX(-50%);
  font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff;
  pointer-events:none;
+}
+.profile-hero .profile-avatar.pro-frame-violet:after,
+.profile-hero .profile-avatar.pro-frame-ice:after,
+.profile-hero .profile-avatar.pro-frame-gold:after,
+.profile-hero .profile-avatar.pro-frame-rainbow:after{
+ content:'';position:absolute;z-index:2;inset:-8px;box-sizing:border-box;
+ border:4px solid transparent;border-radius:42px;background:transparent;
+ pointer-events:none;
+}
+.profile-hero .profile-avatar.pro-frame-violet:after{
+ border-color:#bd8aff;box-shadow:0 0 0 3px #bd8aff55,0 0 24px #a65cffaa,0 0 48px #8a45ff66;
+}
+.profile-hero .profile-avatar.pro-frame-ice:after{
+ border-color:#a9eaff;box-shadow:0 0 0 3px #a9eaff55,0 0 25px #67d9ffbb,0 0 48px #4baaff66;
+}
+.profile-hero .profile-avatar.pro-frame-gold:after{
+ border-color:#ffd47c;box-shadow:0 0 0 3px #ffd47c55,0 0 25px #ffbd4abb,0 0 48px #e89a2e66;
+}
+.profile-hero .profile-avatar.pro-frame-rainbow:after{
+ border-top-color:#ff6d9a;border-right-color:#ffd36b;border-bottom-color:#6ee7c4;border-left-color:#70aaff;
+ box-shadow:0 0 0 3px #ffffff22,0 0 28px #d16cffaa;animation:proFrameSpin 5s linear infinite;
 }
 @keyframes proFrameSpin{to{filter:hue-rotate(360deg)}}
 .pro-frame-choice{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:15px;background:#ffffff08;text-align:left}
@@ -736,7 +746,7 @@ body{background:#07050d}
 .profile-hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,6,16,.12),rgba(8,6,16,.58) 60%,rgba(8,6,16,.88))}
 .profile-hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}
 .profile-hero .profile-avatar{position:relative;margin:0 auto 18px;width:116px;height:116px;border-radius:34px;border:4px solid #130b20;box-shadow:0 0 0 2px #c18aff88,0 0 30px #a45dff77;background-color:#6530c9}
-.profile-hero.is-pro .profile-avatar:not(.pro-frame-rainbow):after{content:"♛";position:absolute;left:50%;top:-29px;transform:translateX(-50%);font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff}
+
 .profile-hero .profile-name{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .profile-hero .profile-handle{font-size:14px;margin-top:5px;color:#d0c3e4}
 .profile-pro-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:linear-gradient(110deg,#8b45e8,#c17aff);font-size:10px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 14px #a65cff66}
@@ -1394,7 +1404,7 @@ function showProFrames(){
  showModal('<h3>✦ Рамка профиля</h3><p class="chat-preview">Выбери сияющую рамку — она будет видна в твоём профиле на этом устройстве.</p>'+rows+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
 }
 function setProFrame(frame){if(!window.currentProfileIsPro)return toast('Эта функция доступна только SPIRET PRO');const prefs=getSpiretProPrefs();prefs.frame=frame;saveData('spiretmod_pro_'+currentUser.id,prefs);applyProFrame();showProFrames();}
-function applyProFrame(){const avatar=$('profileAvatar');if(!avatar)return;avatar.classList.remove('pro-frame-violet','pro-frame-ice','pro-frame-gold','pro-frame-rainbow');if(!window.currentProfileIsPro)return;const frame=getSpiretProPrefs().frame;if(frame&&frame!=='none')avatar.classList.add('pro-frame-'+frame);}
+function applyProFrame(){const avatar=$('profileAvatar');if(!avatar)return;avatar.classList.remove('pro-frame-violet','pro-frame-ice','pro-frame-gold','pro-frame-rainbow');const isPro=!!window.currentProfileIsPro;$('profileHead')?.classList.toggle('is-pro',isPro);if(!isPro)return;const frame=getSpiretProPrefs().frame;if(['violet','ice','gold','rainbow'].includes(frame))avatar.classList.add('pro-frame-'+frame);}
 const SPIRET_MERRY_EMOJIS=[['🎄','Ёлка'],['☃️','Снеговик'],['🎁','Подарок'],['🔔','Колокольчик'],['❄️','Снежинка'],['🦌','Олень'],['🧦','Носок'],['🕯️','Свеча']];
 function showProEmojiPack(){if(!window.currentProfileIsPro)return showModal('<h3>🎄 Merry Christmas Emoji</h3><p class="chat-preview">Анимированные праздничные эмодзи доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Открыть SPIRET PRO</button>');
  const grid=SPIRET_MERRY_EMOJIS.map(([emoji,label])=>'<button class="pro-emoji-pick" onclick="insertProEmoji(\''+emoji+'\')"><span class="pro-animated-emoji">'+emoji+'</span><small>'+label+'</small></button>').join('');
