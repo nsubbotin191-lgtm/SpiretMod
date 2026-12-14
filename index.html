@@ -1541,7 +1541,14 @@ async function loadMessages(){
  const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(300);
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  if(activeConversationId!==conversationId)return;
- currentMessages=data||[];const ids=currentMessages.map(m=>m.id);
+ currentMessages=data||[];
+ const senderIds=[...new Set(currentMessages.map(m=>m.sender_id).filter(Boolean))];
+ if(senderIds.length){
+  const {data:senders}=await supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds);
+  const senderMap=new Map((senders||[]).map(p=>[p.id,p]));
+  currentMessages.forEach(m=>{m.senderProfile=senderMap.get(m.sender_id)||null;});
+ }
+ const ids=currentMessages.map(m=>m.id);
  if(ids.length){
   const {data:rx}=await supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids);
   currentMessages.forEach(m=>m.reactions=(rx||[]).filter(r=>r.message_id===m.id));
@@ -1576,8 +1583,17 @@ async function renderMessages(){
   const box=$('messages');box.innerHTML='';
   for(const m of currentMessages){
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
-   if(activeRoom?.is_channel){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML=escapeHtml(activeRoom.title||'Канал')+(activeRoom.title==='SPIRET'?' <span class="verified">✓</span>':'');b.appendChild(author);}
-   else if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){const author=document.createElement('div');author.style.fontSize='10px';author.style.fontWeight='700';author.style.marginBottom='4px';author.innerHTML='Валера <span class="verified">✓</span>';b.appendChild(author);}
+   if(activeRoom?.is_channel){
+    const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:#d9bdff';
+    author.textContent=activeRoom.title||'Канал';b.appendChild(author);
+   }else if(activeRoom?.is_group){
+    const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:'+(m.sender_id===currentUser.id?'#f0ddff':'#c7a6ff');
+    const profile=m.senderProfile;author.textContent=profile?.display_name||profile?.username||'Участник';
+    if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){
+     const verified=document.createElement('span');verified.className='verified';verified.textContent='✓';author.appendChild(verified);
+    }
+    b.appendChild(author);
+   }
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
    if(m.reply_to){const original=currentMessages.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
    if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);b.appendChild(t);}
