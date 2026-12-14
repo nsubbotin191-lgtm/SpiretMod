@@ -1571,16 +1571,8 @@ async function renderMessages(){
     Object.entries(counts).forEach(([emoji,n])=>{const x=document.createElement('button');x.className='react-chip';x.textContent=emoji+' '+n;x.onclick=()=>toggleReaction(m.id,emoji);tools.appendChild(x);});
     b.appendChild(tools);
    }
-   const actions=document.createElement('div');actions.className='message-actions';
-   const reply=document.createElement('button');reply.type='button';reply.textContent='Ответить';reply.onclick=()=>setReply(m.id);
-   const forward=document.createElement('button');forward.type='button';forward.textContent='Переслать';forward.onclick=()=>showForwardPicker(m.id);
-   actions.append(reply,forward);
-   if(m.sender_id===currentUser.id){
-    const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.onclick=()=>editMessage(m.id);
-    const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Удалить';del.onclick=()=>deleteMessage(m.id);
-    actions.append(edit,del);
-   }
-   b.appendChild(actions);
+   // Действия сообщения открываются отдельным меню по двойному нажатию.
+
    if(m.sender_id===currentUser.id){
     const receipt=document.createElement('div');receipt.className='message-receipt';
     receipt.style.cssText='font-size:10px;opacity:.72;text-align:right;margin-top:5px';
@@ -1589,9 +1581,30 @@ async function renderMessages(){
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
-   b.addEventListener('dblclick',()=>b.classList.toggle('reactions-open'));
+   let lastMessageTap=0;
+   b.addEventListener('click',()=>{
+    const now=Date.now();
+    if(now-lastMessageTap<360){lastMessageTap=0;showMessageActions(m.id);}
+    else lastMessageTap=now;
+   });
+   b.addEventListener('dblclick',event=>{event.preventDefault();showMessageActions(m.id);});
    box.appendChild(b);
   }box.scrollTop=box.scrollHeight;
+}
+
+function showMessageActions(messageId){
+ const m=currentMessages.find(x=>x.id===messageId);if(!m)return;
+ const own=m.sender_id===currentUser.id;
+ const reactions=REACTION_EMOJIS.map(emoji=>'<button class="react-chip" onclick="toggleReaction(\''+messageId+'\',\''+emoji+'\');closeModal()" style="font-size:20px;padding:8px 10px">'+emoji+'</button>').join('');
+ const actions=[
+  '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="setReply(\''+messageId+'\');closeModal()">↩ Ответить</button>',
+  '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="showForwardPicker(\''+messageId+'\')">➦ Переслать</button>'
+ ];
+ if(own){
+  actions.push('<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="editMessage(\''+messageId+'\');closeModal()">✎ Изменить</button>');
+  actions.push('<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left;color:#ff9baf" onclick="deleteMessage(\''+messageId+'\');closeModal()">⌫ Удалить</button>');
+ }
+ showModal('<h3 style="margin:0 0 12px">Действия с сообщением</h3><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">'+reactions+'</div>'+actions.join('')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
 }
 
 function setReply(messageId){
