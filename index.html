@@ -1209,7 +1209,7 @@ async function openChat(conversationId, title) {
   activeConversationId = conversationId;
   $('chatName').textContent = title || 'Личный чат';
   $('chatAvatar').textContent = shortName(title);
-  $('chatScreen').style.display = 'block';
+  $('chatScreen').style.display = 'flex';
   await loadMessages();
   if (messageChannel) await supabaseClient.removeChannel(messageChannel);
   messageChannel = supabaseClient.channel('messages-'+conversationId)
@@ -2002,12 +2002,15 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  .spiret-more-menu button{display:block;width:100%;text-align:left;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#f1e7ff;font-size:14px}
  .spiret-more-menu button:active{background:#68439a}
 
- #chatScreen .message-input{bottom:30px;display:flex;align-items:center;gap:8px;box-sizing:border-box}
- #chatScreen .message-input>button{flex:0 0 48px;width:48px;min-width:48px;height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
- #chatScreen .message-input textarea{flex:1 1 0;width:0;min-width:0;height:54px;min-height:54px;max-height:54px;box-sizing:border-box;white-space:pre;overflow:hidden;overflow-wrap:normal;line-height:1.2;padding:0 11px;font-size:14px;align-self:center}
-
- #chatScreen .messages{height:calc(100vh - 175px)}
- #chatScreen #replyPreview{bottom:102px!important}
+ /* Stable Android WebView chat layout: keep composer inside viewport and messages independently scrollable. */
+ #chatScreen[style*="flex"]{display:flex!important;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ #chatScreen .chat-head{flex:0 0 auto}
+ #chatScreen .messages{flex:1 1 auto;height:auto!important;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+ #chatScreen .message-input{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;width:100%;display:grid;grid-template-columns:44px 44px 44px minmax(0,1fr) 44px;align-items:center;gap:6px;box-sizing:border-box;padding:9px 10px calc(9px + env(safe-area-inset-bottom));}
+ #chatScreen .message-input>button{width:44px;min-width:0;height:48px;min-height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
+ #chatScreen .message-input textarea{display:block;width:100%;min-width:0;max-width:100%;height:50px;min-height:50px;max-height:50px;box-sizing:border-box;white-space:nowrap;overflow:hidden;overflow-wrap:normal;line-height:1.2;padding:0 9px;font-size:13px;align-self:center}
+ #chatScreen #replyPreview{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ @media(max-width:360px){#chatScreen .message-input{grid-template-columns:40px 40px 40px minmax(0,1fr) 40px;gap:5px;padding-left:8px;padding-right:8px}#chatScreen .message-input>button{width:40px}}
 
  .spiret-tools button{white-space:nowrap;border:1px solid rgba(190,150,255,.22);background:rgba(150,100,220,.12);color:#e8d8ff;border-radius:12px;padding:7px 10px;font-size:12px}
  .spiret-mention-list{position:absolute;left:12px;right:12px;bottom:66px;z-index:10001;background:#211832;border:1px solid #7952a8;border-radius:12px;max-height:180px;overflow:auto;box-shadow:0 12px 30px #0008}
