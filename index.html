@@ -1524,8 +1524,10 @@ async function openChat(conversationId,title){
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
  $('chatScreen').style.display='block';
- await refreshPeerStatus();
- await loadMessages();
+ /* Load the conversation timeline before nonessential status/avatar work. */
+ const messagesTask=loadMessages();
+ refreshPeerStatus();
+ messagesTask.catch(e=>console.warn('[SpiretMod] message load failed:',e));
  if(messageChannel)await supabaseClient.removeChannel(messageChannel);
  messageChannel=supabaseClient.channel('messages-'+conversationId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>{
@@ -1552,18 +1554,21 @@ async function loadMessages(){
  if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
  if(activeConversationId!==conversationId)return;
  currentMessages=data||[];
- const senderIds=[...new Set(currentMessages.map(m=>m.sender_id).filter(Boolean))];
- if(senderIds.length){
-  const {data:senders}=await supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds);
-  const senderMap=new Map((senders||[]).map(p=>[p.id,p]));
-  currentMessages.forEach(m=>{m.senderProfile=senderMap.get(m.sender_id)||null;});
- }
  const ids=currentMessages.map(m=>m.id);
+ const senderIds=[...new Set(currentMessages.map(m=>m.sender_id).filter(Boolean))];
  if(ids.length){
-  const {data:rx}=await supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids);
-  currentMessages.forEach(m=>m.reactions=(rx||[]).filter(r=>r.message_id===m.id));
-  const {data:receipts}=await supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids);
-  currentMessages.forEach(m=>m.receipts=(receipts||[]).filter(x=>x.message_id===m.id));
+  const [sendersResult,reactionsResult,receiptsResult]=await Promise.all([
+   senderIds.length?supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds):Promise.resolve({data:[]}),
+   supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids),
+   supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids)
+  ]);
+  if(activeConversationId!==conversationId)return;
+  const senderMap=new Map((sendersResult.data||[]).map(p=>[p.id,p]));
+  currentMessages.forEach(m=>{
+   m.senderProfile=senderMap.get(m.sender_id)||null;
+   m.reactions=(reactionsResult.data||[]).filter(r=>r.message_id===m.id);
+   m.receipts=(receiptsResult.data||[]).filter(x=>x.message_id===m.id);
+  });
   const incoming=currentMessages.filter(m=>m.sender_id!==currentUser.id).map(m=>m.id);
   if(incoming.length){
    const now=new Date().toISOString();
