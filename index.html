@@ -1324,16 +1324,24 @@ function openCreateMenu(){
  showModal('<h3>Создать в SpiretMod</h3><button class="primary-btn" style="width:100%;margin-bottom:10px" onclick="openCreateRoom(false)">＋ Групповой чат</button>'+(isSpiretOwner?'<button class="primary-btn" style="width:100%" onclick="openCreateRoom(true)">▣ Создать канал</button>':'')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button></div>');
 }
 function openCreateRoom(channel){
- showModal('<h3>'+(channel?'Новый канал':'Новый групповой чат')+'</h3><label>Название</label><input id="newRoomTitle" maxlength="60" placeholder="Название"><label>Описание</label><textarea id="newRoomDescription" rows="2" placeholder="Описание (необязательно)"></textarea>'+(channel?'<p class="chat-preview">Публичный канал — пользователи смогут подписываться.</p>':'<p class="chat-preview">Выбрано участников: '+selectedUsers.size+'. Отметь людей кнопкой «В группу» в поиске контактов.</p>')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="createRoomNow('+channel+')">Создать</button></div>');
+ showModal('<h3>'+(channel?'Новый канал':'Новая группа')+'</h3><label>Название</label><input id="newRoomTitle" maxlength="60" placeholder="Например, Друзья"><label>Описание</label><textarea id="newRoomDescription" rows="2" placeholder="О чём эта группа? (необязательно)"></textarea><label>Аватар группы</label><input id="newRoomAvatar" type="file" accept="image/*">'+(channel?'<p class="chat-preview">Публичный канал — пользователи смогут подписываться.</p>':'<p class="chat-preview">Создай группу сейчас, а участников пригласи позже по ссылке. Можно также добавить людей из контактов.</p><p class="chat-preview">Участников из контактов выбрано: '+selectedUsers.size+'</p>')+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" id="createRoomSubmit" onclick="createRoomNow('+channel+')">Создать</button></div>');
 }
 async function createRoomNow(channel){
  const title=$('newRoomTitle').value.trim(),description=$('newRoomDescription').value.trim();
  if(!title)return toast('Введи название');
- if(!channel&&!selectedUsers.size)return toast('Выбери участников во вкладке Контакты');
- const {data:id,error}=await supabaseClient.rpc('create_spiret_room',{p_title:title,p_is_channel:channel,p_member_ids:Array.from(selectedUsers.keys()),p_description:description});
- if(error)return toast('Не удалось создать: '+error.message);
- 
- selectedUsers.clear();closeModal();await loadConversations();await loadChannels();await openChat(id,title);toast(channel?'Канал создан':'Групповой чат создан');
+ const avatarFile=$('newRoomAvatar')?.files?.[0]||null;
+ const submit=$('createRoomSubmit');if(submit)submit.disabled=true;
+ try{
+  const {data:id,error}=await supabaseClient.rpc('create_spiret_room',{p_title:title,p_is_channel:channel,p_member_ids:Array.from(selectedUsers.keys()),p_description:description});
+  if(error)throw error;
+  if(avatarFile){
+   const avatar=await uploadMedia(avatarFile,'rooms');
+   const {error:avatarError}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:id,p_title:title,p_description:description,p_avatar_url:avatar});
+   if(avatarError)throw avatarError;
+  }
+  selectedUsers.clear();closeModal();await loadConversations();await loadChannels();await openChat(id,title);
+  toast(channel?'Канал создан':'Группа создана — можно приглашать участников');
+ }catch(e){if(submit)submit.disabled=false;toast('Не удалось создать: '+(e.message||e));}
 }
 async function uploadMedia(file,folder){
  if(!file||!file.type.startsWith('image/'))throw new Error('Выбери изображение');
@@ -1359,7 +1367,31 @@ async function toggleReaction(messageId,emoji){
 async function showRoomSettings(){
  if(!activeRoom||activeRoom.created_by!==currentUser.id){toast('Управлять может создатель чата');return;}
  const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
- showModal('<h3>'+(activeRoom.is_channel?'Управление каналом':'Управление чатом')+'</h3><label>Название</label><input id="editRoomTitle" maxlength="60" value="'+escapeHtml(activeRoom.title||'')+'"><label>Описание</label><textarea id="editRoomDescription" rows="3">'+escapeHtml(activeRoom.description||'')+'</textarea><p class="chat-preview">'+(members||[]).length+(activeRoom.is_channel?' подписчиков':' участников')+'</p><label>Аватарка из галереи</label><input id="roomAvatarFile" type="file" accept="image/*"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveRoomSettings()">Сохранить</button></div>');
+ const inviteButton=activeRoom.is_group&&!activeRoom.is_channel?'<button class="secondary-btn" style="width:100%;margin:12px 0" onclick="copyRoomInviteLink()">🔗 Создать / скопировать ссылку-приглашение</button>':'';
+ showModal('<h3>'+(activeRoom.is_channel?'Управление каналом':'Управление группой')+'</h3><label>Название</label><input id="editRoomTitle" maxlength="60" value="'+escapeHtml(activeRoom.title||'')+'"><label>Описание</label><textarea id="editRoomDescription" rows="3">'+escapeHtml(activeRoom.description||'')+'</textarea><p class="chat-preview">'+(members||[]).length+(activeRoom.is_channel?' подписчиков':' участников')+'</p><label>Аватар группы</label><input id="roomAvatarFile" type="file" accept="image/*">'+inviteButton+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveRoomSettings()">Сохранить</button></div>');
+}
+async function copyRoomInviteLink(){
+ if(!activeRoom?.id)return;
+ const {data:token,error}=await supabaseClient.rpc('create_spiret_invite',{p_conversation_id:activeRoom.id});
+ if(error){toast('Не удалось создать ссылку: '+error.message);return;}
+ const link=location.origin+location.pathname+'?invite='+token;
+ try{await navigator.clipboard.writeText(link);toast('Ссылка-приглашение скопирована 💜');}
+ catch(e){showModal('<h3>Ссылка-приглашение</h3><p class="chat-preview">Скопируй и отправь её участникам:</p><input id="inviteLinkValue" readonly value="'+escapeHtml(link)+'" onclick="this.select()"><div class="modal-actions"><button class="primary-btn" onclick="$(\'inviteLinkValue\').select();document.execCommand(\'copy\');toast(\'Ссылка скопирована\')">Копировать</button><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');}
+}
+async function handlePendingRoomInvite(){
+ const params=new URLSearchParams(location.search);const token=params.get('invite');
+ if(!token||!currentUser||!/^[0-9a-f-]{36}$/i.test(token))return;
+ params.delete('invite');const next=location.pathname+(params.toString()?'?'+params.toString():'');history.replaceState({},'',next);
+ const {data,error}=await supabaseClient.rpc('get_spiret_invite',{p_token:token});
+ const invite=Array.isArray(data)?data[0]:data;
+ if(error||!invite){toast('Ссылка-приглашение недействительна или устарела');return;}
+ let avatar='';try{avatar=await resolveMediaUrl(invite.avatar_url);}catch(e){}
+ showModal('<h3>Приглашение в группу</h3><div style="display:flex;align-items:center;gap:12px;margin:16px 0"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(invite.title)))+'</div><div><div class="chat-name">'+escapeHtml(invite.title)+'</div><div class="chat-preview">'+Number(invite.member_count||0)+' участников</div></div></div><p class="chat-preview">'+escapeHtml(invite.description||'Тебя приглашают присоединиться к группе SpiretMod.')+'</p><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Позже</button><button class="primary-btn" onclick="joinRoomFromInvite(\''+token+'\')">Вступить</button></div>');
+}
+async function joinRoomFromInvite(token){
+ const {data:id,error}=await supabaseClient.rpc('join_spiret_invite',{p_token:token});
+ if(error){toast('Не удалось вступить: '+error.message);return;}
+ closeModal();await loadConversations();const {data:room}=await supabaseClient.from('conversations').select('title').eq('id',id).maybeSingle();await openChat(id,room?.title||'Группа');toast('Ты вступил(а) в группу 💜');
 }
 async function saveRoomSettings(){
  try{let avatar=activeRoom.avatar_url||null;const file=$('roomAvatarFile').files[0];if(file)avatar=await uploadMedia(file,'rooms');
@@ -1434,6 +1466,7 @@ async function enterApp(){
  await new Promise(resolve=>requestAnimationFrame(resolve));
  const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
  tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
+ await handlePendingRoomInvite();
 }
 async function loadConversations(){
  if(!currentUser)return;
