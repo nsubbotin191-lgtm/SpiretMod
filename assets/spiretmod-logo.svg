@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#241044"/><stop offset=".55" stop-color="#100824"/><stop offset="1" stop-color="#070511"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d9ff"/><stop offset=".32" stop-color="#b66cff"/><stop offset=".68" stop-color="#7625ed"/><stop offset="1" stop-color="#e6b5ff"/></linearGradient>
+ <linearGradient id="ribbon" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#f0dcff"/><stop offset=".72" stop-color="#bb82ff"/><stop offset="1" stop-color="#8739f4"/></linearGradient>
+ <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6caff"/><stop offset=".5" stop-color="#9c43ff"/><stop offset="1" stop-color="#e6b6ff"/></linearGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect x="25" y="25" width="462" height="462" rx="112" fill="#8c3dff" opacity=".22" filter="url(#soft)"/>
+<rect x="36" y="36" width="440" height="440" rx="104" fill="url(#bg)" stroke="url(#edge)" stroke-width="5"/>
+<rect x="45" y="45" width="422" height="422" rx="96" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="2"/>
+<path d="M92 282c43-86 145-139 254-127 46 5 79 21 104 43-44-13-83-13-123-3-88 21-151 79-182 144-17 35-48 54-81 50 9-33 17-70 28-107z" fill="url(#orbit)" opacity=".92" filter="url(#glow)"/>
+<path d="M416 230c-38 83-138 143-246 137-49-3-86-19-113-43 45 14 84 15 126 5 88-20 153-78 185-143 17-35 47-55 81-52-9 31-20 66-33 96z" fill="#32115d" opacity=".8"/>
+<path d="M326 139c-29-12-73-15-113-4-55 15-91 48-91 88 0 34 29 53 85 72l53 18c30 10 42 19 42 32 0 19-25 33-61 36-41 4-82-8-112-30l-48 66c42 34 106 50 172 42 80-10 133-54 133-111 0-40-29-65-91-86l-52-18c-28-10-39-17-39-29 0-15 19-27 49-30 30-3 62 4 87 18z" fill="url(#ribbon)" stroke="#fff" stroke-opacity=".42" stroke-width="3" filter="url(#glow)"/>
+<path d="M354 111l10 23 23 10-23 10-10 23-10-23-23-10 23-10z" fill="#fff" filter="url(#glow)"/>
+<circle cx="128" cy="111" r="5" fill="#fff" opacity=".75"/><circle cx="389" cy="374" r="4" fill="#e6c9ff" opacity=".8"/>
+</svg>
