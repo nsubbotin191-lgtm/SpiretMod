@@ -1515,7 +1515,13 @@ async function openChat(conversationId,title){
  activePeerName=baseTitle;
  $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
- $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'Подключаемся…');
+ $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Загружаем участников…':'Подключаемся…');
+ if(room?.is_group){
+  const {count}=await supabaseClient.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',conversationId);
+  if(activeConversationId!==conversationId)return;
+  const n=Number(count||0);
+  $('chatStatus').textContent=n+' '+(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
+ }
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
  if(activeConversationId!==conversationId)return;
  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
@@ -1621,11 +1627,17 @@ async function renderMessages(){
    }
    // Действия сообщения открываются отдельным меню по двойному нажатию.
 
+   const meta=document.createElement('div');meta.className='message-meta';
+   meta.style.cssText='display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px;font-size:10px;line-height:1.2;color:rgba(239,225,255,.68)';
+   const time=document.createElement('span');time.className='message-time';
+   const sentAt=new Date(m.created_at);
+   time.textContent=Number.isNaN(sentAt.getTime())?'':sentAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+   meta.appendChild(time);
    if(m.sender_id===currentUser.id){
-    const receipt=document.createElement('div');receipt.className='message-receipt';
-    receipt.style.cssText='font-size:10px;opacity:.72;text-align:right;margin-top:5px';
-    receipt.textContent=getReceiptLabel(m);b.appendChild(receipt);
+    const receipt=document.createElement('span');receipt.className='message-receipt';
+    receipt.textContent=getReceiptLabel(m);meta.appendChild(receipt);
    }
+   b.appendChild(meta);
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
