@@ -2084,12 +2084,12 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   showModal('<h3>Опросы</h3>'+cards+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="primary-btn" onclick="spiretCreatePoll()">＋ Создать опрос</button></div>');
  };
  window.spiretCreatePoll=function(){
-  showModal('<h3>Новый опрос</h3><label>Вопрос</label><input id="spiretPollQuestion" maxlength="300" placeholder="Задай вопрос"><label>Варианты (каждый с новой строки)</label><textarea id="spiretPollOptions" rows="5" placeholder="Первый вариант&#10;Второй вариант"></textarea><label><input id="spiretPollMulti" type="checkbox"> Разрешить несколько вариантов</label><label><input id="spiretPollAnon" type="checkbox"> Анонимное голосование</label><div class="modal-actions"><button class="secondary-btn" onclick="spiretOpenPolls()">Назад</button><button class="primary-btn" onclick="spiretSavePoll()">Создать</button></div>');
+  showModal('<h3>Новый опрос</h3><label>Вопрос</label><input id="spiretPollQuestion" maxlength="300" placeholder="Задай вопрос"><label>Варианты (каждый с новой строки)</label><textarea id="spiretPollOptions" rows="5" placeholder="Первый вариант&#10;Второй вариант"></textarea><label><input id="spiretPollMulti" type="checkbox"> Разрешить несколько вариантов</label><div class="modal-actions"><button class="secondary-btn" onclick="spiretOpenPolls()">Назад</button><button class="primary-btn" onclick="spiretSavePoll()">Создать</button></div>');
  };
  window.spiretSavePoll=async function(){
   const question=$('spiretPollQuestion').value.trim(),options=$('spiretPollOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!question||options.length<2||options.length>10){toast('Нужен вопрос и от 2 до 10 вариантов');return;}
-  const {data:p,error}=await supabaseClient.from('spiret_polls').insert({conversation_id:activeConversationId,created_by:currentUser.id,question,multiple_choice:$('spiretPollMulti').checked,anonymous:$('spiretPollAnon').checked}).select('id').single();
+  const {data:p,error}=await supabaseClient.from('spiret_polls').insert({conversation_id:activeConversationId,created_by:currentUser.id,question,multiple_choice:$('spiretPollMulti').checked,anonymous:false}).select('id').single();
   if(error){toast('Не удалось создать опрос: '+error.message);return;}
   const {error:e}=await supabaseClient.from('spiret_poll_options').insert(options.map((option_text,position)=>({poll_id:p.id,option_text,position})));
   if(e){toast('Опрос создан, но варианты не сохранились: '+e.message);return;}
