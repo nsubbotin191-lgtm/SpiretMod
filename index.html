@@ -1372,7 +1372,7 @@ async function showRoomSettings(){
 }
 async function copyRoomInviteLink(){
  if(!activeRoom?.id)return;
- const {data:token,error}=await supabaseClient.rpc('create_spiret_invite',{p_conversation_id:activeRoom.id});
+ const {data:token,error}=await supabaseClient.rpc('create_spiret_invite_code',{p_conversation_id:activeRoom.id});
  if(error){toast('Не удалось создать ссылку: '+error.message);return;}
  const link=location.origin+location.pathname+'?invite='+token;
  try{await navigator.clipboard.writeText(link);toast('Ссылка-приглашение скопирована 💜');}
@@ -1380,16 +1380,16 @@ async function copyRoomInviteLink(){
 }
 async function handlePendingRoomInvite(){
  const params=new URLSearchParams(location.search);const token=params.get('invite');
- if(!token||!currentUser||!/^[0-9a-f-]{36}$/i.test(token))return;
+ if(!token||!currentUser||!/^[a-z]{12}$/.test(token))return;
  params.delete('invite');const next=location.pathname+(params.toString()?'?'+params.toString():'');history.replaceState({},'',next);
- const {data,error}=await supabaseClient.rpc('get_spiret_invite',{p_token:token});
+ const {data,error}=await supabaseClient.rpc('get_spiret_invite_by_code',{p_code:token});
  const invite=Array.isArray(data)?data[0]:data;
  if(error||!invite){toast('Ссылка-приглашение недействительна или устарела');return;}
  let avatar='';try{avatar=await resolveMediaUrl(invite.avatar_url);}catch(e){}
  showModal('<h3>Приглашение в группу</h3><div style="display:flex;align-items:center;gap:12px;margin:16px 0"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(invite.title)))+'</div><div><div class="chat-name">'+escapeHtml(invite.title)+'</div><div class="chat-preview">'+Number(invite.member_count||0)+' участников</div></div></div><p class="chat-preview">'+escapeHtml(invite.description||'Тебя приглашают присоединиться к группе SpiretMod.')+'</p><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Позже</button><button class="primary-btn" onclick="joinRoomFromInvite(\''+token+'\')">Вступить</button></div>');
 }
 async function joinRoomFromInvite(token){
- const {data:id,error}=await supabaseClient.rpc('join_spiret_invite',{p_token:token});
+ const {data:id,error}=await supabaseClient.rpc('join_spiret_invite_by_code',{p_code:token});
  if(error){toast('Не удалось вступить: '+error.message);return;}
  closeModal();await loadConversations();const {data:room}=await supabaseClient.from('conversations').select('title').eq('id',id).maybeSingle();await openChat(id,room?.title||'Группа');toast('Ты вступил(а) в группу 💜');
 }
