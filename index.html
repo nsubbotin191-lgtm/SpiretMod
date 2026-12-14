@@ -1567,7 +1567,6 @@ async function searchUsers(query){
 }
 async function openChat(conversationId,title){
  activeConversationId=conversationId;activePeerName=title||'Личный чат';
- $('chatScreen').style.display='flex';$('chatScreen').style.flexDirection='column';
  /* Clear the previous conversation immediately so it cannot flash in the new chat. */
  activeRoom=null;currentMessages=[];
  const messagesBox=$('messages');
@@ -1993,13 +1992,6 @@ function getReceiptLabel(message){
 window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();});
 
 
-
-/* Correct vertical layout after adding the chat tools bar. */
-#chatScreen{display:none;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
-#chatScreen .chat-head{flex:0 0 auto}
-#chatScreen .spiret-tools{flex:0 0 auto;min-height:52px;box-sizing:border-box}
-#chatScreen .messages{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow-y:auto;padding-bottom:18px}
-#chatScreen .message-input{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 
 /* SpiretMod community tools: shared media, mentions, polls and room roles. */
 (function(){
