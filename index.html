@@ -714,6 +714,183 @@ body{background:#07050d}
 #spiretSnow{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .spiret-snowflake{position:absolute;top:-18px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 5px rgba(220,205,255,.45);will-change:transform;animation-name:spiretSnowFall;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes spiretSnowFall{0%{transform:translate3d(0,-20px,0)}50%{transform:translate3d(24px,52vh,0)}100%{transform:translate3d(-12px,110vh,0)}}
+
+/* =========================================================
+   SPIRETMOD — NEON AURORA REDESIGN
+   Visual-only layer: preserves existing app logic and data.
+   ========================================================= */
+:root{
+ --bg:#070615;--panel:#100d25;--panel2:#171238;
+ --purple:#a23cff;--violet:#c38cff;--text:#fbf8ff;
+ --muted:#aaa4ce;--line:rgba(174,132,255,.25);--green:#69f5bc;
+ --surface:rgba(19,15,48,.82);--glow:rgba(142,73,255,.34);
+}
+html{background:#070615;color-scheme:dark}
+body{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(116,37,255,.23),transparent 35%),
+  radial-gradient(ellipse at 88% 34%,rgba(0,164,255,.17),transparent 38%),
+  radial-gradient(ellipse at 50% 100%,rgba(116,48,255,.20),transparent 42%),
+  #070615;
+ color:var(--text);-webkit-font-smoothing:antialiased;
+}
+#app{
+ background:
+  radial-gradient(ellipse at 8% 72%,rgba(44,95,255,.13),transparent 34%),
+  radial-gradient(ellipse at 94% 16%,rgba(155,57,255,.16),transparent 38%),
+  transparent;
+}
+#app:before,#chatScreen:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:
+  radial-gradient(ellipse at 15% 92%,rgba(32,95,255,.12),transparent 34%),
+  radial-gradient(ellipse at 85% 12%,rgba(174,55,255,.12),transparent 38%);
+}
+#app>* ,#chatScreen>*{position:relative}
+#chatScreen{background:
+ radial-gradient(ellipse at 5% 80%,rgba(20,105,255,.17),transparent 36%),
+ radial-gradient(ellipse at 92% 18%,rgba(151,46,255,.19),transparent 38%),
+ #08071a;overflow:hidden}
+.topbar{padding:24px 19px 16px}
+.brand{font-size:25px;letter-spacing:-1.1px;text-shadow:0 0 24px #a45bff66}
+.brand span{background:linear-gradient(100deg,#d9a2ff,#8e7bff,#65d8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-subtitle{color:#aaa2d0}
+.icon-btn,.secondary-btn{
+ background:linear-gradient(145deg,rgba(49,34,93,.78),rgba(17,16,46,.86));
+ border:1px solid rgba(174,135,255,.32);
+ box-shadow:inset 0 1px 0 #ffffff12,0 5px 20px #0003;
+ backdrop-filter:blur(16px);
+}
+.search{
+ background:rgba(19,16,48,.82);border:1px solid rgba(157,122,255,.34);
+ border-radius:17px;box-shadow:inset 0 1px 0 #ffffff0b,0 8px 24px #0003;
+}
+.feature-card,.pro-entry-card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(125deg,rgba(83,38,151,.72),rgba(20,24,76,.88) 58%,rgba(12,46,91,.76));
+ border:1px solid rgba(175,129,255,.4);
+ box-shadow:0 12px 35px rgba(53,34,145,.24),inset 0 1px 0 #ffffff16;
+ backdrop-filter:blur(18px);
+}
+.feature-card:after{
+ content:"";position:absolute;width:170px;height:170px;right:-65px;top:-95px;
+ border-radius:50%;background:radial-gradient(circle,#9d63ff66,transparent 70%);pointer-events:none
+}
+.feature-emblem{filter:drop-shadow(0 0 16px #a66aff);color:#e8caff}
+.chat-row{
+ border:1px solid transparent;border-bottom-color:rgba(165,134,255,.15);
+ border-radius:17px;margin:3px 0;padding:12px 9px;
+ transition:background .2s,border-color .2s;
+}
+.chat-row:active,.setting-row:active{background:rgba(100,65,190,.22)}
+.avatar{
+ border:1px solid rgba(202,157,255,.6);
+ box-shadow:0 0 0 3px rgba(129,75,255,.12),0 0 19px rgba(141,77,255,.32);
+}
+.story-ring{background:linear-gradient(135deg,#62dcff,#a34cff,#ff9bfa);box-shadow:0 0 18px #9d5cff66}
+.bottom-nav{
+ background:rgba(9,8,28,.88);border-top:1px solid rgba(174,132,255,.27);
+ box-shadow:0 -10px 35px #02020b88;backdrop-filter:blur(24px);
+}
+.nav-item{color:#9189b6}
+.nav-item.active{color:#e4caff}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 9px #a653ff)}
+.primary-btn,.fab{
+ background:linear-gradient(115deg,#9b36ff 0%,#6558ff 52%,#267bff 100%);
+ border:1px solid rgba(220,185,255,.35);
+ box-shadow:0 7px 25px rgba(120,58,255,.38),inset 0 1px 0 #ffffff38;
+}
+.profile-head{
+ background:linear-gradient(145deg,rgba(66,31,128,.78),rgba(10,28,69,.9));
+ border:1px solid rgba(172,127,255,.28);
+}
+.profile-avatar{
+ border:3px solid #c18bff;
+ box-shadow:0 0 0 5px rgba(134,67,255,.18),0 0 32px #9d55ff99;
+}
+.profile-name{text-shadow:0 0 20px #a76bff55}
+.pro-entry-card{border-radius:20px}
+.setting-row{
+ background:linear-gradient(120deg,rgba(27,22,62,.91),rgba(14,18,49,.86));
+ border:1px solid rgba(162,132,255,.2);
+ border-radius:17px;box-shadow:inset 0 1px 0 #ffffff0b,0 8px 20px #0002;
+ backdrop-filter:blur(15px);
+}
+#chatScreen .chat-head{
+ background:linear-gradient(110deg,rgba(38,20,78,.96),rgba(13,25,66,.94),rgba(20,15,57,.95));
+ border-bottom:1px solid rgba(174,132,255,.3);
+ box-shadow:0 8px 28px #0004;backdrop-filter:blur(22px);
+}
+#chatAvatar{border:2px solid #bd8cff;box-shadow:0 0 18px #9c5aff88}
+.messages{
+ background:
+  radial-gradient(ellipse at 8% 78%,rgba(28,101,255,.12),transparent 36%),
+  radial-gradient(ellipse at 94% 12%,rgba(145,53,255,.13),transparent 35%);
+}
+.message{
+ background:linear-gradient(145deg,rgba(33,26,69,.96),rgba(21,19,51,.96));
+ border:1px solid rgba(166,139,255,.28);
+ box-shadow:0 5px 18px #0003,inset 0 1px 0 #ffffff0b;
+ border-radius:18px 18px 18px 6px;
+}
+.message.mine{
+ background:linear-gradient(115deg,#853be8,#6156e8 60%,#315fc9);
+ border:1px solid rgba(206,173,255,.48);
+ box-shadow:0 6px 22px rgba(105,57,221,.25),inset 0 1px 0 #ffffff2a;
+ border-radius:18px 18px 6px 18px;
+}
+.message-link{color:#e4d3ff}
+.message-input{
+ background:rgba(10,9,31,.94);border-top:1px solid rgba(174,132,255,.28);
+ box-shadow:0 -10px 28px #0004;backdrop-filter:blur(22px);
+}
+.message-input textarea{
+ background:linear-gradient(120deg,rgba(29,24,66,.98),rgba(16,23,59,.98));
+ border:1px solid rgba(166,137,255,.35);border-radius:17px;color:#fff;
+ box-shadow:inset 0 1px 0 #ffffff0d;
+}
+.message-input textarea::placeholder{color:#aaa3cc;opacity:1}
+.modal-card{
+ background:linear-gradient(145deg,rgba(31,22,70,.98),rgba(12,18,48,.98));
+ border:1px solid rgba(177,137,255,.4);
+ box-shadow:0 18px 60px #0009,0 0 35px #743aff22;
+}
+#auth{
+ background:
+  radial-gradient(ellipse at 15% 20%,rgba(130,53,255,.30),transparent 42%),
+  radial-gradient(ellipse at 90% 80%,rgba(0,151,255,.20),transparent 42%),#070615;
+}
+.auth-card{
+ background:rgba(24,18,57,.82);border:1px solid rgba(176,135,255,.3);
+ box-shadow:0 18px 55px #0005,0 0 30px #793aff22;backdrop-filter:blur(20px);
+}
+.logo-mark{
+ background:linear-gradient(145deg,#d28cff,#8d42ff 48%,#347cff);
+ box-shadow:0 0 28px #984dff88,0 0 70px #347cff33;
+}
+.field input{background:rgba(10,10,34,.86);border-color:rgba(164,132,255,.32)}
+.pro-frame-neon-violet,.pro-frame-arctic-ice,.pro-frame-royal-gold,.pro-frame-rainbow{
+ filter:drop-shadow(0 0 9px rgba(166,93,255,.55));
+}
+.spiret-more-menu{
+ background:linear-gradient(145deg,rgba(32,23,75,.98),rgba(12,19,53,.98));
+ border:1px solid rgba(180,139,255,.42);
+ box-shadow:0 14px 40px #000a,0 0 25px #824cff33;
+ backdrop-filter:blur(20px);
+}
+.spiret-more-menu button{border-bottom:1px solid rgba(180,139,255,.12)}
+.spiret-more-menu button:active{background:rgba(120,73,225,.3)}
+@media(max-width:390px){
+ .topbar{padding-left:15px;padding-right:15px}
+ .chat-row{gap:10px}
+ .avatar{width:49px;height:49px}
+ .message-input{gap:7px;padding:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .primary-btn,.fab{background-size:180% 180%;animation:auroraButton 7s ease infinite}
+ @keyframes auroraButton{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+}
+
 </style>
 </head>
 <body class="neon-glass">
