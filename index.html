@@ -915,6 +915,7 @@ async function authSubmit(event) {
 }
 async function enterApp() {
   if (!currentUser) return;
+  const savedPrefs=readData('spiretmod_preferences_'+currentUser.id,{});if(savedPrefs.theme)applySpiretTheme(savedPrefs.theme);
   $('startupSplash').classList.add('leaving');
   $('auth').style.display = 'none';
   $('app').style.display = 'block';
@@ -1361,8 +1362,8 @@ async function searchUsers(query){
 async function openChat(conversationId,title){
  activeConversationId=conversationId;activePeerName=title||'Личный чат';
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
- activeRoom=room||null;const baseTitle=room?.title||title||'Личный чат';const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,title||baseTitle):baseTitle;
- activePeerName=title||baseTitle;
+ activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
+ activePeerName=baseTitle;
  $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
  $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'Подключаемся…');
