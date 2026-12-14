@@ -1576,11 +1576,11 @@ async function refreshPeerStatus(){
  if(!activeRoom||activeRoom.is_channel||activeRoom.is_group||!currentUser)return;
  const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
  const peer=(members||[]).find(x=>x.user_id!==currentUser.id);
- if(!peer){$('chatStatus').textContent='Личный чат';return;}
+ if(!peer){$('chatStatus').textContent='Личный чат';$('chatStatus').style.color='var(--muted)';return;}
  spiretPeerId=peer.user_id;
  const {data:profile}=await supabaseClient.from('profiles').select('last_seen_at').eq('id',peer.user_id).maybeSingle();
- if(isSpiretUserOnline(peer.user_id))$('chatStatus').textContent='● В сети';
- else $('chatStatus').textContent=lastSeenLabel(profile?.last_seen_at);
+ if(isSpiretUserOnline(peer.user_id)){$('chatStatus').textContent='● В сети';$('chatStatus').style.color='var(--green)';}
+ else{$('chatStatus').textContent=lastSeenLabel(profile?.last_seen_at);$('chatStatus').style.color='var(--muted)';}
 }
 function getReceiptLabel(message){
  const receipts=message.receipts||[];
