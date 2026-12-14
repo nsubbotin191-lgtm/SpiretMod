@@ -130,7 +130,6 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.create_spiret_invite(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.create_spiret_invite(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.create_spiret_invite_code(p_conversation_id uuid)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
