@@ -888,7 +888,7 @@ body{background:#07050d}
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
   <div id="replyPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #bd8aff;background:#211832;border-radius:10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span id="replyPreviewText"></span><button type="button" class="secondary-btn" style="padding:3px 8px" onclick="cancelReply()">✕</button></div></div>
-  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px'"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
+  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px';scheduleSpiretTyping()"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
@@ -1714,7 +1714,7 @@ async function sendMessage(){
  if(pendingReplyId)payload.reply_to=pendingReplyId;
  const {error}=await supabaseClient.from('messages').insert(payload);
  input.disabled=!!(activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id);
- if(error){toast('Не удалось отправить: '+error.message);return;}input.value='';input.style.height='48px';cancelReply();await loadMessages();await loadConversations();
+ if(error){toast('Не удалось отправить: '+error.message);return;}clearTimeout(spiretTypingStopTimer);await publishSpiretTyping(false);input.value='';input.style.height='48px';cancelReply();await loadMessages();await loadConversations();
 }
 
 document.addEventListener('click', function(event) {
@@ -1823,16 +1823,38 @@ function lastSeenLabel(value){
 async function persistLastSeen(){
  if(!currentUser)return;
  await supabaseClient.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);
+} 
+let spiretTypingTimer=null,spiretTypingStopTimer=null,spiretPeerTypingTimer=null,spiretIsTyping=false;
+async function publishSpiretTyping(isTyping){
+ if(!currentUser||!spiretPresenceChannel||!activeConversationId)return;
+ spiretIsTyping=!!isTyping;
+ try{
+  await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString(),typing_chat_id:isTyping?activeConversationId:null,typing_at:isTyping?Date.now():null});
+ }catch(e){console.warn('[SpiretMod] typing presence failed:',e);}
 }
+function scheduleSpiretTyping(){
+ if(!activeConversationId||!currentUser)return;
+ if(!spiretIsTyping)publishSpiretTyping(true);
+ clearTimeout(spiretTypingStopTimer);
+ spiretTypingStopTimer=setTimeout(()=>publishSpiretTyping(false),1800);
+}
+function refreshTypingStatus(){
+ if(!activeRoom||activeRoom.is_group||activeRoom.is_channel||!spiretPeerId||!spiretPresenceChannel)return;
+ const state=spiretPresenceChannel.presenceState()||{};
+ const typing=Object.values(state).flat().some(meta=>String(meta.user_id)===String(spiretPeerId)&&String(meta.typing_chat_id||'')===String(activeConversationId)&&Date.now()-Number(meta.typing_at||0)<5000);
+ if(typing){$('chatStatus').textContent='печатает…';$('chatStatus').style.color='var(--accent)';clearTimeout(spiretPeerTypingTimer);spiretPeerTypingTimer=setTimeout(()=>{if(activeConversationId)refreshPeerStatus();},2200);}
+ else if($('chatStatus').textContent==='печатает…')refreshPeerStatus();
+}
+
 async function startSpiretPresence(){
  if(!currentUser)return;
  if(spiretPresenceChannel){await supabaseClient.removeChannel(spiretPresenceChannel);spiretPresenceChannel=null;}
  spiretPresenceKey=currentUser.id+'-'+Math.random().toString(36).slice(2);
  spiretPresenceChannel=supabaseClient.channel('spiret-online',{config:{presence:{key:spiretPresenceKey}}});
  spiretPresenceChannel
-  .on('presence',{event:'sync'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
-  .on('presence',{event:'join'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
-  .on('presence',{event:'leave'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
+  .on('presence',{event:'sync'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();refreshTypingStatus();})
+  .on('presence',{event:'join'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();refreshTypingStatus();})
+  .on('presence',{event:'leave'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();refreshTypingStatus();})
   .on('postgres_changes',{event:'*',schema:'public',table:'message_receipts'},()=>{
    if(activeConversationId&&$('chatScreen').style.display!=='none'){
     clearTimeout(spiretReceiptRefresh);
@@ -1884,6 +1906,7 @@ async function refreshPeerStatus(){
  const {data:profile}=await supabaseClient.from('profiles').select('last_seen_at').eq('id',peer.user_id).maybeSingle();
  if(isSpiretUserOnline(peer.user_id)){$('chatStatus').textContent='● В сети';$('chatStatus').style.color='var(--green)';}
  else{$('chatStatus').textContent=lastSeenLabel(profile?.last_seen_at);$('chatStatus').style.color='var(--muted)';}
+ refreshTypingStatus();
 }
 function getReceiptLabel(message){
  const receipts=message.receipts||[];
