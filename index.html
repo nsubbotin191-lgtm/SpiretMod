@@ -1501,13 +1501,23 @@ async function searchUsers(query){
 }
 async function openChat(conversationId,title){
  activeConversationId=conversationId;activePeerName=title||'Личный чат';
+ /* Clear the previous conversation immediately so it cannot flash in the new chat. */
+ activeRoom=null;currentMessages=[];
+ const messagesBox=$('messages');
+ if(messagesBox){messagesBox.innerHTML='';const loading=document.createElement('div');loading.className='chat-preview';loading.style.cssText='padding:14px;text-align:center';loading.textContent='Загружаем сообщения…';messagesBox.appendChild(loading);}
+ $('chatScreen').style.display='block';
+ $('chatName').textContent=title||'Чат';
+ $('chatStatus').textContent='Подключаемся…';
+ $('chatAvatar').textContent=shortName(title||'Чат');
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
- activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
+ if(activeConversationId!==conversationId)return;
+ activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');if(activeConversationId!==conversationId)return;baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
  activePeerName=baseTitle;
  $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
  $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'Подключаемся…');
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
+ if(activeConversationId!==conversationId)return;
  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
  const canPost=!room?.is_channel||room.created_by===currentUser.id;
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
