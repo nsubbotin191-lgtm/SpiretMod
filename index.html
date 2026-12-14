@@ -700,11 +700,10 @@ body{background:#07050d}
 /* Android WebView-safe rainbow frame: avoid mask-composite, which rendered as a narrow vertical oval on some devices. */
 .profile-avatar.pro-frame-rainbow:after{
  content:'';position:absolute;inset:-8px;width:auto;height:auto;box-sizing:border-box;
- border:3px solid transparent;border-radius:42px;
- background:linear-gradient(135deg,transparent,transparent) padding-box,
-            conic-gradient(from 0deg,#ff6d9a,#ffd36b,#6ee7c4,#70aaff,#c18aff,#ff6d9a) border-box;
- -webkit-mask:none;mask:none;pointer-events:none;
- animation:proFrameSpin 5s linear infinite;
+ border:4px solid;border-top-color:#ff6d9a;border-right-color:#ffd36b;
+ border-bottom-color:#6ee7c4;border-left-color:#70aaff;
+ border-radius:42px;background:transparent;
+ pointer-events:none;animation:proFrameSpin 5s linear infinite;
 }
 .profile-hero.is-pro .profile-avatar.pro-frame-rainbow:before{
  content:'♛';position:absolute;left:50%;top:-29px;transform:translateX(-50%);
@@ -737,7 +736,7 @@ body{background:#07050d}
 .profile-hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,6,16,.12),rgba(8,6,16,.58) 60%,rgba(8,6,16,.88))}
 .profile-hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}
 .profile-hero .profile-avatar{position:relative;margin:0 auto 18px;width:116px;height:116px;border-radius:34px;border:4px solid #130b20;box-shadow:0 0 0 2px #c18aff88,0 0 30px #a45dff77;background-color:#6530c9}
-.profile-hero.is-pro .profile-avatar:after{content:"♛";position:absolute;left:50%;top:-29px;transform:translateX(-50%);font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff}
+.profile-hero.is-pro .profile-avatar:not(.pro-frame-rainbow):after{content:"♛";position:absolute;left:50%;top:-29px;transform:translateX(-50%);font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff}
 .profile-hero .profile-name{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .profile-hero .profile-handle{font-size:14px;margin-top:5px;color:#d0c3e4}
 .profile-pro-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:linear-gradient(110deg,#8b45e8,#c17aff);font-size:10px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 14px #a65cff66}
