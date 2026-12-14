@@ -771,6 +771,39 @@ body{background:#07050d}
 .profile-pro-card>b{font-size:25px;font-weight:400;color:#cbb3ed}
 @media(max-width:360px){.profile-hero{min-height:300px;padding:28px 14px 18px}.profile-hero .profile-avatar{width:102px;height:102px}.profile-menu-row{gap:9px;font-size:12px}.profile-menu-row small{font-size:9px}}
 
+
+/* Home screen refresh: compact neon messenger layout, preserving existing chat data and navigation. */
+#homePage{padding-bottom:calc(112px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 92% 18%,rgba(113,44,225,.22),transparent 38%),radial-gradient(ellipse at 4% 72%,rgba(64,31,135,.16),transparent 40%),#080511}
+#homePage .home-neon-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px}
+.home-logo-line{display:flex;align-items:center;gap:12px}
+.home-logo-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;font-size:43px;line-height:1;color:#d9aaff;background:radial-gradient(circle at 35% 20%,#b86aff55,transparent 65%);filter:drop-shadow(0 0 11px #a84fff);transform:rotate(-25deg)}
+#homePage .home-neon-header .brand{font-size:27px;letter-spacing:-1.3px}
+.home-pro-button{display:flex;align-items:center;gap:6px;padding:10px 15px;border:1px solid #c17aff88;border-radius:18px;background:linear-gradient(120deg,#8b42d9aa,#32145eaa);box-shadow:0 0 18px #9f4cff44;font-size:16px;font-weight:800;color:#ffe4a8}
+.home-pro-button span{font-size:12px;color:#f8eaff;letter-spacing:.5px}
+#homePage .home-search-wrap{display:flex;align-items:center;gap:9px;padding:5px 20px 14px}
+#homePage .home-search-wrap .search{height:46px;min-width:0;flex:1;border-radius:24px;padding-left:17px;background:linear-gradient(120deg,rgba(37,23,63,.95),rgba(17,12,34,.96));border-color:#a66cff55;box-shadow:inset 0 1px #fff1,0 0 17px #8c40ff22}
+.home-scan-button{width:46px;height:46px;flex:none;border-radius:15px;border:1px solid #b77aff55;background:linear-gradient(145deg,#2c1a4a,#130d25);font-size:22px;box-shadow:0 0 15px #8c40ff22}
+.home-filter-row{display:flex;gap:7px;overflow-x:auto;padding:0 18px 13px;scrollbar-width:none}
+.home-filter-row::-webkit-scrollbar{display:none}
+.home-filter{flex:1 0 auto;min-height:37px;padding:0 13px;border:1px solid #a87bdb35;border-radius:18px;background:linear-gradient(140deg,#201632dd,#100c1fdd);color:#cbbbdc;font-size:11px;white-space:nowrap}
+.home-filter.active{border-color:#c77bff;background:linear-gradient(120deg,#a334f5,#6420b9);color:white;box-shadow:0 0 17px #a13dff88,inset 0 1px #ffffff55}
+#homePage .home-neon-chat-list{padding:0 17px 18px}
+.home-neon-chat-row{display:flex;align-items:center;gap:12px;min-height:75px;margin:0;padding:10px 8px;border:0;border-bottom:1px solid rgba(185,136,255,.16);border-radius:0;background:linear-gradient(90deg,rgba(36,21,65,.18),rgba(13,9,27,.05));box-shadow:none}
+.home-neon-chat-row:active{background:linear-gradient(90deg,rgba(120,54,201,.24),rgba(38,18,70,.12))}
+.home-neon-avatar{width:57px!important;height:57px!important;flex:0 0 57px;border:2px solid #bd7aff!important;background:radial-gradient(circle at 35% 25%,#8c4ee8,#21113e 75%)!important;box-shadow:0 0 8px #9d4cffaa,0 0 19px #8e3dff55!important;color:#fff}
+.home-neon-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.home-neon-chat-row .chat-info{min-width:0;flex:1}
+.home-neon-chat-row .chat-name{margin:0 0 5px;font-size:14px;font-weight:700;color:#fff}
+.home-neon-chat-row .chat-preview{font-size:11px;color:#b9a9d1;max-width:100%}
+.home-neon-chat-row .chat-meta{align-self:flex-start;padding-top:3px;font-size:10px;color:#b9a8d1}
+.home-compose-fab{width:58px;height:58px;right:24px;bottom:calc(105px + env(safe-area-inset-bottom));border-radius:19px;background:linear-gradient(145deg,#c04aff,#7b22e8);border:1px solid #e4b7ff99;box-shadow:0 0 24px #a23effaa,0 8px 24px #0008;font-size:27px}
+#homePage .home-filter-row,#homePage .home-neon-chat-list{position:relative;z-index:2}
+#bottomNav{padding:8px 9px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(23,13,43,.93),rgba(9,6,19,.98));border-top:1px solid #9d65df44;box-shadow:0 -8px 28px #0007}
+#bottomNav .nav-item{min-height:57px;gap:4px;font-size:10px}
+#bottomNav .nav-icon{font-size:22px}
+#bottomNav .nav-item.active{color:#f1d8ff;background:linear-gradient(145deg,#923fe755,#55209b33);border-radius:17px;box-shadow:inset 0 1px #fff2,0 0 17px #9b42ff22}
+#bottomNav .nav-item.active:before{display:none}
+@media(max-width:370px){#homePage .home-neon-header .brand{font-size:24px}.home-logo-mark{width:44px;height:44px;font-size:37px}.home-filter{padding:0 10px}.home-neon-avatar{width:51px!important;height:51px!important;flex-basis:51px}}
 </style>
 </head>
 <body class="neon-glass">
@@ -857,27 +890,26 @@ body{background:#07050d}
 <div id="app">
   <!-- ГЛАВНАЯ -->
   <section id="homePage" class="page active">
-    <header class="topbar">
-      <div class="home-brand-wrap"><div class="brand">Spiret<span>Mod</span><small class="version-pill">v0.7 ✦</small></div><div class="brand-subtitle">Мессенджер нового поколения</div></div>
-      <div class="top-actions">
-        <button class="icon-btn" aria-label="Поиск" onclick="document.getElementById('searchInput').focus()">⌕</button>
-        <button class="icon-btn" aria-label="Профиль" onclick="showPage('profilePage')">♙</button>
+    <header class="topbar home-neon-header">
+      <div class="home-brand-wrap">
+        <div class="home-logo-line"><span class="home-logo-mark" aria-hidden="true">❧</span><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
+      <button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO">♛ <span>PRO</span></button>
     </header>
 
-    <div class="search-wrap">
-      <input class="search" id="searchInput" placeholder="⌕  Поиск чатов, пользователей, каналов...">
+    <div class="search-wrap home-search-wrap">
+      <input class="search" id="searchInput" placeholder="⌕  Поиск по чатам">
+      <button class="home-scan-button" type="button" aria-label="Поиск пользователей" onclick="showPage('contactsPage')">⌗</button>
     </div>
 
-    <div class="feature-card home-feature">
-      <div class="feature-copy"><div class="feature-label">✦  ТВОЁ ПРОСТРАНСТВО</div>
-      <div class="feature-title">Общение в своём стиле</div>
-      <div class="feature-sub">Добро пожаловать в новый SpiretMod.</div></div>
-      <div class="feature-emblem" aria-hidden="true">S<span>✦</span></div>
+    <div class="home-filter-row" id="homeChatFilters">
+      <button class="home-filter active" data-filter="all" type="button">☏ Все</button>
+      <button class="home-filter" data-filter="personal" type="button">♙ Личные</button>
+      <button class="home-filter" data-filter="groups" type="button">♧ Группы</button>
+      <button class="home-filter" data-filter="channels" type="button">◈ Каналы</button>
     </div>
 
-    <div class="home-section-head"><div class="section-title">Сообщения</div><span class="home-section-caption">ТВОИ ДИАЛОГИ</span></div>
-    <div class="chat-list" id="chatList"><div class="chat-preview" style="padding:12px">Загружаем твои облачные чаты…</div></div>
+    <div class="chat-list home-neon-chat-list" id="chatList"><div class="chat-preview" style="padding:12px">Загружаем твои облачные чаты…</div></div>
   </section>
 
   <!-- КОНТАКТЫ -->
@@ -968,7 +1000,7 @@ body{background:#07050d}
       <span class="nav-icon">♙</span><span>Профиль</span>
     </button>
   </nav>
-<button class="fab" id="createFab">＋</button>
+<button class="fab home-compose-fab" id="createFab" aria-label="Создать чат">✎</button>
 </div>
 
 <div id="chatScreen">
@@ -1630,7 +1662,8 @@ async function loadConversations(){
   const title=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
   const m=latest[c.id],preview=m?(m.image_url?'📷 Фото':m.content):'Начни общение 💜';
    let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}
-  return '<div class="chat-row chat-open" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(c.is_channel?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
+  const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
+  return '<div class="chat-row chat-open home-neon-chat-row" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(c.is_channel?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
  }))).join('');
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
  $('chatList').innerHTML=html||empty;$('contactChatList').innerHTML=html||empty;
@@ -1884,11 +1917,21 @@ $('authForm').addEventListener('submit', function(event) {
   setAuthStatus('Форма отправлена. Подготавливаем запрос…');
   authSubmit(event);
 });
-$('searchInput').addEventListener('input', function() {
-  const query = this.value.toLowerCase().trim();
-  document.querySelectorAll('#chatList .chat-row').forEach(row => {
-    row.style.display = row.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
-  });
+let activeHomeChatFilter='all';
+function applyHomeChatFilters(){
+ const query=($('searchInput')?.value||'').toLowerCase().trim();
+ document.querySelectorAll('#chatList .chat-row').forEach(row=>{
+  const matchesType=activeHomeChatFilter==='all'||row.dataset.chatKind===activeHomeChatFilter;
+  const matchesText=!query||row.textContent.toLowerCase().includes(query);
+  row.style.display=matchesType&&matchesText?'flex':'none';
+ });
+}
+$('searchInput').addEventListener('input',applyHomeChatFilters);
+$('homeChatFilters').addEventListener('click',event=>{
+ const button=event.target.closest('.home-filter');if(!button)return;
+ activeHomeChatFilter=button.dataset.filter||'all';
+ $('homeChatFilters').querySelectorAll('.home-filter').forEach(item=>item.classList.toggle('active',item===button));
+ applyHomeChatFilters();
 });
 async function startApp() {
   /* Keep the branded splash brief; switch to a compact connection state
