@@ -694,11 +694,7 @@ body{background:#07050d}
 
 /* SPIRET PRO profile frames — independent crown + reliable outer frame for Android WebView. */
 .profile-hero .profile-avatar{position:relative;overflow:visible}
-.profile-hero.is-pro .profile-avatar:before{
- content:'♛';position:absolute;z-index:3;left:50%;top:-31px;transform:translateX(-50%);
- font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff;
- pointer-events:none;
-}
+.profile-hero.is-pro .profile-avatar:before{content:none!important;display:none!important}
 .profile-hero .profile-avatar.pro-frame-violet:after,
 .profile-hero .profile-avatar.pro-frame-ice:after,
 .profile-hero .profile-avatar.pro-frame-gold:after,
