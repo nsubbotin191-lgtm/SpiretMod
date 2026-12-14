@@ -2498,7 +2498,8 @@ function lastSeenLabel(value){
 }
 async function persistLastSeen(){
  if(!currentUser)return;
- await supabaseClient.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);
+ const {error}=await supabaseClient.rpc('set_my_last_seen');
+ if(error)console.warn('[SpiretMod] secure last-seen update failed:',error);
 } 
 let spiretTypingTimer=null,spiretTypingStopTimer=null,spiretPeerTypingTimer=null,spiretIsTyping=false;
 async function publishSpiretTyping(isTyping){
