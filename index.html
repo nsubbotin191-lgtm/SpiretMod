@@ -1991,6 +1991,123 @@ function getReceiptLabel(message){
 
 window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();});
 
+
+/* SpiretMod community tools: shared media, mentions, polls and room roles. */
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+ .spiret-tools{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.07)}
+ .spiret-tools button{white-space:nowrap;border:1px solid rgba(190,150,255,.22);background:rgba(150,100,220,.12);color:#e8d8ff;border-radius:12px;padding:7px 10px;font-size:12px}
+ .spiret-mention-list{position:absolute;left:12px;right:12px;bottom:66px;z-index:10001;background:#211832;border:1px solid #7952a8;border-radius:12px;max-height:180px;overflow:auto;box-shadow:0 12px 30px #0008}
+ .spiret-mention-list button{display:block;width:100%;text-align:left;padding:10px;background:transparent;color:#fff;border:0;border-bottom:1px solid #ffffff12}
+ .spiret-poll{padding:12px;margin:8px 0;border:1px solid #76539b;border-radius:14px;background:#211832}
+ .spiret-poll button{margin:4px;padding:8px 10px;border-radius:10px;border:1px solid #a77ad4;background:#38264e;color:#fff}
+ `;
+ document.head.appendChild(style);
+ function addTools(){
+  const head=document.querySelector('#chatScreen .chat-head');
+  if(!head||document.getElementById('spiretTools'))return;
+  const bar=document.createElement('div');bar.id='spiretTools';bar.className='spiret-tools';
+  bar.innerHTML='<button onclick="spiretOpenSearch(\'all\')">⌕ Поиск</button><button onclick="spiretOpenSearch(\'media\')">▧ Медиа</button><button onclick="spiretOpenSearch(\'files\')">▤ Файлы</button><button onclick="spiretOpenPolls()">☑ Опросы</button><button onclick="spiretManageMembers()">♙ Участники</button>';
+  head.insertAdjacentElement('afterend',bar);
+  const input=$('messageInput');
+  if(input&&!document.getElementById('spiretMentionList')){
+   const list=document.createElement('div');list.id='spiretMentionList';list.className='spiret-mention-list';list.style.display='none';
+   input.parentElement.style.position='relative';input.parentElement.appendChild(list);
+   input.addEventListener('input',spiretMentionLookup);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTools);else addTools();
+ const mo=new MutationObserver(addTools);mo.observe(document.body,{childList:true,subtree:true});
+ window.spiretMentionLookup=async function(){
+  const input=$('messageInput'),list=$('spiretMentionList');if(!input||!list)return;
+  const before=input.value.slice(0,input.selectionStart),m=before.match(/(?:^|\s)@([a-zA-Z0-9_]{1,24})$/);
+  if(!m){list.style.display='none';return;}
+  const q=m[1];if(q.length<1)return;
+  const {data,error}=await supabaseClient.rpc('search_spiret_users',{search_text:q});
+  if(error){list.style.display='none';return;}
+  const users=(data||[]).filter(u=>u.id!==currentUser?.id).slice(0,6);
+  list.innerHTML='';
+  users.forEach(u=>{const b=document.createElement('button');b.textContent=(u.display_name||u.username||'Пользователь')+'  '+(u.username?'@'+u.username:'');b.onclick=()=>{
+    const pos=input.selectionStart,head=input.value.slice(0,pos).replace(/@([a-zA-Z0-9_]{1,24})$/,'@'+(u.username||'user')+' ');
+    input.value=head+input.value.slice(pos);input.focus();list.style.display='none';
+  };list.appendChild(b);});
+  list.style.display=users.length?'block':'none';
+ };
+ window.spiretOpenSearch=async function(kind){
+  if(!activeConversationId)return toast('Сначала открой чат');
+  const label=kind==='media'?'Фото и видео':kind==='files'?'Файлы':'Поиск по переписке';
+  showModal('<h3>'+label+'</h3><input id="spiretSearchQuery" placeholder="Поиск по сообщениям…"><div id="spiretSearchResults" style="max-height:55vh;overflow:auto;margin-top:10px">Введи запрос для поиска.</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+  const inp=$('spiretSearchQuery');let timer;
+  inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
+   const q=inp.value.trim();if(q.length<2)return;
+   let query=supabaseClient.from('messages').select('id,content,image_url,created_at').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(40);
+   if(kind==='media')query=query.not('image_url','is',null);
+   else if(kind==='files')query=query.ilike('content','%.%');
+   else query=query.ilike('content','%'+q+'%');
+   if(kind!=='media'&&kind!=='files'&&q.length<2)return;
+   const {data,error}=await query;
+   const box=$('spiretSearchResults');if(!box)return;
+   if(error){box.textContent='Ошибка поиска: '+error.message;return;}
+   box.innerHTML=(data||[]).map(x=>'<div style="padding:9px;border-bottom:1px solid #ffffff18"><div>'+escapeHtml(x.content||'📷 Медиа')+'</div><small>'+new Date(x.created_at).toLocaleString()+'</small></div>').join('')||'Ничего не найдено.';
+  },250);});
+  if(kind==='media'||kind==='files'){inp.value=' ';inp.dispatchEvent(new Event('input'));}
+ };
+ window.spiretManageMembers=async function(){
+  if(!activeConversationId||!activeRoom)return;
+  const {data:mine}=await supabaseClient.from('conversation_members').select('role').eq('conversation_id',activeConversationId).eq('user_id',currentUser.id).maybeSingle();
+  if(!['owner','admin'].includes(mine?.role)){toast('Управлять участниками может владелец или администратор');return;}
+  const {data:members,error}=await supabaseClient.from('conversation_members').select('user_id,role,can_send_messages,can_add_members,can_pin_messages').eq('conversation_id',activeConversationId);
+  if(error){toast(error.message);return;}
+  const ids=(members||[]).map(m=>m.user_id);
+  const {data:profiles}=await supabaseClient.from('profiles').select('id,display_name,username').in('id',ids);
+  const names=new Map((profiles||[]).map(p=>[p.id,p]));
+  const rows=(members||[]).map(m=>{const p=names.get(m.user_id)||{};return '<div style="padding:10px 0;border-bottom:1px solid #ffffff18"><b>'+escapeHtml(p.display_name||p.username||'Участник')+'</b> <small>@'+escapeHtml(p.username||'')+'</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><select id="role_'+m.user_id+'"><option value="member" '+(m.role==='member'?'selected':'')+'>Участник</option><option value="moderator" '+(m.role==='moderator'?'selected':'')+'>Модератор</option><option value="admin" '+(m.role==='admin'?'selected':'')+'>Администратор</option></select><button onclick="spiretSaveMember(\''+m.user_id+'\')">Сохранить</button><button onclick="spiretRemoveMember(\''+m.user_id+'\')">Исключить</button></div><small>Права: сообщения '+(m.can_send_messages?'разрешены':'запрещены')+'</small></div>';}).join('');
+  showModal('<h3>Участники и роли</h3><p class="chat-preview">Владелец управляет администраторами; администраторы и модераторы помогают модерировать чат.</p><div style="max-height:55vh;overflow:auto">'+rows+'</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+ };
+ window.spiretSaveMember=async function(id){
+  const role=$('role_'+id)?.value;
+  const {error}=await supabaseClient.rpc('manage_spiret_member',{p_conversation_id:activeConversationId,p_user_id:id,p_role:role});
+  if(error){toast('Не удалось изменить роль: '+error.message);return;}toast('Роль обновлена');spiretManageMembers();
+ };
+ window.spiretRemoveMember=async function(id){
+  if(!confirm('Исключить участника из группы?'))return;
+  const {error}=await supabaseClient.rpc('manage_spiret_member',{p_conversation_id:activeConversationId,p_user_id:id,p_remove:true});
+  if(error){toast('Не удалось исключить: '+error.message);return;}toast('Участник исключён');spiretManageMembers();
+ };
+ window.spiretOpenPolls=async function(){
+  if(!activeConversationId)return;
+  const {data,error}=await supabaseClient.from('spiret_polls').select('id,question,multiple_choice,anonymous,closed_at,created_at,spiret_poll_options(id,option_text,position),spiret_poll_votes(id,option_id,user_id)').eq('conversation_id',activeConversationId).order('created_at',{ascending:false}).limit(30);
+  if(error){toast('Не удалось загрузить опросы: '+error.message);return;}
+  const cards=(data||[]).map(p=>{const total=(p.spiret_poll_votes||[]).length;const opts=(p.spiret_poll_options||[]).sort((a,b)=>a.position-b.position).map(o=>{const n=(p.spiret_poll_votes||[]).filter(v=>v.option_id===o.id).length;const pct=total?Math.round(n/total*100):0;const mine=(p.spiret_poll_votes||[]).some(v=>v.option_id===o.id&&v.user_id===currentUser.id);return '<button '+(p.closed_at?'disabled':'')+' onclick="spiretVote(\''+p.id+'\',\''+o.id+'\','+p.multiple_choice+')">'+(mine?'✓ ':'')+escapeHtml(o.option_text)+' — '+n+' ('+pct+'%)</button>';}).join('');
+   return '<div class="spiret-poll"><b>'+escapeHtml(p.question)+'</b><div style="font-size:11px;opacity:.7;margin:5px 0">'+total+' голосов'+(p.closed_at?' · Закрыт':'')+'</div>'+opts+'</div>';}).join('');
+  showModal('<h3>Опросы</h3>'+cards+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="primary-btn" onclick="spiretCreatePoll()">＋ Создать опрос</button></div>');
+ };
+ window.spiretCreatePoll=function(){
+  showModal('<h3>Новый опрос</h3><label>Вопрос</label><input id="spiretPollQuestion" maxlength="300" placeholder="Задай вопрос"><label>Варианты (каждый с новой строки)</label><textarea id="spiretPollOptions" rows="5" placeholder="Первый вариант&#10;Второй вариант"></textarea><label><input id="spiretPollMulti" type="checkbox"> Разрешить несколько вариантов</label><label><input id="spiretPollAnon" type="checkbox"> Анонимное голосование</label><div class="modal-actions"><button class="secondary-btn" onclick="spiretOpenPolls()">Назад</button><button class="primary-btn" onclick="spiretSavePoll()">Создать</button></div>');
+ };
+ window.spiretSavePoll=async function(){
+  const question=$('spiretPollQuestion').value.trim(),options=$('spiretPollOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!question||options.length<2||options.length>10){toast('Нужен вопрос и от 2 до 10 вариантов');return;}
+  const {data:p,error}=await supabaseClient.from('spiret_polls').insert({conversation_id:activeConversationId,created_by:currentUser.id,question,multiple_choice:$('spiretPollMulti').checked,anonymous:$('spiretPollAnon').checked}).select('id').single();
+  if(error){toast('Не удалось создать опрос: '+error.message);return;}
+  const {error:e}=await supabaseClient.from('spiret_poll_options').insert(options.map((option_text,position)=>({poll_id:p.id,option_text,position})));
+  if(e){toast('Опрос создан, но варианты не сохранились: '+e.message);return;}
+  toast('Опрос создан 💜');spiretOpenPolls();
+ };
+ window.spiretVote=async function(poll,option,multiple){
+  const {data:existing,error:readError}=await supabaseClient.from('spiret_poll_votes').select('id,option_id').eq('poll_id',poll).eq('user_id',currentUser.id);
+  if(readError){toast(readError.message);return;}
+  const found=(existing||[]).find(x=>x.option_id===option);
+  if(found){const {error}=await supabaseClient.from('spiret_poll_votes').delete().eq('id',found.id);if(error)toast(error.message);}
+  else{
+   if(!multiple&&(existing||[]).length)await supabaseClient.from('spiret_poll_votes').delete().eq('poll_id',poll).eq('user_id',currentUser.id);
+   const {error}=await supabaseClient.from('spiret_poll_votes').insert({poll_id:poll,option_id:option,user_id:currentUser.id});if(error){toast('Голос не принят: '+error.message);return;}
+  }
+  spiretOpenPolls();
+ };
+})();
+
 </script>
 </body>
 </html>
