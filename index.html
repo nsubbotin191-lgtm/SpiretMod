@@ -1492,6 +1492,7 @@ async function startApp() {
 /* Presence, last-seen and per-recipient read receipts */
 let spiretPresenceChannel=null;
 let spiretInboxChannel=null;
+let spiretPresenceKey=null;
 let spiretPresenceHeartbeat=null;
 let spiretLastSeenTimer=null;
 let spiretPeerId=null;
@@ -1524,21 +1525,22 @@ async function persistLastSeen(){
 async function startSpiretPresence(){
  if(!currentUser)return;
  if(spiretPresenceChannel){await supabaseClient.removeChannel(spiretPresenceChannel);spiretPresenceChannel=null;}
- spiretPresenceChannel=supabaseClient.channel('spiret-online',{config:{presence:{key:currentUser.id}}});
+ spiretPresenceKey=currentUser.id+'-'+Math.random().toString(36).slice(2);
+ spiretPresenceChannel=supabaseClient.channel('spiret-online',{config:{presence:{key:spiretPresenceKey}}});
  spiretPresenceChannel
   .on('presence',{event:'sync'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
   .on('presence',{event:'join'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
   .on('presence',{event:'leave'},()=>{spiretPresenceState=spiretPresenceChannel.presenceState()||{};refreshPeerStatus();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'message_receipts'},()=>{
+   if(activeConversationId&&$('chatScreen').style.display!=='none'){
+    clearTimeout(spiretReceiptRefresh);
+    spiretReceiptRefresh=setTimeout(()=>loadMessages(),180);
+   }
+  })
   .subscribe(async status=>{
    if(status==='SUBSCRIBED'){
     await spiretPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
     await persistLastSeen();
-   }
-  })
-  .on('postgres_changes',{event:'*',schema:'public',table:'message_receipts'},payload=>{
-   if(activeConversationId&&$('chatScreen').style.display!=='none'){
-    clearTimeout(spiretReceiptRefresh);
-    spiretReceiptRefresh=setTimeout(()=>loadMessages(),180);
    }
   });
  if(spiretInboxChannel)await supabaseClient.removeChannel(spiretInboxChannel);
