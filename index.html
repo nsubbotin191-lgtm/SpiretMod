@@ -1518,7 +1518,7 @@ function applySpiretProfilePreferences(){
 function showChatBackgroundSettings(){
  const prefs=getSpiretPreferences(),current=prefs.chatBackground||'aurora';
  const options=[['aurora','Neon Aurora','linear-gradient(145deg,rgba(30,18,53,.35),rgba(7,8,24,.82)),radial-gradient(ellipse at 80% 10%,#234a9a66,transparent 55%)'],['violet','Midnight Violet','linear-gradient(145deg,#241438,#090611)'],['blue','Arctic Blue','linear-gradient(145deg,#10294a,#070b19)'],['black','Deep Space','linear-gradient(145deg,#151020,#030308)']];
- const rows=options.map(([id,label])=>'<button class="secondary-btn" style="width:100%;margin:4px 0;text-align:left" onclick="setChatBackground(\\''+id+'\\',true)">'+(id===current?'✓ ':'')+label+'</button>').join('');
+ const rows=options.map(([id,label])=>'<button class="secondary-btn" style="width:100%;margin:4px 0;text-align:left" onclick="setChatBackground(\''+id+'\',true)">'+(id===current?'✓ ':'')+label+'</button>').join('');
  showModal('<h3>Фон чатов</h3><p class="chat-preview">Выбери фон области переписки. Настройка сохраняется на этом устройстве.</p>'+rows+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
 }
 function setChatBackground(name,refresh=true){
