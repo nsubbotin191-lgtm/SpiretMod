@@ -1588,6 +1588,8 @@ let messagePollTimer = null;
 let searchTimer = null;
 let currentMessages = [];
 let pendingReplyId = null;
+let messageLoadVersion = 0;
+let chatOpenVersion = 0;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1794,7 +1796,7 @@ async function loadFavoriteContacts(){
  box.innerHTML=(profiles||[]).map(p=>'<div class="chat-row favorite-contact-row" data-user-id="'+p.id+'"><div class="avatar">'+escapeHtml(shortName(p.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(p.display_name||'Пользователь')+'</div><div class="chat-preview">@'+escapeHtml(p.username||'')+'</div></div><button class="secondary-btn" data-favorite-open="'+p.id+'">Написать</button></div>').join('')||'<div class="chat-preview">Избранных контактов пока нет.</div>';
 }
 async function showPrivacySettings(){
- const {data,error}=await supabaseClient.from('profiles').select('privacy_last_seen,privacy_messages').eq('id',currentUser.id).maybeSingle();
+ const {data,error}=await supabaseClient.rpc('get_my_spiret_privacy_settings');
  if(error){toast('Не удалось загрузить приватность: '+error.message);return;}
  const seen=data?.privacy_last_seen||'everyone',messages=data?.privacy_messages||'everyone';
  showModal('<h3>🔒 Конфиденциальность</h3><p class="chat-preview">Настрой, кто видит твою активность и кто может начинать с тобой личный диалог.</p><label>Кто видит время последнего посещения</label><select id="privacySeen"><option value="everyone" '+(seen==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(seen==='favorites'?'selected':'')+'>Избранные</option><option value="nobody" '+(seen==='nobody'?'selected':'')+'>Никто</option></select><label>Кто может писать тебе</label><select id="privacyMessages"><option value="everyone" '+(messages==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(messages==='favorites'?'selected':'')+'>Только избранные</option><option value="nobody" '+(messages==='nobody'?'selected':'')+'>Никто</option></select><button class="primary-btn" style="width:100%;margin-top:8px" onclick="savePrivacySettings()">Сохранить настройки</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="showBlockedUsers()">Заблокированные пользователи</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
@@ -1948,9 +1950,9 @@ async function uploadMedia(file,folder){
  if(!file)throw new Error('Выбери файл');
  const allowed=/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|application\/(pdf|zip|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet))|text\/plain)$/i;
  if(!allowed.test(file.type))throw new Error('Этот тип файла пока не поддерживается');
- if(file.size>95*1024*1024)throw new Error('Максимальный размер файла — 95 МБ');
+ if(file.size>45*1024*1024)throw new Error('Максимальный размер файла — 45 МБ');
  const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin';
- const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+ const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
  const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,upsert:false});
  if(error)throw error;
  return 'spiret-media:'+path;
@@ -2138,31 +2140,35 @@ async function searchUsers(query){
  },300);
 }
 async function openChat(conversationId,title){
+ const openVersion=++chatOpenVersion;
+ messageLoadVersion++;
  activeConversationId=conversationId;activePeerName=title||'Личный чат';
  /* Clear the previous conversation immediately so it cannot flash in the new chat. */
  activeRoom=null;currentMessages=[];
  const messagesBox=$('messages');
  if(messagesBox){messagesBox.innerHTML='';const loading=document.createElement('div');loading.className='chat-preview';loading.style.cssText='padding:14px;text-align:center';loading.textContent='Загружаем сообщения…';messagesBox.appendChild(loading);}
  $('chatScreen').style.display='flex';
+ $('messageInput').disabled=true;
+ $('photoPickBtn').style.display='none';
  $('chatName').textContent=title||'Чат';
  $('chatStatus').textContent='Подключаемся…';
  $('chatAvatar').textContent=shortName(title||'Чат');
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
- if(activeConversationId!==conversationId)return;
- activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');if(activeConversationId!==conversationId)return;baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+ activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
  activePeerName=baseTitle;
  $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
  $('chatStatus').textContent=(room?.is_channel||room?.is_group)?'Загружаем…':'Подключаемся…';
  if(room?.is_channel||room?.is_group){
   const {count}=await supabaseClient.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',conversationId);
-  if(activeConversationId!==conversationId)return;
+  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
   const n=Number(count||0);
   const noun=room.is_channel?(n===1?'подписчик':(n>=2&&n<=4?'подписчика':'подписчиков')):(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
   $('chatStatus').textContent=n+' '+noun;
  }
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
- if(activeConversationId!==conversationId)return;
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
  const canPost=!room?.is_channel||room.created_by===currentUser.id;
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
@@ -2175,6 +2181,7 @@ async function openChat(conversationId,title){
  refreshPeerStatus();
  messagesTask.catch(e=>console.warn('[SpiretMod] message load failed:',e));
  if(messageChannel)await supabaseClient.removeChannel(messageChannel);
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  messageChannel=supabaseClient.channel('messages-'+conversationId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>{
    clearTimeout(window.messageRefreshTimer);
@@ -2195,35 +2202,45 @@ async function openChat(conversationId,title){
  },45000);
 }
 async function loadMessages(){
- if(!activeConversationId)return;
+ if(!activeConversationId||!currentUser)return;
  const conversationId=activeConversationId;
+ const viewerId=currentUser.id;
+ const loadVersion=++messageLoadVersion;
  const {data,error}=await supabaseClient.from('messages').select('id,content,image_url,attachment_url,attachment_type,attachment_name,attachment_size,attachment_mime,sender_id,created_at,reply_to,forwarded_from').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(150);
- if(error){toast('Не удалось загрузить сообщения: '+error.message);return;}
- if(activeConversationId!==conversationId)return;
- currentMessages=(data||[]).reverse();
- const ids=currentMessages.map(m=>m.id);
- const senderIds=[...new Set(currentMessages.map(m=>m.sender_id).filter(Boolean))];
+ if(error){
+  if(activeConversationId===conversationId&&messageLoadVersion===loadVersion)toast('Не удалось загрузить сообщения: '+error.message);
+  return;
+ }
+ if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
+ const messages=(data||[]).reverse();
+ const ids=messages.map(m=>m.id);
+ const senderIds=[...new Set(messages.map(m=>m.sender_id).filter(Boolean))];
  if(ids.length){
   const [sendersResult,reactionsResult,receiptsResult]=await Promise.all([
-   senderIds.length?supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds):Promise.resolve({data:[]}),
+   senderIds.length?supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds):Promise.resolve({data:[],error:null}),
    supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids),
    supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids)
   ]);
-  if(activeConversationId!==conversationId)return;
+  if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
+  if(sendersResult.error)console.warn('[SpiretMod] sender profiles load failed:',sendersResult.error);
+  if(reactionsResult.error)console.warn('[SpiretMod] reactions load failed:',reactionsResult.error);
+  if(receiptsResult.error)console.warn('[SpiretMod] receipts load failed:',receiptsResult.error);
   const senderMap=new Map((sendersResult.data||[]).map(p=>[p.id,p]));
-  currentMessages.forEach(m=>{
+  messages.forEach(m=>{
    m.senderProfile=senderMap.get(m.sender_id)||null;
    m.reactions=(reactionsResult.data||[]).filter(r=>r.message_id===m.id);
    m.receipts=(receiptsResult.data||[]).filter(x=>x.message_id===m.id);
   });
-  const incoming=currentMessages.filter(m=>m.sender_id!==currentUser.id).map(m=>m.id);
-  if(incoming.length){
-   const now=new Date().toISOString();
-   await supabaseClient.from('message_receipts').update({delivered_at:now,read_at:now})
-    .eq('user_id',currentUser.id).in('message_id',incoming).is('read_at',null);
+  const incoming=messages.filter(m=>m.sender_id!==viewerId).map(m=>m.id);
+  if(incoming.length&&document.visibilityState==='visible'&&$('chatScreen').style.display!=='none'){
+   const {error:receiptError}=await supabaseClient.from('message_receipts').update({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()})
+    .eq('user_id',viewerId).in('message_id',incoming).is('read_at',null);
+   if(receiptError)console.warn('[SpiretMod] read receipts update failed:',receiptError);
   }
  }
- await renderMessages();
+ if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
+ currentMessages=messages;
+ await renderMessages(loadVersion,conversationId,activeRoom);
 }
 function appendMessageLinks(container,text){
  const urlPattern=/https?:\/\/[^\s<>"']+/gi;
@@ -2241,14 +2258,19 @@ function appendMessageLinks(container,text){
  if(cursor<String(text||'').length)container.appendChild(document.createTextNode(String(text).slice(cursor)));
 }
 
-async function renderMessages(){
-  const box=$('messages');box.innerHTML='';
-  for(const m of currentMessages){
+async function renderMessages(expectedVersion=messageLoadVersion,expectedConversationId=activeConversationId,roomSnapshot=activeRoom){
+  if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId||!currentUser)return;
+  const messagesSnapshot=currentMessages.slice();
+  const box=$('messages');
+  const shouldStickToBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<120;
+  box.innerHTML='';
+  for(const m of messagesSnapshot){
+   if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
-   if(activeRoom?.is_channel){
+   if(roomSnapshot?.is_channel){
     const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:#d9bdff';
     author.textContent=activeRoom.title||'Канал';b.appendChild(author);
-   }else if(activeRoom?.is_group){
+   }else if(roomSnapshot?.is_group){
     const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:'+(m.sender_id===currentUser.id?'#f0ddff':'#c7a6ff');
     const profile=m.senderProfile;author.textContent=profile?.display_name||profile?.username||'Участник';
     if(m.sender_id==='0a28bfd2-d805-4215-b393-7631231341ce'){
@@ -2257,11 +2279,11 @@ async function renderMessages(){
     b.appendChild(author);
    }
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
-   if(m.reply_to){const original=currentMessages.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
+   if(m.reply_to){const original=messagesSnapshot.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
    if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
-   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank');b.appendChild(img);}
-   else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');try{video.src=await resolveMediaUrl(m.attachment_url);}catch(e){}video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
-   else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');try{fileLink.href=await resolveMediaUrl(m.attachment_url);}catch(e){}fileLink.target='_blank';fileLink.rel='noopener';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
+   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank','noopener,noreferrer');b.appendChild(img);}
+   else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');try{video.src=await resolveMediaUrl(m.attachment_url);}catch(e){}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
+   else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');try{fileLink.href=await resolveMediaUrl(m.attachment_url);}catch(e){}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;fileLink.target='_blank';fileLink.rel='noopener noreferrer';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
    if(Object.keys(counts).length){
     const tools=document.createElement('div');tools.className='message-tools';
@@ -2292,7 +2314,8 @@ async function renderMessages(){
    });
    b.addEventListener('dblclick',event=>{event.preventDefault();showMessageActions(m.id);});
    box.appendChild(b);
-  }box.scrollTop=box.scrollHeight;
+  }
+  if(expectedVersion===messageLoadVersion&&activeConversationId===expectedConversationId&&shouldStickToBottom)box.scrollTop=box.scrollHeight;
 }
 
 function showMessageActions(messageId){
@@ -2475,7 +2498,8 @@ function lastSeenLabel(value){
 }
 async function persistLastSeen(){
  if(!currentUser)return;
- await supabaseClient.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);
+ const {error}=await supabaseClient.rpc('set_my_last_seen');
+ if(error)console.warn('[SpiretMod] secure last-seen update failed:',error);
 } 
 let spiretTypingTimer=null,spiretTypingStopTimer=null,spiretPeerTypingTimer=null,spiretIsTyping=false;
 async function publishSpiretTyping(isTyping){
