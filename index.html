@@ -600,11 +600,22 @@ body{background:#07050d}
 .pro-status.active{background:#7c44bb24;color:#e0c3ff;border:1px solid #bd8aff55}
 .pro-modal .primary-btn{width:100%;opacity:.85}
 
+#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease}
+#startupSplash.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.splash-mark{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:55px;font-weight:900;background:linear-gradient(145deg,#d9b3ff,#9650f2 55%,#5e25bd);box-shadow:0 0 0 1px #ffffff30,inset 0 1px #ffffff66,0 0 65px #984dff88;animation:splashFloat 2s ease-in-out infinite}
+.splash-title{font-size:30px;font-weight:850;letter-spacing:-1.3px}.splash-title span{color:#c99aff}
+.splash-caption{font-size:9px;letter-spacing:5px;color:#a99bb8}
+.splash-loader{width:112px;height:3px;border-radius:9px;background:#ffffff18;overflow:hidden;margin-top:18px}
+.splash-loader:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#9250ee,#e0bdff);box-shadow:0 0 12px #b47aff;animation:splashLoad 1.15s ease-in-out infinite}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes splashFloat{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-7px);filter:brightness(1.13)}}
+.chat-rename-btn{width:38px;height:38px;border-radius:13px;border:1px solid #d2b1ff35;background:#ffffff0b;color:#e5ccff;font-size:17px}
 </style>
 </head>
 <body>
 
-<div id="auth">
+<div id="startupSplash" aria-label="SpiretMod загружается"><div class="splash-mark">S</div><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
+<div id="auth" style="display:none">
   <div class="auth-logo">
     <div class="logo-mark">S</div>
     <h1>SpiretMod</h1>
@@ -773,7 +784,7 @@ body{background:#07050d}
       <div class="chat-head-name" id="chatName">Alex</div>
       <div class="chat-head-status" id="chatStatus">● В сети</div>
     </div>
-    <button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
@@ -904,6 +915,7 @@ async function authSubmit(event) {
 }
 async function enterApp() {
   if (!currentUser) return;
+  $('startupSplash').classList.add('leaving');
   $('auth').style.display = 'none';
   $('app').style.display = 'block';
   $('bottomNav').style.display = 'flex';
@@ -962,6 +974,23 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 function shortName(value) { return (value || 'S').trim().charAt(0).toUpperCase() || 'S'; }
+function chatAliasMap(){return readData('spiretmod_aliases_'+(currentUser?.id||'guest'),{});}
+function chatDisplayName(conversationId,defaultName){return chatAliasMap()[conversationId]||defaultName||'Личный чат';}
+let activePeerName='';
+function renameCurrentChat(){
+ if(!activeConversationId||!activeRoom||activeRoom.is_group||activeRoom.is_channel)return;
+ const current=$('chatName').textContent.trim();
+ showModal('<h3>✎ Название контакта</h3><p class="chat-preview">Это имя видно только тебе. Собеседник продолжит видеть своё имя профиля.</p><label>Моё название</label><input id="chatAliasInput" maxlength="50" placeholder="Например, Шашлыки" value="'+escapeHtml(current)+'"><div class="modal-actions"><button class="secondary-btn" onclick="clearCurrentChatAlias()">Сбросить</button><button class="primary-btn" onclick="saveCurrentChatAlias()">Сохранить</button></div>');
+}
+function saveCurrentChatAlias(){
+ const value=$('chatAliasInput').value.trim();if(!value)return toast('Введи название или нажми «Сбросить»');
+ const aliases=chatAliasMap();aliases[activeConversationId]=value;saveData('spiretmod_aliases_'+currentUser.id,aliases);
+ closeModal();$('chatName').textContent=value;$('chatAvatar').textContent=shortName(value);loadConversations();toast('Личное название сохранено 💜');
+}
+function clearCurrentChatAlias(){
+ const aliases=chatAliasMap();delete aliases[activeConversationId];saveData('spiretmod_aliases_'+currentUser.id,aliases);
+ const fallback=activePeerName||activeRoom?.title||'Личный чат';closeModal();$('chatName').textContent=fallback;$('chatAvatar').textContent=shortName(fallback);loadConversations();toast('Название контакта сброшено');
+}
 async function loadConversations() {
   if (!currentUser) return;
   const { data, error } = await supabaseClient.from('conversation_members')
@@ -987,7 +1016,8 @@ async function loadConversations() {
   const html = (data || []).map(item => {
     const chat = item.conversations; if (!chat) return '';
     const m = latest[chat.id];
-    const title = chat.is_group ? (chat.title || 'Групповой чат') : (peerNames[chat.id] || chat.title || 'Личный чат');
+    const baseTitle = chat.is_group ? (chat.title || 'Групповой чат') : (peerNames[chat.id] || chat.title || 'Личный чат');
+    const title = chat.is_group ? baseTitle : chatDisplayName(chat.id,baseTitle);
     const preview = m ? m.content : 'Начни общение 💜';
     return '<div class="chat-row chat-open" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+'</div></div>';
   }).join('');
@@ -1094,6 +1124,7 @@ async function logout() {
   if (error) return toast(friendlyAuthError(error));
   currentUser = null;
   $('app').style.display = 'none';
+  $('startupSplash').classList.add('leaving');
   $('auth').style.display = 'flex';
   $('passwordInput').value = '';
   $('confirmInput').value = '';
@@ -1154,7 +1185,7 @@ async function disableMfa(){
 async function signOutEverywhere(){
  if(!window.confirm('Завершить все сеансы этого аккаунта на всех устройствах?'))return;
  const {error}=await supabaseClient.auth.signOut({scope:'global'});if(error){toast('Не удалось завершить сеансы: '+error.message);return;}
- currentUser=null;closeModal();$('app').style.display='none';$('auth').style.display='flex';toast('Все сеансы отозваны. Войди снова.');
+ currentUser=null;closeModal();$('app').style.display='none';$('startupSplash').classList.add('leaving');$('auth').style.display='flex';toast('Все сеансы отозваны. Войди снова.');
 }
 function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
 function closeModal(){$('modalBackdrop').classList.remove('open');}
@@ -1296,9 +1327,11 @@ async function searchUsers(query){
  },300);
 }
 async function openChat(conversationId,title){
- activeConversationId=conversationId;
+ activeConversationId=conversationId;activePeerName=title||'Личный чат';
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
- activeRoom=room||null;const displayTitle=room?.title||title||'Личный чат';
+ activeRoom=room||null;const baseTitle=room?.title||title||'Личный чат';const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,title||baseTitle):baseTitle;
+ activePeerName=title||baseTitle;
+ $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
  $('chatStatus').textContent=room?.is_channel?'▣ Канал':(room?.is_group?'Групповой чат':'Подключаемся…');
  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
@@ -1466,8 +1499,9 @@ $('searchInput').addEventListener('input', function() {
   });
 });
 async function startApp() {
-  $('auth').style.display = 'flex';
+  $('auth').style.display = 'none';
   $('app').style.display = 'none';
+  $('startupSplash').classList.remove('leaving');
   try {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
@@ -1475,9 +1509,10 @@ async function startApp() {
       currentUser = data.session.user;
       await completeMfaIfRequired();
       await enterApp();
-    }
+    } else { $('startupSplash').classList.add('leaving'); $('auth').style.display='flex'; }
   } catch (error) {
     toast('Не удалось подключиться к серверу: ' + friendlyAuthError(error));
+    $('startupSplash').classList.add('leaving'); $('auth').style.display='flex';
   }
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_OUT') {
