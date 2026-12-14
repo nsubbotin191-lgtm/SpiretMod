@@ -902,6 +902,272 @@ body{background:#07050d}
  box-shadow:none!important;
 }
 #contactsPage .chat-list{padding-left:13px;padding-right:13px}
+
+
+/* =========================================================
+   SPIRETMOD LUXURY DARK — rich violet / champagne-gold skin
+   Visual-only layer: preserves existing screens, data and actions.
+   ========================================================= */
+:root{
+ --bg:#080610;--panel:#171022;--panel2:#21142f;
+ --purple:#a65cff;--violet:#dfc2ff;
+ --line:rgba(203,164,255,.22);
+ --lux-gold:#e5c28a;--lux-gold-soft:rgba(229,194,138,.42);
+}
+html{background:#07050d}
+body{
+ background:
+  radial-gradient(ellipse at 82% 8%,rgba(106,45,177,.25),transparent 36%),
+  radial-gradient(ellipse at 8% 46%,rgba(46,45,111,.18),transparent 38%),
+  radial-gradient(ellipse at 58% 100%,rgba(131,61,163,.12),transparent 38%),
+  #080610;
+}
+#app{
+ background:
+  radial-gradient(ellipse at 88% 5%,rgba(131,63,198,.22),transparent 33%),
+  radial-gradient(ellipse at 2% 48%,rgba(49,56,117,.16),transparent 38%),
+  linear-gradient(160deg,#0b0713 0%,#090713 48%,#07060f 100%);
+}
+#homePage,#profilePage,#contactsPage,#settingsPage{position:relative;isolation:isolate}
+#homePage:after,#profilePage:after,#contactsPage:after,#settingsPage:after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.38;
+ background:
+  radial-gradient(ellipse at 90% 15%,transparent 0 34%,rgba(185,119,255,.08) 34.2%,transparent 34.8%),
+  radial-gradient(ellipse at 8% 72%,transparent 0 42%,rgba(220,184,255,.055) 42.2%,transparent 42.7%);
+}
+#homePage .home-neon-header{
+ position:relative;padding-top:20px;padding-bottom:17px;
+}
+#homePage .home-neon-header:after{
+ content:"";position:absolute;left:22px;right:22px;bottom:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(190,126,255,.55),rgba(229,194,138,.45),transparent);
+ box-shadow:0 0 12px rgba(170,103,255,.25);
+}
+#homePage .home-logo-mark.brand-logo-image{
+ border:1px solid rgba(226,192,255,.42);border-radius:18px;
+ box-shadow:0 0 0 3px rgba(164,96,255,.08),0 0 24px rgba(153,76,255,.42),inset 0 0 16px rgba(255,255,255,.08);
+}
+#homePage .home-pro-button{
+ border-color:rgba(229,194,138,.62);
+ background:linear-gradient(125deg,rgba(127,69,173,.92),rgba(45,24,72,.96) 58%,rgba(86,57,79,.92));
+ color:#f5dba8;
+ box-shadow:inset 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(229,194,138,.08),0 0 24px rgba(186,119,255,.22);
+}
+#homePage .home-pro-button span{color:#fff0d4}
+#homePage .home-search-wrap .search{
+ border-color:rgba(194,148,255,.4);
+ background:linear-gradient(110deg,rgba(38,25,55,.94),rgba(14,11,26,.96));
+ box-shadow:inset 0 1px rgba(255,255,255,.13),0 0 0 1px rgba(224,187,255,.045),0 0 24px rgba(137,73,207,.14);
+}
+#homePage .home-scan-button{
+ border-color:rgba(229,194,138,.36);
+ background:linear-gradient(145deg,#2b1d3d,#120d20);
+ box-shadow:inset 0 1px rgba(255,255,255,.15),0 0 18px rgba(159,93,255,.18);
+}
+#homePage .home-filter{
+ border-color:rgba(196,156,244,.28);
+ background:linear-gradient(145deg,rgba(39,27,56,.92),rgba(16,12,27,.95));
+ box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+#homePage .home-filter.active{
+ border-color:#d4a9ff;
+ background:linear-gradient(115deg,#a84df0,#6d31b4 62%,#44316d);
+ box-shadow:inset 0 1px rgba(255,255,255,.48),0 0 0 1px rgba(227,190,255,.12),0 0 24px rgba(166,83,255,.55),0 0 38px rgba(225,178,112,.10);
+}
+#homePage .home-neon-chat-list{position:relative}
+#homePage .home-neon-chat-list:before{
+ content:"";position:absolute;top:0;bottom:0;left:17px;width:1px;
+ background:linear-gradient(180deg,transparent,rgba(198,151,255,.2) 12%,rgba(229,194,138,.15) 52%,transparent);
+ pointer-events:none;
+}
+#homePage .home-neon-chat-row{
+ position:relative;min-height:82px;padding:12px 8px 12px 12px;
+ border-bottom:1px solid rgba(191,153,232,.16)!important;
+}
+#homePage .home-neon-chat-row:after{
+ content:"";position:absolute;left:78px;right:8px;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,rgba(189,137,255,.18),rgba(229,194,138,.16),transparent);
+ pointer-events:none;
+}
+#homePage .home-neon-avatar{
+ border:2px solid transparent!important;
+ background:linear-gradient(#1a102b,#1a102b) padding-box,linear-gradient(140deg,#e6c58e,#bd78ff 45%,#7543c6 75%,#e6c58e) border-box!important;
+ box-shadow:0 0 0 3px rgba(194,143,255,.07),0 0 18px rgba(159,81,255,.42),0 0 28px rgba(229,194,138,.10)!important;
+}
+#homePage .home-compose-fab{
+ border:1px solid rgba(243,218,255,.75);
+ background:linear-gradient(145deg,#d28aff 0%,#963de4 48%,#5c28a7 100%);
+ box-shadow:inset 0 1px rgba(255,255,255,.55),0 0 0 4px rgba(169,91,255,.11),0 0 28px rgba(175,88,255,.62),0 8px 24px #0009;
+}
+
+/* Shared luminous controls and cards */
+.neon-glass .icon-btn,.neon-glass .search,.neon-glass .setting-row,
+.neon-glass .channel-row,.neon-glass .auth-card,.neon-glass .modal-card{
+ border-color:rgba(202,166,245,.3);
+ box-shadow:inset 0 1px rgba(255,255,255,.14),0 9px 26px rgba(0,0,0,.24),0 0 20px rgba(148,85,220,.12);
+}
+.neon-glass .primary-btn,.neon-glass .auth-submit{
+ background:linear-gradient(120deg,#c27bff,#8e43dc 48%,#5c39a0);
+ border:1px solid rgba(242,218,255,.48);
+ box-shadow:inset 0 1px rgba(255,255,255,.48),0 0 0 3px rgba(171,96,255,.09),0 0 24px rgba(155,76,239,.4),0 7px 22px #0007;
+}
+.section-title{letter-spacing:-.35px;text-shadow:0 0 22px rgba(184,130,255,.12)}
+.search:focus,.message-input textarea:focus{
+ border-color:rgba(221,181,255,.82)!important;
+ box-shadow:0 0 0 3px rgba(164,91,255,.16),0 0 24px rgba(169,97,255,.24)!important;
+}
+
+/* Chat room — atmospheric landscape-like light, fine gold/violet trim */
+#chatScreen{
+ background:
+  radial-gradient(ellipse at 85% 12%,rgba(117,57,177,.23),transparent 38%),
+  radial-gradient(ellipse at 12% 72%,rgba(48,58,120,.16),transparent 42%),
+  linear-gradient(160deg,#0d0918,#090713 65%,#080610);
+}
+#chatScreen:before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.7;
+ background:
+  radial-gradient(ellipse at 100% 20%,transparent 0 36%,rgba(187,121,255,.10) 36.2%,transparent 36.7%),
+  radial-gradient(ellipse at -5% 78%,transparent 0 45%,rgba(226,190,132,.07) 45.2%,transparent 45.6%);
+}
+#chatScreen .chat-head,#chatScreen .messages,#chatScreen .message-input{position:relative;z-index:1}
+#chatScreen .chat-head{
+ border-bottom:1px solid rgba(208,167,255,.26);
+ background:linear-gradient(100deg,rgba(29,18,45,.96),rgba(13,11,28,.94));
+ box-shadow:0 7px 24px rgba(0,0,0,.22),inset 0 -1px rgba(229,194,138,.12);
+}
+#chatScreen .chat-head:after{
+ content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(190,135,255,.65),rgba(229,194,138,.42),transparent);
+}
+#chatScreen .chat-head .avatar{
+ border:2px solid transparent;
+ background:linear-gradient(#1a102b,#1a102b) padding-box,linear-gradient(140deg,#e6c58e,#bd78ff 55%,#6f43bd) border-box;
+ box-shadow:0 0 18px rgba(165,90,255,.38);
+}
+#chatScreen .messages{background:transparent}
+#chatScreen .message{
+ position:relative;max-width:84%;padding:12px 15px;
+ border:1px solid rgba(197,159,235,.22);
+ border-radius:19px 19px 19px 6px;
+ background:linear-gradient(145deg,rgba(43,31,59,.94),rgba(21,16,34,.96));
+ box-shadow:inset 0 1px rgba(255,255,255,.10),0 7px 20px rgba(0,0,0,.2),0 0 16px rgba(135,80,193,.08);
+}
+#chatScreen .message.mine{
+ border:1px solid rgba(225,190,255,.38);
+ border-radius:19px 19px 6px 19px;
+ background:linear-gradient(125deg,rgba(145,73,205,.97),rgba(91,70,158,.96) 70%,rgba(69,70,139,.95));
+ box-shadow:inset 0 1px rgba(255,255,255,.22),0 8px 23px rgba(88,44,138,.32),0 0 18px rgba(160,88,255,.16);
+}
+#chatScreen .message-input{
+ border-top:1px solid rgba(202,161,246,.25);
+ background:linear-gradient(100deg,rgba(25,16,39,.98),rgba(13,10,25,.98));
+ box-shadow:0 -8px 24px rgba(0,0,0,.22);
+}
+#chatScreen .message-input textarea{
+ border-color:rgba(195,153,241,.34);
+ background:linear-gradient(130deg,rgba(38,27,55,.96),rgba(19,15,32,.98));
+ box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+#chatScreen .message-input .icon-btn,#chatScreen .message-input .pro-emoji-button{
+ border-color:rgba(229,194,138,.32);
+ background:linear-gradient(145deg,#2a1c3c,#130d20);
+ box-shadow:inset 0 1px rgba(255,255,255,.13),0 0 14px rgba(160,92,235,.14);
+}
+
+/* Profile — jewel-like avatar frame, layered aura and champagne highlights */
+#profilePage .profile-topbar{
+ position:relative;
+}
+#profilePage .profile-topbar:after{
+ content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(192,139,255,.48),rgba(229,194,138,.45),transparent);
+}
+#profilePage .profile-hero{
+ border-color:rgba(220,181,255,.38);
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(164,91,255,.24),transparent 48%),
+  linear-gradient(145deg,rgba(37,23,55,.96),rgba(10,12,27,.98) 72%);
+ box-shadow:inset 0 1px rgba(255,255,255,.18),0 16px 42px rgba(0,0,0,.42),0 0 28px rgba(143,76,211,.16);
+}
+#profilePage .profile-hero:before{
+ content:"";position:absolute;z-index:0;pointer-events:none;inset:10px;border-radius:20px;
+ border:1px solid rgba(229,194,138,.14);
+ background:radial-gradient(ellipse at 50% 15%,rgba(219,180,255,.08),transparent 55%);
+}
+#profilePage .profile-hero .profile-banner{filter:saturate(1.18) contrast(1.04)}
+#profilePage .profile-hero .profile-avatar{
+ border-color:rgba(16,10,28,.98);
+ box-shadow:0 0 0 2px rgba(229,194,138,.75),0 0 0 6px rgba(178,113,255,.18),0 0 28px rgba(173,91,255,.72),0 0 52px rgba(229,194,138,.16);
+}
+#profilePage .profile-name{text-shadow:0 0 20px rgba(192,143,255,.18)}
+#profilePage .profile-pro-pill{
+ border-color:rgba(255,225,172,.6);
+ background:linear-gradient(115deg,#b77aff,#8b45d1 58%,#65429c);
+ box-shadow:inset 0 1px rgba(255,255,255,.35),0 0 16px rgba(170,91,255,.38),0 0 18px rgba(229,194,138,.12);
+}
+#profilePage .profile-online{
+ border-color:rgba(229,194,138,.25);
+ background:linear-gradient(110deg,rgba(37,26,52,.9),rgba(15,13,28,.92));
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 18px rgba(147,88,206,.12);
+}
+#profilePage .profile-menu{
+ border-color:rgba(202,163,242,.3);
+ background:linear-gradient(145deg,rgba(36,25,52,.96),rgba(17,13,29,.97));
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.28),0 0 20px rgba(138,77,190,.10);
+}
+#profilePage .profile-menu-row{border-bottom-color:rgba(229,194,138,.13)}
+#profilePage .profile-menu-icon{
+ color:#efd3a1;
+ background:linear-gradient(145deg,rgba(174,112,222,.28),rgba(94,57,130,.18));
+ border:1px solid rgba(229,194,138,.19);
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 13px rgba(172,105,231,.12);
+}
+#profilePage .profile-menu-row>b,#profilePage .profile-menu-row small{color:#d7c2e8}
+#profilePage .profile-pro-card{
+ border-color:rgba(229,194,138,.42);
+ background:linear-gradient(115deg,rgba(83,48,115,.72),rgba(27,18,43,.98) 60%,rgba(65,44,62,.82));
+ box-shadow:inset 0 1px rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.3),0 0 22px rgba(177,111,239,.16);
+}
+#profilePage .profile-pro-icon{
+ background:linear-gradient(145deg,#f1d7a4,#b57aff 65%,#7441b8);
+ color:#fff9e9;box-shadow:inset 0 1px rgba(255,255,255,.48),0 0 24px rgba(196,137,255,.42);
+}
+
+/* Fine gold hairlines and restrained hover/press feedback across secondary screens */
+#contactsPage .section-title,#settingsPage .section-title{
+ text-shadow:0 0 18px rgba(177,122,239,.16);
+}
+#contactsPage .chat-list .chat-row{
+ border-bottom-color:rgba(205,167,246,.19)!important;
+}
+#contactsPage .chat-list .chat-row:after{
+ content:"";position:absolute;left:72px;right:0;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,rgba(194,144,244,.18),rgba(229,194,138,.15),transparent);
+ pointer-events:none;
+}
+#bottomNav{
+ border-color:rgba(207,167,250,.34);
+ background:linear-gradient(145deg,rgba(35,24,52,.96),rgba(12,9,21,.98));
+ box-shadow:inset 0 1px rgba(255,255,255,.13),0 12px 36px rgba(0,0,0,.52),0 0 22px rgba(143,81,205,.12);
+}
+#bottomNav .nav-item.active{
+ background:linear-gradient(145deg,rgba(163,94,224,.35),rgba(84,52,132,.22));
+ box-shadow:inset 0 1px rgba(255,255,255,.2),0 0 20px rgba(170,102,255,.22);
+}
+#bottomNav .nav-item.active .nav-icon{filter:drop-shadow(0 0 7px #c38bff)}
+@media(prefers-reduced-motion:no-preference){
+ #homePage .home-pro-button,#homePage .home-compose-fab,#profilePage .profile-pro-icon{
+  animation:luxuryGlow 5.5s ease-in-out infinite alternate;
+ }
+ @keyframes luxuryGlow{
+  from{filter:brightness(1);box-shadow:0 0 14px rgba(164,91,255,.22)}
+  to{filter:brightness(1.09);box-shadow:0 0 25px rgba(164,91,255,.38),0 0 22px rgba(229,194,138,.10)}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #homePage .home-pro-button,#homePage .home-compose-fab,#profilePage .profile-pro-icon{animation:none!important}
+}
 </style>
 </head>
 <body class="neon-glass">
