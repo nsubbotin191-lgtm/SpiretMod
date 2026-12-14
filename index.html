@@ -714,6 +714,45 @@ body{background:#07050d}
 #spiretSnow{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .spiret-snowflake{position:absolute;top:-18px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 5px rgba(220,205,255,.45);will-change:transform;animation-name:spiretSnowFall;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes spiretSnowFall{0%{transform:translate3d(0,-20px,0)}50%{transform:translate3d(24px,52vh,0)}100%{transform:translate3d(-12px,110vh,0)}}
+
+/* Profile refresh — compact neon-glass layout inspired by the supplied reference. */
+.profile-page{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.profile-topbar{padding:22px 20px 16px}
+.profile-topbar .brand{font-size:27px}
+.profile-hero{position:relative;isolation:isolate;overflow:hidden;margin:0 14px 18px;min-height:320px;padding:34px 18px 22px;border:1px solid rgba(208,177,255,.22);border-radius:26px;background:linear-gradient(145deg,#24143d,#0c1026 72%);box-shadow:0 15px 38px #0005,inset 0 1px #ffffff18}
+.profile-hero .profile-banner{position:absolute;inset:0;z-index:-1;margin:0;opacity:.88;background-size:cover;background-position:center}
+.profile-hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,6,16,.12),rgba(8,6,16,.58) 60%,rgba(8,6,16,.88))}
+.profile-hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.profile-hero .profile-avatar{position:relative;margin:0 auto 18px;width:116px;height:116px;border-radius:34px;border:4px solid #130b20;box-shadow:0 0 0 2px #c18aff88,0 0 30px #a45dff77;background-color:#6530c9}
+.profile-hero.is-pro .profile-avatar:after{content:"♛";position:absolute;left:50%;top:-29px;transform:translateX(-50%);font-size:27px;line-height:1;color:#f5d6ff;text-shadow:0 0 9px #c47cff,0 0 18px #9b54ff}
+.profile-hero .profile-name{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.profile-hero .profile-handle{font-size:14px;margin-top:5px;color:#d0c3e4}
+.profile-pro-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:linear-gradient(110deg,#8b45e8,#c17aff);font-size:10px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 14px #a65cff66}
+.profile-online{display:flex;align-items:center;gap:9px;width:100%;margin-top:22px;padding:12px 14px;border:1px solid #d5b5ff22;border-radius:15px;background:rgba(23,16,39,.72);text-align:left;font-size:13px;color:#eee5ff}
+.profile-online i{width:9px;height:9px;border-radius:50%;background:#32e58d;box-shadow:0 0 10px #32e58d;flex:none}
+.profile-online-arrow{margin-left:auto;font-size:23px;color:#c7b1e6}
+.profile-menu{margin:0 16px 16px;padding:4px 12px;border:1px solid rgba(205,174,255,.17);border-radius:21px;background:linear-gradient(145deg,rgba(35,24,54,.96),rgba(18,13,31,.96));box-shadow:0 10px 28px #0004,inset 0 1px #ffffff0b;overflow:hidden}
+.profile-menu-row{width:100%;min-height:57px;display:flex;align-items:center;gap:12px;padding:9px 5px;border:0;border-bottom:1px solid rgba(210,184,255,.11);background:transparent;color:var(--text);text-align:left;font:inherit;font-size:13px}
+.profile-menu-row:last-child{border-bottom:0}
+.profile-menu-row:active{background:#ffffff09}
+.profile-menu-icon{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:9px;color:#d8b8ff;background:#a65cff22;font-size:17px}
+.profile-menu-row>span:nth-child(2){flex:1;min-width:0}
+.profile-menu-row small{font-size:10px;color:#b8a8cd;white-space:nowrap}
+.profile-menu-row>b{font-size:22px;font-weight:400;color:#bba2dc;margin-left:4px}
+.profile-menu-secondary{margin-top:0}
+.profile-switch{width:43px;height:25px;border-radius:20px;background:#51445f;padding:3px;transition:background .2s;flex:none}
+.profile-switch i{display:block;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .2s}
+.profile-switch.enabled{background:linear-gradient(110deg,#8b45e8,#c17aff);box-shadow:0 0 12px #a65cff66}
+.profile-switch.enabled i{transform:translateX(18px)}
+.profile-pro-card{display:flex;align-items:center;gap:13px;margin:0 16px 20px;padding:16px;border-radius:20px;border:1px solid #bd8aff44;background:linear-gradient(110deg,#291642,#171027);box-shadow:0 10px 28px #0004}
+.profile-pro-icon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#d2a4ff,#8139e8);font-size:28px;box-shadow:0 0 22px #a65cff66}
+.profile-pro-card>div:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.profile-pro-card small{font-size:9px;letter-spacing:1.6px;color:#d3b5f7}
+.profile-pro-card strong{font-size:16px}
+.profile-pro-card span{font-size:11px;color:#b8a8cd}
+.profile-pro-card>b{font-size:25px;font-weight:400;color:#cbb3ed}
+@media(max-width:360px){.profile-hero{min-height:300px;padding:28px 14px 18px}.profile-hero .profile-avatar{width:102px;height:102px}.profile-menu-row{gap:9px;font-size:12px}.profile-menu-row small{font-size:9px}}
+
 </style>
 </head>
 <body class="neon-glass">
@@ -840,38 +879,33 @@ body{background:#07050d}
   </section>
 
   <!-- ПРОФИЛЬ -->
-  <section id="profilePage" class="page">
-    <header class="topbar">
-      <div class="brand">Мой профиль<span>.</span></div>
-      <button class="icon-btn" onclick="showPage('settingsPage')">⚙</button>
+  <section id="profilePage" class="page profile-page">
+    <header class="topbar profile-topbar">
+      <div class="brand">Профиль<span>.</span></div>
+      <button class="icon-btn" aria-label="Настройки" onclick="showPage('settingsPage')">⚙</button>
     </header>
-    <div class="profile-head" id="profileHead">
+    <div class="profile-hero" id="profileHead">
       <div class="profile-banner" id="profileBanner"></div>
-      <div class="profile-avatar" id="profileAvatar">S</div>
-      <div class="profile-name" id="profileName">Spiret User</div>
-      <div class="profile-handle" id="profileEmail">@user</div>
-      <div style="margin-top:18px">
-        <button class="secondary-btn" onclick="showProfileEditor()">Изменить профиль</button>
-        <button class="secondary-btn" style="margin-left:7px" onclick="showProFrames()">✦ PRO-рамка</button>
+      <div class="profile-hero-content">
+        <div class="profile-avatar" id="profileAvatar">S</div>
+        <div class="profile-name" id="profileName">Spiret User</div>
+        <div class="profile-handle" id="profileEmail">@user</div>
+        <div class="profile-online"><i></i><span>В сети</span><span class="profile-online-arrow">›</span></div>
       </div>
     </div>
-    <div class="pro-entry-card" onclick="showSpiretPro()">
-      <div class="pro-entry-icon"><span>✦</span></div>
-      <div class="pro-entry-copy"><div class="pro-entry-kicker">ЭКСКЛЮЗИВНЫЙ СТАТУС</div><div class="pro-entry-title">SPIRET PRO</div><div class="pro-entry-sub" id="proEntrySubtitle">Анимированная звезда и премиум-возможности</div></div>
-      <div class="pro-entry-arrow">›</div>
+    <div class="profile-menu">
+      <button class="profile-menu-row" onclick="showProfileEditor()"><span class="profile-menu-icon">♙</span><span>Редактировать профиль</span><b>›</b></button>
+      <button class="profile-menu-row" onclick="showProFrames()"><span class="profile-menu-icon">♛</span><span>PRO-рамка</span><small id="profileFrameLabel">Выбрать рамку</small><b>›</b></button>
+      <button class="profile-menu-row" onclick="showAppearanceSettings()"><span class="profile-menu-icon">☷</span><span>Оформление</span><small>Midnight Violet</small><b>›</b></button>
+      <button class="profile-menu-row" onclick="showChatBackgroundSettings()"><span class="profile-menu-icon">▧</span><span>Фон чатов</span><small>Настроить</small><b>›</b></button>
+      <button class="profile-menu-row profile-snow-row" onclick="toggleSpiretSnow()"><span class="profile-menu-icon">❄</span><span>Снег в приложении</span><span class="profile-switch" id="profileSnowSwitch"><i></i></span></button>
     </div>
-    <div class="feature-card">
-      <div class="feature-label">МОЁ ПРОСТРАНСТВО</div>
-      <div class="feature-title">Own your space.</div>
-      <div class="feature-sub">Твой профиль в SpiretMod.</div>
+    <div class="profile-menu profile-menu-secondary">
+      <button class="profile-menu-row" onclick="showNotificationSettings()"><span class="profile-menu-icon">♧</span><span>Уведомления</span><b>›</b></button>
+      <button class="profile-menu-row" onclick="showSecuritySettings()"><span class="profile-menu-icon">▣</span><span>Конфиденциальность</span><b>›</b></button>
     </div>
-    <div class="settings-list">
-      <div class="setting-row" onclick="showPage('settingsPage')">
-        <div class="setting-icon">⚙</div><div class="setting-text">Настройки</div><div class="setting-arrow">›</div>
-      </div>
-      <div class="setting-row" onclick="showSecuritySettings()">
-        <div class="setting-icon">🔒</div><div class="setting-text">Приватность и безопасность</div><div class="setting-arrow">›</div>
-      </div>
+    <div class="profile-pro-card" onclick="showSpiretPro()">
+      <div class="profile-pro-icon">✦</div><div><small>ЭКСКЛЮЗИВНЫЙ СТАТУС</small><strong>SPIRET PRO</strong><span id="proEntrySubtitle">Премиум-возможности и оформление</span></div><b>›</b>
     </div>
   </section>
 
@@ -1468,6 +1502,32 @@ async function saveRoomSettings(){
 
 
 
+function getSpiretPreferences(){return readData('spiretmod_preferences_'+(currentUser?.id||'guest'),{});}
+function toggleSpiretSnow(){
+ const prefs=getSpiretPreferences();prefs.snow=!prefs.snow;saveData('spiretmod_preferences_'+currentUser.id,prefs);
+ const layer=$('spiretSnow');if(layer)layer.style.display=prefs.snow?'block':'none';
+ const sw=$('profileSnowSwitch');if(sw)sw.classList.toggle('enabled',!!prefs.snow);
+}
+function applySpiretProfilePreferences(){
+ const prefs=getSpiretPreferences();const enabled=prefs.snow!==false;
+ const layer=$('spiretSnow');if(layer)layer.style.display=enabled?'block':'none';
+ const sw=$('profileSnowSwitch');if(sw)sw.classList.toggle('enabled',enabled);
+ const bg=prefs.chatBackground||'aurora';
+ setChatBackground(bg,false);
+}
+function showChatBackgroundSettings(){
+ const prefs=getSpiretPreferences(),current=prefs.chatBackground||'aurora';
+ const options=[['aurora','Neon Aurora','linear-gradient(145deg,rgba(30,18,53,.35),rgba(7,8,24,.82)),radial-gradient(ellipse at 80% 10%,#234a9a66,transparent 55%)'],['violet','Midnight Violet','linear-gradient(145deg,#241438,#090611)'],['blue','Arctic Blue','linear-gradient(145deg,#10294a,#070b19)'],['black','Deep Space','linear-gradient(145deg,#151020,#030308)']];
+ const rows=options.map(([id,label])=>'<button class="secondary-btn" style="width:100%;margin:4px 0;text-align:left" onclick="setChatBackground(\\''+id+'\\',true)">'+(id===current?'✓ ':'')+label+'</button>').join('');
+ showModal('<h3>Фон чатов</h3><p class="chat-preview">Выбери фон области переписки. Настройка сохраняется на этом устройстве.</p>'+rows+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+}
+function setChatBackground(name,refresh=true){
+ const prefs=getSpiretPreferences();prefs.chatBackground=name;saveData('spiretmod_preferences_'+currentUser.id,prefs);
+ const backgrounds={aurora:'linear-gradient(145deg,rgba(30,18,53,.35),rgba(7,8,24,.82)),radial-gradient(ellipse at 80% 10%,#234a9a66,transparent 55%)',violet:'linear-gradient(145deg,#241438,#090611)',blue:'linear-gradient(145deg,#10294a,#070b19)',black:'linear-gradient(145deg,#151020,#030308)'};
+ const chat=$('chatScreen');if(chat)chat.style.background=backgrounds[name]||backgrounds.aurora;
+ const label=$('profilePage')?.querySelector('.profile-menu-row:nth-child(4) small');if(label)label.textContent=({aurora:'Neon Aurora',violet:'Midnight Violet',blue:'Arctic Blue',black:'Deep Space'})[name]||'Neon Aurora';
+ if(refresh&&$('modalCard'))showChatBackgroundSettings();
+}
 function showAppearanceSettings(){
  const prefs=readData('spiretmod_preferences_'+currentUser.id,{});
  const theme=prefs.theme||'violet';
@@ -1511,7 +1571,8 @@ async function updateProfile(){
  if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️]/g,'').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;isPro=!!data?.is_pro;
  window.currentProfileUsername=username;window.currentProfileIsPro=isPro;
  const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
- $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="spiret-pro-star" title="SPIRET PRO">✦</span>':'');
+ $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO">♛ PRO</span>':'');
+ $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
  $('profileAvatar').textContent=shortName(displayName);
@@ -1522,7 +1583,7 @@ async function updateProfile(){
  let signedBanner='';try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){}
  $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
- applyProFrame();
+ applyProFrame();applySpiretProfilePreferences();
 }
 async function enterApp(){
  if(!currentUser)return;
