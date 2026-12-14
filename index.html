@@ -1950,9 +1950,9 @@ async function uploadMedia(file,folder){
  if(!file)throw new Error('Выбери файл');
  const allowed=/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|application\/(pdf|zip|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet))|text\/plain)$/i;
  if(!allowed.test(file.type))throw new Error('Этот тип файла пока не поддерживается');
- if(file.size>95*1024*1024)throw new Error('Максимальный размер файла — 95 МБ');
+ if(file.size>45*1024*1024)throw new Error('Максимальный размер файла — 45 МБ');
  const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin';
- const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+ const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
  const {error}=await supabaseClient.storage.from('spiret-media').upload(path,file,{contentType:file.type,upsert:false});
  if(error)throw error;
  return 'spiret-media:'+path;
@@ -2281,7 +2281,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
    if(m.reply_to){const original=messagesSnapshot.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
    if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
-   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank');b.appendChild(img);}
+   if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank','noopener,noreferrer');b.appendChild(img);}
    else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');try{video.src=await resolveMediaUrl(m.attachment_url);}catch(e){}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
    else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');try{fileLink.href=await resolveMediaUrl(m.attachment_url);}catch(e){}if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;fileLink.target='_blank';fileLink.rel='noopener';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
