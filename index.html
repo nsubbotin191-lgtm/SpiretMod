@@ -1317,14 +1317,14 @@ function showProFrames(){
  if(!window.currentProfileIsPro)return showModal('<h3>✦ PRO-рамки</h3><p class="chat-preview">Цветные рамки профиля доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Узнать о PRO</button>');
  const current=getSpiretProPrefs().frame||'none';
  const frames=[['none','Без рамки','#777777'],['violet','Neon Violet','#bd8aff'],['ice','Arctic Ice','#a9eaff'],['gold','Royal Gold','#ffd47c'],['rainbow','Rainbow Glow','linear-gradient(135deg,#ff6d9a,#ffd36b,#6ee7c4,#70aaff,#c18aff)']];
- const rows=frames.map(([id,label,color])=>'<button class="pro-frame-choice" onclick="setProFrame(\\''+id+'\\')"><span class="pro-frame-swatch" style="color:'+(color.startsWith('linear')?'#c18aff':color)+';background:'+(color.startsWith('linear')?color:'#ffffff08')+'"></span><span style="flex:1">'+label+'</span>'+(current===id?'✓':'')+'</button>').join('');
+ const rows=frames.map(([id,label,color])=>'<button class="pro-frame-choice" onclick="setProFrame(\''+id+'\')"><span class="pro-frame-swatch" style="color:'+(color.startsWith('linear')?'#c18aff':color)+';background:'+(color.startsWith('linear')?color:'#ffffff08')+'"></span><span style="flex:1">'+label+'</span>'+(current===id?'✓':'')+'</button>').join('');
  showModal('<h3>✦ Рамка профиля</h3><p class="chat-preview">Выбери сияющую рамку — она будет видна в твоём профиле на этом устройстве.</p>'+rows+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
 }
 function setProFrame(frame){if(!window.currentProfileIsPro)return toast('Эта функция доступна только SPIRET PRO');const prefs=getSpiretProPrefs();prefs.frame=frame;saveData('spiretmod_pro_'+currentUser.id,prefs);applyProFrame();showProFrames();}
 function applyProFrame(){const avatar=$('profileAvatar');if(!avatar)return;avatar.classList.remove('pro-frame-violet','pro-frame-ice','pro-frame-gold','pro-frame-rainbow');if(!window.currentProfileIsPro)return;const frame=getSpiretProPrefs().frame;if(frame&&frame!=='none')avatar.classList.add('pro-frame-'+frame);}
 const SPIRET_MERRY_EMOJIS=[['🎄','Ёлка'],['☃️','Снеговик'],['🎁','Подарок'],['🔔','Колокольчик'],['❄️','Снежинка'],['🦌','Олень'],['🧦','Носок'],['🕯️','Свеча']];
 function showProEmojiPack(){if(!window.currentProfileIsPro)return showModal('<h3>🎄 Merry Christmas Emoji</h3><p class="chat-preview">Анимированные праздничные эмодзи доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Открыть SPIRET PRO</button>');
- const grid=SPIRET_MERRY_EMOJIS.map(([emoji,label])=>'<button class="pro-emoji-pick" onclick="insertProEmoji(\\''+emoji+'\\')"><span class="pro-animated-emoji">'+emoji+'</span><small>'+label+'</small></button>').join('');
+ const grid=SPIRET_MERRY_EMOJIS.map(([emoji,label])=>'<button class="pro-emoji-pick" onclick="insertProEmoji(\''+emoji+'\')"><span class="pro-animated-emoji">'+emoji+'</span><small>'+label+'</small></button>').join('');
  showModal('<h3>🎄 Merry Christmas</h3><p class="chat-preview">Первый анимированный набор SPIRET PRO. Нажми на эмодзи, чтобы добавить его в сообщение.</p><div class="pro-emoji-grid">'+grid+'</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
 }
 function insertProEmoji(emoji){if(!window.currentProfileIsPro)return toast('Только для SPIRET PRO');const input=$('messageInput');if(!input)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+emoji+input.value.slice(end);input.focus();input.selectionStart=input.selectionEnd=start+emoji.length;input.dispatchEvent(new Event('input',{bubbles:true}));closeModal();}
@@ -1656,7 +1656,7 @@ async function renderMessages(){
    }
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
    if(m.reply_to){const original=currentMessages.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
-   if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);if(window.currentProfileIsPro)animateProEmojiText(t);b.appendChild(t);}
+   if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');try{img.src=await resolveMediaUrl(m.image_url);}catch(e){img.alt='Фото недоступно';}img.className='chat-photo';img.loading='lazy';b.appendChild(img);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
    if(Object.keys(counts).length){
