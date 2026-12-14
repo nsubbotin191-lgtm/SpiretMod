@@ -660,6 +660,36 @@ body{background:#07050d}
  @keyframes neonCardGlow{from{box-shadow:inset 0 1px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.2),0 0 15px rgba(139,91,255,.08)}to{box-shadow:inset 0 1px rgba(255,255,255,.2),0 12px 30px rgba(0,0,0,.22),0 0 25px rgba(83,135,255,.16)}}
 }
 
+
+/* Subtle moving glass reflections — panels only, never avatars */
+.neon-glass .home-feature,
+.neon-glass .chat-row,
+.neon-glass .bottom-nav,
+.neon-glass .search,
+.neon-glass .icon-btn,
+.neon-glass .setting-row,
+.neon-glass .chat-head,
+.neon-glass .channel-row,
+.neon-glass .modal-card,
+.neon-glass .auth-card{
+  background-image:
+    linear-gradient(112deg,transparent 0%,rgba(255,255,255,0) 34%,rgba(231,213,255,.105) 47%,rgba(255,255,255,.025) 53%,transparent 68%),
+    linear-gradient(135deg,rgba(170,120,255,.075),rgba(255,255,255,.018) 48%,rgba(91,139,255,.07)) !important;
+  background-size:240% 100%,100% 100%;
+  background-position:150% 0,0 0;
+  animation:neonPanelReflection 11s ease-in-out infinite;
+}
+.neon-glass .bottom-nav{animation-duration:14s}
+.neon-glass .chat-row:nth-child(2n){animation-delay:1.8s}
+.neon-glass .chat-row:nth-child(3n){animation-delay:3.2s}
+@keyframes neonPanelReflection{
+  0%,12%{background-position:150% 0,0 0}
+  72%,100%{background-position:-80% 0,0 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .neon-glass .home-feature,.neon-glass .chat-row,.neon-glass .bottom-nav,.neon-glass .search,.neon-glass .icon-btn,.neon-glass .setting-row,.neon-glass .chat-head,.neon-glass .channel-row,.neon-glass .modal-card,.neon-glass .auth-card{animation:none!important}
+}
+
 </style>
 </head>
 <body class="neon-glass">
