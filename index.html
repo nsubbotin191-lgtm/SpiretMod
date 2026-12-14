@@ -741,16 +741,16 @@ body{background:#07050d}
     </header>
     <div class="section-title">Персонализация</div>
     <div class="settings-list">
-      <div class="setting-row" onclick="toast('Скоро добавим выбор тем')">
+      <div class="setting-row" onclick="showAppearanceSettings()">
         <div class="setting-icon">🎨</div><div class="setting-text">Оформление</div><div class="setting-arrow">›</div>
       </div>
-      <div class="setting-row" onclick="toast('Настройки уведомлений скоро появятся')">
+      <div class="setting-row" onclick="showNotificationSettings()">
         <div class="setting-icon">🔔</div><div class="setting-text">Уведомления</div><div class="setting-arrow">›</div>
       </div>
       <div class="setting-row" onclick="showSecuritySettings()">
         <div class="setting-icon">🛡</div><div class="setting-text">Безопасность и вход</div><div class="setting-arrow">›</div>
       </div>
-      <div class="setting-row" onclick="toast('SpiretMod 0.7 • Midnight Violet')">
+      <div class="setting-row" onclick="showAboutSettings()">
         <div class="setting-icon">✦</div><div class="setting-text">О приложении</div><div class="setting-arrow">›</div>
       </div>
       <div class="setting-row" onclick="logout()">
@@ -1268,6 +1268,38 @@ async function saveRoomSettings(){
 
 
 
+
+function showAppearanceSettings(){
+ const prefs=readData('spiretmod_preferences_'+currentUser.id,{});
+ const theme=prefs.theme||'violet';
+ showModal('<h3>🎨 Оформление</h3><p class="chat-preview">Выбери акцент интерфейса. Настройка сохраняется на этом устройстве.</p><div style="display:grid;gap:9px"><button class="secondary-btn" onclick="setSpiretTheme(\'violet\')">🟣 Midnight Violet '+(theme==='violet'?'✓':'')+'</button><button class="secondary-btn" onclick="setSpiretTheme(\'blue\')">🔵 Arctic Blue '+(theme==='blue'?'✓':'')+'</button><button class="secondary-btn" onclick="setSpiretTheme(\'emerald\')">🟢 Emerald Glow '+(theme==='emerald'?'✓':'')+'</button></div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+}
+function setSpiretTheme(theme){
+ const prefs=readData('spiretmod_preferences_'+currentUser.id,{});prefs.theme=theme;saveData('spiretmod_preferences_'+currentUser.id,prefs);applySpiretTheme(theme);showAppearanceSettings();
+}
+function applySpiretTheme(theme){
+ const palettes={violet:{purple:'#a65cff',violet:'#d0a6ff',line:'rgba(207,173,255,.16)'},blue:{purple:'#4f8dff',violet:'#9bc5ff',line:'rgba(143,190,255,.18)'},emerald:{purple:'#25b98b',violet:'#8af0cb',line:'rgba(126,237,196,.17)'}};
+ const p=palettes[theme]||palettes.violet;document.documentElement.style.setProperty('--purple',p.purple);document.documentElement.style.setProperty('--violet',p.violet);document.documentElement.style.setProperty('--line',p.line);
+}
+function showNotificationSettings(){
+ const prefs=readData('spiretmod_preferences_'+currentUser.id,{});
+ const enabled=!!prefs.notifications;
+ const permission=('Notification' in window)?Notification.permission:'unsupported';
+ showModal('<h3>🔔 Уведомления</h3><p class="chat-preview">Разреши уведомления браузеру/WebView, чтобы получать оповещения о новых сообщениях, пока SpiretMod открыт.</p><div class="feature-card"><div class="feature-title">'+(enabled?'Уведомления включены':'Уведомления выключены')+'</div><div class="feature-sub">Разрешение устройства: '+escapeHtml(permission)+'</div></div><button class="primary-btn" style="width:100%" onclick="enableSpiretNotifications()">Включить уведомления</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="disableSpiretNotifications()">Выключить</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+}
+async function enableSpiretNotifications(){
+ if(!('Notification' in window)){toast('Уведомления не поддерживаются этим WebView');return;}
+ const permission=await Notification.requestPermission();
+ if(permission!=='granted'){toast('Разреши уведомления в настройках браузера или Android');return;}
+ const prefs=readData('spiretmod_preferences_'+currentUser.id,{});prefs.notifications=true;saveData('spiretmod_preferences_'+currentUser.id,prefs);toast('Уведомления включены 💜');showNotificationSettings();
+}
+function disableSpiretNotifications(){
+ const prefs=readData('spiretmod_preferences_'+currentUser.id,{});prefs.notifications=false;saveData('spiretmod_preferences_'+currentUser.id,prefs);toast('Уведомления выключены');showNotificationSettings();
+}
+function showAboutSettings(){
+ showModal('<h3>✦ О SpiretMod</h3><div class="feature-card"><div class="feature-label">MESSENGER · VERSION 0.7</div><div class="feature-title">SpiretMod</div><div class="feature-sub">Own your space. Midnight Violet / Neon Glass.</div></div><p class="chat-preview">Твоё пространство для общения. Чаты, контакты, каналы и персонализация.</p><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+}
+
 function showSpiretPro(){
  const active=!!window.currentProfileIsPro;
  const content='<div class="pro-modal"><div class="pro-modal-star">✦</div><div class="pro-modal-kicker">ЭКСКЛЮЗИВНЫЙ СТАТУС</div><h2>SPIRET <span>PRO</span></h2><p class="pro-modal-lead">Больше индивидуальности. Больше возможностей. Твой особый статус в SpiretMod.</p><div class="pro-feature-list"><div>✦ Анимированная фиолетовая звезда рядом с именем</div><div>✦ Эксклюзивные темы и оформление профиля</div><div>✦ Уникальные PRO-эмодзи и реакции</div><div>✦ Расширенные лимиты и дополнительные настройки</div><div>✦ Ранний доступ к новым функциям</div></div><div class="pro-plan"><div><b>Ежемесячная подписка</b><small>Без пробного периода · отмена по правилам платёжного сервиса</small></div><strong>Цена скоро</strong></div><div class="pro-status '+(active?'active':'')+'">'+(active?'✦ Твоя подписка активна':'Подписка и оплата скоро появятся')+'</div><button class="primary-btn" type="button" onclick="toast(\'Платёжная система SPIRET PRO пока подключается\')">'+(active?'Ты уже в PRO':'Скоро оформить подписку')+'</button></div>';
@@ -1583,6 +1615,7 @@ async function startSpiretPresence(){
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
    const msg=payload.new;
    if(!msg||msg.sender_id===currentUser.id)return;
+   const prefs=readData('spiretmod_preferences_'+currentUser.id,{});if(prefs.notifications&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='hidden'){new Notification('Новое сообщение в SpiretMod',{body:String(msg.content||'📷 Фото').slice(0,120),tag:'spiret-'+msg.id});}
    await supabaseClient.from('message_receipts').update({delivered_at:new Date().toISOString()})
     .eq('message_id',msg.id).eq('user_id',currentUser.id).is('delivered_at',null);
   }).subscribe();
@@ -1631,7 +1664,7 @@ function getReceiptLabel(message){
  return '✓ Отправлено';
 }
 
-window.addEventListener('load', startApp);
+window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();});
 
 </script>
 </body>
