@@ -884,6 +884,24 @@ body{background:#07050d}
  padding:0;border:0;border-radius:16px;background:transparent;
  box-shadow:0 0 18px rgba(145,67,255,.24);filter:drop-shadow(0 0 8px #9d4cff66);
 }
+
+/* Contacts page: remove leftover rectangular chat cards, keep only subtle separators. */
+#contactsPage .chat-row,
+#contactsPage .chat-row:nth-child(n){
+ background:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ border-bottom:1px solid rgba(185,136,255,.14)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ margin:0!important;
+}
+#contactsPage .chat-row:active{
+ background:rgba(145,91,255,.07)!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+#contactsPage .chat-list{padding-left:13px;padding-right:13px}
 </style>
 </head>
 <body class="neon-glass">
