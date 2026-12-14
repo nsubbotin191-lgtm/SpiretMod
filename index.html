@@ -5,6 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
+<meta name="description" content="SpiretMod — твоё пространство для общения.">
+<link rel="icon" type="image/svg+xml" href="/assets/spiretmod-logo.svg">
+<link rel="apple-touch-icon" href="/assets/spiretmod-logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>SpiretMod</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -864,11 +868,27 @@ body{background:#07050d}
 .chat-file-attachment{display:flex;align-items:center;gap:8px;max-width:260px;padding:11px 13px;margin-top:7px;border:1px solid rgba(201,165,255,.28);border-radius:13px;background:rgba(127,75,183,.16);color:#ead9ff;text-decoration:none;overflow-wrap:anywhere;font-size:12px}
 .privacy-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 #chatPeerInfoBtn{flex:0 0 42px}
+
+/* Official SpiretMod identity — shared SVG mark across app entry points. */
+.splash-mark.splash-logo-image{
+ display:block;object-fit:cover;padding:0;border-radius:28px;
+ background:transparent;box-shadow:none;filter:drop-shadow(0 0 24px rgba(153,76,255,.55));
+ animation:splashFloat 2s ease-in-out infinite;
+}
+.brand-logo-image{object-fit:cover;display:block}
+.auth-logo .brand-logo-image{
+ width:92px;height:92px;margin:0 auto 17px;border-radius:27px;
+ background:transparent;box-shadow:0 0 35px rgba(153,83,255,.32);
+}
+#homePage .home-logo-mark.brand-logo-image{
+ padding:0;border:0;border-radius:16px;background:transparent;
+ box-shadow:0 0 18px rgba(145,67,255,.24);filter:drop-shadow(0 0 8px #9d4cff66);
+}
 </style>
 </head>
 <body class="neon-glass">
 
-<div id="startupSplash" aria-label="SpiretMod загружается"><div class="splash-mark">S</div><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
+<div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="/assets/spiretmod-logo.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
 <script>
 /* Independent boot watchdog: runs before the app/Supabase scripts. */
 (function(){
@@ -909,7 +929,7 @@ body{background:#07050d}
 </script>
 <div id="auth" style="display:none">
   <div class="auth-logo">
-    <div class="logo-mark">S</div>
+    <img class="logo-mark brand-logo-image" src="/assets/spiretmod-logo.svg" alt="Логотип SpiretMod">
     <h1>SpiretMod</h1>
     <p>OWN YOUR SPACE</p>
   </div>
@@ -952,7 +972,7 @@ body{background:#07050d}
   <section id="homePage" class="page active">
     <header class="topbar home-neon-header">
       <div class="home-brand-wrap">
-        <div class="home-logo-line"><span class="home-logo-mark" aria-hidden="true">S</span><div class="brand">Spiret<span>Mod</span></div></div>
+        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="/assets/spiretmod-logo.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
       <button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO">♛ <span>PRO</span></button>
     </header>
