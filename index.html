@@ -3336,7 +3336,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   if(!avatar)return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  if(!window.activeConversationId||!window.activeRoom||window.activeRoom.is_group||window.activeRoom.is_channel){
+  if(!activeConversationId||!activeRoom||activeRoom.is_group||activeRoom.is_channel){
    if(typeof toast==='function')toast('Профиль доступен в личном чате');
    return;
   }
