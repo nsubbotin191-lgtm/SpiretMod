@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-auto-update-7">
+<meta name="spiret-build" content="2026-12-15-day-separators-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -235,6 +235,8 @@ button{cursor:pointer;color:inherit}
  padding:18px 15px;display:flex;flex-direction:column;gap:12px;
 }
 .message-link{color:#e0c5ff;text-decoration:underline;text-decoration-color:#b88aff;overflow-wrap:anywhere;word-break:break-word;position:relative;z-index:2;pointer-events:auto}.message-content{overflow-wrap:anywhere;word-break:break-word}
+.message-day-separator{align-self:center;display:flex;justify-content:center;width:100%;margin:7px 0 3px;pointer-events:none}
+.message-day-separator span{padding:5px 13px;border:1px solid rgba(190,145,255,.28);border-radius:999px;background:rgba(39,23,61,.88);color:#d8c3f5;font-size:11px;font-weight:600;letter-spacing:.2px;box-shadow:0 3px 14px rgba(0,0,0,.18)}
 .message{
  max-width:80%;padding:12px 14px;border-radius:17px;
  background:#211832;font-size:13px;line-height:1.5;
@@ -2506,8 +2508,22 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
   const box=$('messages');
   const shouldStickToBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<120;
   box.innerHTML='';
+  let previousDayKey='';
   for(const m of messagesSnapshot){
    if(expectedVersion!==messageLoadVersion||activeConversationId!==expectedConversationId)return;
+   const messageDate=new Date(m.created_at);
+   if(!Number.isNaN(messageDate.getTime())){
+    const dayKey=messageDate.getFullYear()+'-'+messageDate.getMonth()+'-'+messageDate.getDate();
+    if(dayKey!==previousDayKey){
+     const today=new Date();today.setHours(0,0,0,0);
+     const target=new Date(messageDate);target.setHours(0,0,0,0);
+     const daysAgo=Math.round((today-target)/86400000);
+     let label=daysAgo===0?'Сегодня':daysAgo===1?'Вчера':messageDate.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:messageDate.getFullYear()===today.getFullYear()?undefined:'numeric'});
+     const separator=document.createElement('div');separator.className='message-day-separator';
+     const chip=document.createElement('span');chip.textContent=label;separator.appendChild(chip);box.appendChild(separator);
+     previousDayKey=dayKey;
+    }
+   }
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
    if(roomSnapshot?.is_channel){
     const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:#d9bdff';
