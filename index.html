@@ -1599,7 +1599,10 @@ body{
     <div class="avatar" id="chatAvatar">A</div>
     <div class="chat-head-info">
       <div class="chat-head-name" id="chatName">Alex</div>
-      <div class="chat-head-status" id="chatStatus">● В сети</div>
+      <div class="chat-head-subline">
+        <span class="chat-head-username" id="chatUsername" style="display:none"></span>
+        <span class="chat-head-status" id="chatStatus">● В сети</span>
+      </div>
     </div>
     <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatPeerInfoBtn" style="display:none" aria-label="Профиль собеседника" onclick="showPeerProfile()">♙</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
@@ -1772,11 +1775,11 @@ function renameCurrentChat(){
 function saveCurrentChatAlias(){
  const value=$('chatAliasInput').value.trim();if(!value)return toast('Введи название или нажми «Сбросить»');
  const aliases=chatAliasMap();aliases[activeConversationId]=value;saveData('spiretmod_aliases_'+currentUser.id,aliases);
- closeModal();$('chatName').textContent=value;$('chatAvatar').textContent=shortName(value);loadConversations();toast('Личное название сохранено 💜');
+ closeModal();$('chatName').textContent=value;if(!$('chatAvatar').querySelector('img'))$('chatAvatar').textContent=shortName(value);loadConversations();toast('Личное название сохранено 💜');
 }
 function clearCurrentChatAlias(){
  const aliases=chatAliasMap();delete aliases[activeConversationId];saveData('spiretmod_aliases_'+currentUser.id,aliases);
- const fallback=activePeerName||activeRoom?.title||'Личный чат';closeModal();$('chatName').textContent=fallback;$('chatAvatar').textContent=shortName(fallback);loadConversations();toast('Название контакта сброшено');
+ const fallback=activePeerName||activeRoom?.title||'Личный чат';closeModal();$('chatName').textContent=fallback;if(!$('chatAvatar').querySelector('img'))$('chatAvatar').textContent=shortName(fallback);loadConversations();toast('Название контакта сброшено');
 }
 async function loadConversations() {
   if (!currentUser) return;
@@ -2533,6 +2536,30 @@ async function searchUsers(query){
   $('userResults').innerHTML=(data||[]).map(u=>'<div class="chat-row"><div class="avatar">'+escapeHtml(shortName(u.display_name))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(u.display_name)+'</div><div class="chat-preview">'+escapeHtml(u.username?'@'+u.username:'Пользователь SpiretMod')+'</div></div><button class="secondary-btn select-user-btn" data-user-id="'+escapeHtml(u.id)+'">'+(selectedUsers.has(u.id)?'✓ Выбран':'В группу')+'</button><button class="secondary-btn direct-chat-btn" data-user-id="'+escapeHtml(u.id)+'">Чат</button></div>').join('')||'<div class="chat-preview" style="padding:12px">Никого не нашли.</div>';
  },300);
 }
+async function loadDirectChatHeader(conversationId,openVersion,fallbackTitle){
+ const avatar=$('chatAvatar'),usernameEl=$('chatUsername');
+ if(usernameEl){usernameEl.textContent='';usernameEl.style.display='none';}
+ if(avatar)avatar.textContent=shortName(fallbackTitle||'Пользователь');
+ const {data:members,error:membersError}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',conversationId);
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+ if(membersError){console.warn('[SpiretMod] chat peer lookup failed:',membersError);return;}
+ const peerId=(members||[]).find(item=>item.user_id!==currentUser?.id)?.user_id;
+ if(!peerId){spiretPeerId=null;return;}
+ spiretPeerId=peerId;
+ const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('id,display_name,username,avatar_url,is_pro').eq('id',peerId).maybeSingle();
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+ if(profileError||!profile){if(profileError)console.warn('[SpiretMod] chat peer profile failed:',profileError);return;}
+ if(usernameEl&&profile.username){
+  usernameEl.textContent='@'+profile.username;
+  usernameEl.style.display='inline';
+ }
+ let avatarUrl='';
+ try{avatarUrl=await resolveMediaUrl(profile.avatar_url);}catch(e){console.warn('[SpiretMod] chat peer avatar failed:',e);}
+ if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+ if(avatar)avatar.innerHTML=avatarUrl
+  ?'<img src="'+escapeHtml(avatarUrl)+'" alt="'+escapeHtml(profile.display_name||'Аватар собеседника')+'">'
+  :escapeHtml(shortName(profile.display_name||fallbackTitle||'Пользователь'));
+}
 async function openChat(conversationId,title){
  const openVersion=++chatOpenVersion;
  messageLoadVersion++;
@@ -2553,6 +2580,8 @@ async function openChat(conversationId,title){
  $('chatName').textContent=title||'Чат';
  $('chatStatus').textContent='Подключаемся…';
  $('chatAvatar').textContent=shortName(title||'Чат');
+ $('chatUsername').textContent='';$('chatUsername').style.display='none';
+ spiretPeerId=null;
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,is_saved_messages,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  activeRoom=room||null;
@@ -2577,9 +2606,17 @@ async function openChat(conversationId,title){
   const noun=room.is_channel?(n===1?'подписчик':(n>=2&&n<=4?'подписчика':'подписчиков')):(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
   $('chatStatus').textContent=n+' '+noun;
  }
- let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
+ const isDirectPeer=!!(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages);
+ if(isDirectPeer){
+  await loadDirectChatHeader(conversationId,chatOpenVersion,displayTitle);
+ }else{
+  let roomAvatar='';try{roomAvatar=await resolveMediaUrl(room?.avatar_url);}catch(e){}
+  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+  $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'" alt="">':escapeHtml(shortName(displayTitle));
+  $('chatUsername').textContent='';$('chatUsername').style.display='none';
+  spiretPeerId=null;
+ }
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
- $('chatAvatar').innerHTML=roomAvatar?'<img src="'+escapeHtml(roomAvatar)+'">':escapeHtml(shortName(displayTitle));
  const canPost=!room?.is_channel||room.created_by===currentUser.id;
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
@@ -3267,6 +3304,20 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 .spire-history-row>div{min-width:0;display:flex;flex-direction:column;gap:5px}.spire-history-row strong{font-size:11px;overflow:hidden;text-overflow:ellipsis}.spire-history-row small{font-size:9px;color:#91869f}.spire-history-row>b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.spire-history-row .positive{color:#79e7bd}.spire-history-row .negative{color:#f09bb3}.spire-confirm-price{padding:12px;border-radius:13px;background:#ffffff08;font-size:12px;color:#b8aec7}.spire-confirm-price b{color:#8fe5ff}
 @media(max-width:370px){.spire-shop-grid{grid-template-columns:1fr}.spire-core-orb{width:116px;height:116px}.spire-balance{font-size:31px}}@media(prefers-reduced-motion:reduce){.spire-core-orb{animation:none}}
 </style>
+<style id="spiret-chat-peer-header-styles">
+#chatScreen .chat-head-info{flex:1;min-width:0}
+#chatScreen .chat-head-subline{display:flex;align-items:center;gap:7px;min-width:0;margin-top:3px}
+#chatScreen .chat-head-username{display:block;max-width:46%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+#chatScreen .chat-head-status{flex:1;min-width:0;margin-top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#chatScreen .chat-head .avatar{flex:0 0 50px;width:50px;height:50px;overflow:hidden}
+#chatScreen .chat-head .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media(max-width:370px){
+ #chatScreen .chat-head{gap:8px;padding-left:11px;padding-right:11px}
+ #chatScreen .chat-head-username{max-width:39%;font-size:10px}
+ #chatScreen .chat-head-status{font-size:10px}
+}
+</style>
+
 </body>
 </html>
 
