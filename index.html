@@ -1841,6 +1841,9 @@ async function loadConversations() {
     const ca=a.conversations,cb=b.conversations;
     if(ca.is_saved_messages&&!cb.is_saved_messages)return -1;
     if(cb.is_saved_messages&&!ca.is_saved_messages)return 1;
+    const aUnread=!!(latest[ca.id]&&latest[ca.id].sender_id&&latest[ca.id].sender_id!==viewerId&&activeConversationId!==ca.id);
+    const bUnread=!!(latest[cb.id]&&latest[cb.id].sender_id&&latest[cb.id].sender_id!==viewerId&&activeConversationId!==cb.id);
+    if(aUnread!==bUnread)return aUnread?-1:1;
     const ta=latest[ca.id]?.created_at||ca.created_at||'';
     const tb=latest[cb.id]?.created_at||cb.created_at||'';
     return new Date(tb).getTime()-new Date(ta).getTime();
