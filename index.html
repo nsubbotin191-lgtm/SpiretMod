@@ -2609,6 +2609,8 @@ async function openChat(conversationId,title){
  const isDirectPeer=!!(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages);
  $('chatHeadInfo').style.cursor=isDirectPeer?'pointer':'default';
  $('chatHeadInfo').onclick=isDirectPeer?showPeerProfile:null;
+ $('chatAvatar').style.cursor=isDirectPeer?'pointer':'default';
+ $('chatAvatar').onclick=isDirectPeer?showPeerProfile:null;
  if(isDirectPeer){
   await loadDirectChatHeader(conversationId,chatOpenVersion,displayTitle);
  }else{
