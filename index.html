@@ -3387,6 +3387,23 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 
 #chatScreen .chat-head .chat-peer-avatar-button{appearance:none;-webkit-appearance:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;}
 #chatScreen .chat-head .chat-peer-avatar-button img{pointer-events:none}
+
+/* Unread state must survive the home-screen visual reset rules. */
+#homePage #chatList .home-neon-chat-row.has-unread{
+ background:linear-gradient(90deg,rgba(132,54,211,.30),rgba(22,12,39,.10))!important;
+ box-shadow:inset 3px 0 0 #c17aff,0 0 18px rgba(151,83,255,.16)!important;
+}
+#homePage #chatList .home-neon-chat-row .new-message-label{
+ display:inline-block!important;margin-top:5px;padding:3px 8px;border-radius:7px;
+ background:#a65cff;color:#fff;font-size:10px;font-weight:900;letter-spacing:.7px;
+ box-shadow:0 0 12px #a65cff88;
+}
+#homePage #chatList .home-neon-chat-row .unread{
+ display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;
+ margin-top:6px;padding:0 7px;border-radius:50%;background:#a65cff;color:#fff;
+ font-size:12px;font-weight:900;box-shadow:0 0 13px #a65cffaa;
+}
+#homePage #chatList .home-neon-chat-row .unread-preview{color:#f0dcff!important;font-weight:800!important;}
 </style>
 
 
