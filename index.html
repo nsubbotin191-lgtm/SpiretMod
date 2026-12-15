@@ -2693,7 +2693,7 @@ async function openChat(conversationId,title){
  
  /* Timeline fetch is already running; update peer status independently. */
  refreshPeerStatus();
- if(messageChannel)await supabaseClient.removeChannel(messageChannel);
+ if(messageChannel){const oldChannel=messageChannel;messageChannel=null;supabaseClient.removeChannel(oldChannel).catch(e=>console.warn('[SpiretMod] old channel cleanup:',e));}
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  messageChannel=supabaseClient.channel('messages-'+conversationId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>{
@@ -2752,10 +2752,11 @@ async function loadMessages(){
   });
   const incoming=messages.filter(m=>m.sender_id!==viewerId).map(m=>m.id);
   if(incoming.length&&document.visibilityState==='visible'&&$('chatScreen').style.display!=='none'){
-   const {error:receiptError}=await supabaseClient.from('message_receipts').update({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()})
-    .eq('user_id',viewerId).in('message_id',incoming).is('read_at',null);
-   if(receiptError)console.warn('[SpiretMod] read receipts update failed:',receiptError);
-   if(!receiptError)setConversationRead(conversationId,new Date().toISOString());
+   const readTimestamp=new Date().toISOString();
+   setConversationRead(conversationId,readTimestamp);
+   supabaseClient.from('message_receipts').update({delivered_at:readTimestamp,read_at:readTimestamp})
+    .eq('user_id',viewerId).in('message_id',incoming).is('read_at',null)
+    .then(({error:receiptError})=>{if(receiptError)console.warn('[SpiretMod] read receipts update failed:',receiptError);});
   }
  }
  if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
@@ -2916,18 +2917,26 @@ async function sendMessage(){
  const conversationId=activeConversationId;
  const payload={conversation_id:conversationId,sender_id:currentUser.id,content};
  if(pendingReplyId)payload.reply_to=pendingReplyId;
- input.disabled=true;
+ const previousReply=pendingReplyId;
+ // Keep the composer responsive while the network request is in flight.
+ input.value='';input.style.height='48px';cancelReply();
+ clearTimeout(spiretTypingStopTimer);
+ publishSpiretTyping(false).catch(e=>console.warn('[SpiretMod] typing stop:',e));
  try{
   const {error}=await supabaseClient.from('messages').insert(payload);
-  if(error){toast('Не удалось отправить: '+error.message);return;}
+  if(error){
+   if(activeConversationId===conversationId&&!input.value.trim()){input.value=content;input.style.height='48px';}
+   if(previousReply&&activeConversationId===conversationId)toast('Не удалось отправить ответ: '+error.message);
+   else toast('Не удалось отправить: '+error.message);
+   return;
+  }
   if(activeConversationId!==conversationId)return;
-  clearTimeout(spiretTypingStopTimer);
-  publishSpiretTyping(false).catch(e=>console.warn('[SpiretMod] typing stop:',e));
-  input.value='';input.style.height='48px';cancelReply();
   loadMessages().catch(e=>console.warn('[SpiretMod] post-send message refresh:',e));
   loadConversations().catch(e=>console.warn('[SpiretMod] post-send chat refresh:',e));
- }catch(e){toast('Ошибка отправки: '+(e?.message||'проверь соединение'));}
- finally{input.disabled=!!(activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id);}
+ }catch(e){
+  if(activeConversationId===conversationId&&!input.value.trim())input.value=content;
+  toast('Ошибка отправки: '+(e?.message||'проверь соединение'));
+ }
 }
 
 document.addEventListener('click', function(event) {
