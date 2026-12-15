@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-auto-refresh-1">
+<meta name="spiret-build" content="2026-12-15-auto-refresh-2">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1830,7 +1830,13 @@ async function openChat(conversationId, title) {
   activeConversationId = conversationId;
   $('chatName').textContent = title || 'Личный чат';
   $('chatAvatar').textContent = shortName(title);
-  $('chatScreen').style.display = 'flex';
+  $('chatScreen').style.display='flex';
+ $('chatScreen').style.flexDirection='column';
+ $('chatScreen').style.height='100dvh';
+ $('chatScreen').style.minHeight='0';
+ $('chatScreen').style.overflow='hidden';
+ $('chatScreen').style.zIndex='100';
+ const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='hidden';
   await loadMessages();
   if (messageChannel) await supabaseClient.removeChannel(messageChannel);
   messageChannel = supabaseClient.channel('messages-'+conversationId)
@@ -1849,6 +1855,8 @@ async function openChat(conversationId, title) {
 }
 function closeChat() {
   $('chatScreen').style.display = 'none';
+  $('chatScreen').style.zIndex='';
+  const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='';
   activeConversationId = null;
   if (messagePollTimer) { clearInterval(messagePollTimer); messagePollTimer = null; }
   if (messageChannel) { supabaseClient.removeChannel(messageChannel); messageChannel = null; }
@@ -2368,6 +2376,12 @@ async function openChat(conversationId,title){
  const messagesBox=$('messages');
  if(messagesBox){messagesBox.innerHTML='';const loading=document.createElement('div');loading.className='chat-preview';loading.style.cssText='padding:14px;text-align:center';loading.textContent='Загружаем сообщения…';messagesBox.appendChild(loading);}
  $('chatScreen').style.display='flex';
+ $('chatScreen').style.flexDirection='column';
+ $('chatScreen').style.height='100dvh';
+ $('chatScreen').style.minHeight='0';
+ $('chatScreen').style.overflow='hidden';
+ $('chatScreen').style.zIndex='100';
+ const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='hidden';
  $('messageInput').disabled=true;
  $('photoPickBtn').style.display='none';
  $('chatName').textContent=title||'Чат';
@@ -2396,6 +2410,12 @@ async function openChat(conversationId,title){
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
  $('chatPeerInfoBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
  $('chatScreen').style.display='flex';
+ $('chatScreen').style.flexDirection='column';
+ $('chatScreen').style.height='100dvh';
+ $('chatScreen').style.minHeight='0';
+ $('chatScreen').style.overflow='hidden';
+ $('chatScreen').style.zIndex='100';
+ const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='hidden';
  /* Load the conversation timeline before nonessential status/avatar work. */
  const messagesTask=loadMessages();
  refreshPeerStatus();
@@ -3013,6 +3033,28 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 })();
 </script>
 
+
+<script>
+(function(){
+ const current=document.querySelector('meta[name="spiret-build"]')?.content;
+ if(!current)return;
+ let checking=false;
+ async function checkForSiteUpdate(){
+  if(checking||!navigator.onLine||document.visibilityState==='hidden')return;
+  checking=true;
+  try{
+   const response=await fetch(location.href.split('#')[0],{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+   if(!response.ok)return;
+   const html=await response.text();
+   const match=html.match(/<meta\\s+name=["']spiret-build["']\\s+content=["']([^"']+)["']/i);
+   if(match&&match[1]!==current){const url=new URL(location.href);url.searchParams.set('_spiret_refresh',match[1]);location.replace(url.toString());}
+  }catch(e){}finally{checking=false;}
+ }
+ setInterval(checkForSiteUpdate,45000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForSiteUpdate();});
+ window.addEventListener('online',checkForSiteUpdate);
+})();
+</script>
 </body>
 </html>
 
