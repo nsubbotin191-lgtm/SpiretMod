@@ -2363,6 +2363,111 @@ async function updateProfile(){
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
  applySpiretProProfileStyle();
 }
+/* SPIRE currency. Browser-side code never writes wallet balances directly. */
+window.spireShopItems=[];
+function formatSpireAmount(value){return Math.abs(Number(value||0)).toLocaleString('ru-RU');}
+function spireTaskIcon(taskId){return ({profile_complete:'♙',first_message:'✉',join_channel:'◇'})[taskId]||'✦';}
+async function loadSpirePage(){
+ if(!currentUser)return;
+ const balanceEl=$('spireBalance'),tasksEl=$('spireTasks'),shopEl=$('spireShop');
+ if(balanceEl)balanceEl.innerHTML='… <small>SPR</small>';
+ const [wallet,tasks,completions,items,inventory,history,claims]=await Promise.all([
+  supabaseClient.rpc('spire_get_wallet'),
+  supabaseClient.from('spire_tasks').select('id,title,description,reward,sort_order').eq('is_active',true).order('sort_order'),
+  supabaseClient.from('spire_task_completions').select('task_id,reward,completed_at').eq('user_id',currentUser.id),
+  supabaseClient.from('spire_shop_items').select('id,title,description,price,category,icon,sort_order').eq('is_active',true).order('sort_order'),
+  supabaseClient.from('spire_inventory').select('id,item_id,price_paid,purchased_at').eq('user_id',currentUser.id).order('purchased_at',{ascending:false}),
+  supabaseClient.from('spire_transactions').select('id,amount,kind,description,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(12),
+  supabaseClient.from('spire_daily_claims').select('claim_date,streak,reward').eq('user_id',currentUser.id).order('claim_date',{ascending:false}).limit(1)
+ ]);
+ if(wallet.error){console.error('[SpiretMod] Spire wallet:',wallet.error);toast('Не удалось загрузить кошелёк Spire');if(balanceEl)balanceEl.innerHTML='— <small>SPR</small>';return;}
+ if(balanceEl)balanceEl.innerHTML=formatSpireAmount(wallet.data)+' <small>SPR</small>';
+ const lastClaim=claims.data?.[0]||null;
+ if($('spireStreak'))$('spireStreak').textContent=lastClaim?'Серия: '+lastClaim.streak+' дн. · последний бонус '+formatSpireAmount(lastClaim.reward)+' SPR':'Забирай первый ежедневный бонус';
+ const dailyButton=$('spireDailyBtn'),today=new Date().toISOString().slice(0,10);
+ if(dailyButton){const claimed=lastClaim?.claim_date===today;dailyButton.disabled=claimed;dailyButton.textContent=claimed?'✓ Бонус уже получен сегодня':'Получить +10 SPR';}
+ const completed=new Set((completions.data||[]).map(x=>x.task_id));
+ if(tasksEl){
+  if(tasks.error)tasksEl.innerHTML='<div class="spire-empty">Не удалось загрузить задания.</div>';
+  else if(!tasks.data?.length)tasksEl.innerHTML='<div class="spire-empty">Пока нет активных заданий.</div>';
+  else tasksEl.innerHTML=tasks.data.map(task=>{
+   const done=completed.has(task.id);
+   return '<div class="spire-row"><div class="spire-item-icon">'+spireTaskIcon(task.id)+'</div><div class="spire-row-info"><strong>'+escapeHtml(task.title)+'</strong><span>'+escapeHtml(task.description)+'</span><small>+'+formatSpireAmount(task.reward)+' SPR</small></div><button class="spire-action-btn" data-task="'+escapeHtml(task.id)+'" '+(done?'disabled':'')+' onclick="claimSpireTask(this.dataset.task)">'+(done?'Получено':'Проверить')+'</button></div>';
+  }).join('');
+ }
+ window.spireShopItems=items.data||[];
+ const owned=new Set((inventory.data||[]).map(x=>x.item_id));
+ if(shopEl){
+  if(items.error)shopEl.innerHTML='<div class="spire-empty">Не удалось загрузить магазин.</div>';
+  else if(!window.spireShopItems.length)shopEl.innerHTML='<div class="spire-empty">Магазин скоро пополнится.</div>';
+  else shopEl.innerHTML=window.spireShopItems.map(item=>{
+   const isOwned=owned.has(item.id);
+   return '<article class="spire-shop-card"><div class="spire-shop-icon">'+escapeHtml(item.icon||'✦')+'</div><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.description)+'</p><div class="spire-shop-bottom"><b>'+formatSpireAmount(item.price)+' SPR</b><button class="spire-action-btn" data-item="'+escapeHtml(item.id)+'" '+(isOwned?'disabled':'')+' onclick="openSpirePurchase(this.dataset.item)">'+(isOwned?'Куплено':'Купить')+'</button></div></article>';
+  }).join('');
+ }
+ const itemById=new Map(window.spireShopItems.map(x=>[x.id,x]));
+ if($('spireInventory')){
+  if(inventory.error)$('spireInventory').innerHTML='<div class="spire-empty">Не удалось загрузить коллекцию.</div>';
+  else if(!inventory.data?.length)$('spireInventory').innerHTML='<div class="spire-empty">Здесь появятся предметы, которые ты приобретёшь в магазине.</div>';
+  else $('spireInventory').innerHTML=inventory.data.map(entry=>{
+   const item=itemById.get(entry.item_id);
+   return '<div class="spire-row"><div class="spire-item-icon">'+escapeHtml(item?.icon||'✦')+'</div><div class="spire-row-info"><strong>'+escapeHtml(item?.title||'Предмет Spire')+'</strong><span>'+escapeHtml(item?.description||'Коллекционный предмет')+'</span><small>Куплено за '+formatSpireAmount(entry.price_paid)+' SPR</small></div><span class="spire-owned-mark">✓</span></div>';
+  }).join('');
+ }
+ if($('spireHistory')){
+  if(history.error)$('spireHistory').innerHTML='<div class="spire-empty">Не удалось загрузить историю.</div>';
+  else if(!history.data?.length)$('spireHistory').innerHTML='<div class="spire-empty">Операции с валютой появятся здесь.</div>';
+  else $('spireHistory').innerHTML=history.data.map(entry=>{
+   const positive=Number(entry.amount)>0;
+   return '<div class="spire-history-row"><div><strong>'+escapeHtml(entry.description)+'</strong><small>'+new Date(entry.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><b class="'+(positive?'positive':'negative')+'">'+(positive?'+':'−')+formatSpireAmount(entry.amount)+' SPR</b></div>';
+  }).join('');
+ }
+ if($('spireAdminArea'))$('spireAdminArea').style.display=isSpiretOwner?'block':'none';
+}
+async function claimSpireDailyBonus(){
+ const button=$('spireDailyBtn');if(button)button.disabled=true;
+ const {data,error}=await supabaseClient.rpc('spire_claim_daily_bonus');
+ if(error){console.error('[SpiretMod] daily Spire bonus:',error);toast('Не удалось получить бонус');if(button)button.disabled=false;return;}
+ if(data?.ok)toast('+'+formatSpireAmount(data.reward)+' SPR · серия '+data.streak+' дн. ⚡');
+ else if(data?.code==='already_claimed')toast('Сегодняшний бонус уже получен');
+ else toast('Не удалось получить бонус');
+ await loadSpirePage();
+}
+async function claimSpireTask(taskId){
+ const {data,error}=await supabaseClient.rpc('spire_claim_task',{p_task_id:taskId});
+ if(error){console.error('[SpiretMod] Spire task:',error);toast('Не удалось проверить задание');return;}
+ if(data?.ok)toast('Задание выполнено: +'+formatSpireAmount(data.reward)+' SPR 🎉');
+ else if(data?.code==='requirements_not_met')toast('Пока не выполнены условия задания');
+ else if(data?.code==='already_completed')toast('Это задание уже получено');
+ else toast('Задание сейчас недоступно');
+ await loadSpirePage();
+}
+function openSpirePurchase(itemId){
+ const item=window.spireShopItems.find(x=>x.id===itemId);if(!item)return;
+ showModal('<h3>'+escapeHtml(item.icon||'✦')+' '+escapeHtml(item.title)+'</h3><p class="chat-preview">'+escapeHtml(item.description)+'</p><div class="spire-confirm-price">Стоимость: <b>'+formatSpireAmount(item.price)+' SPR</b></div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" data-item="'+escapeHtml(item.id)+'" onclick="confirmSpirePurchase(this.dataset.item)">Купить</button></div>');
+}
+async function confirmSpirePurchase(itemId){
+ closeModal();
+ const {data,error}=await supabaseClient.rpc('spire_purchase_item',{p_item_id:itemId});
+ if(error){console.error('[SpiretMod] Spire purchase:',error);toast('Не удалось совершить покупку');return;}
+ if(data?.ok)toast('Покупка успешна! Предмет добавлен в коллекцию 💠');
+ else if(data?.code==='insufficient_funds')toast('Недостаточно SPR для покупки');
+ else if(data?.code==='already_owned')toast('Этот предмет уже есть в коллекции');
+ else toast('Этот товар сейчас недоступен');
+ await loadSpirePage();
+}
+function showSpireAdminGrant(){
+ if(!isSpiretOwner)return toast('Нет доступа к начислению валюты');
+ showModal('<h3>💠 Начисление Spire</h3><p class="chat-preview">Укажи UUID пользователя, сумму и причину. Начисление попадёт в историю операций.</p><label>UUID пользователя</label><input id="spireGrantUser" placeholder="00000000-0000-0000-0000-000000000000"><label>Количество SPR</label><input id="spireGrantAmount" type="number" min="1" max="1000000" value="100"><label>Причина</label><input id="spireGrantReason" maxlength="160" placeholder="Награда за событие"><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="submitSpireAdminGrant()">Начислить</button></div>');
+}
+async function submitSpireAdminGrant(){
+ const userId=$('spireGrantUser').value.trim(),amount=Number($('spireGrantAmount').value),reason=$('spireGrantReason').value.trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)||!Number.isInteger(amount)||amount<1||amount>1000000||!reason)return toast('Проверь UUID, сумму и причину');
+ const {data,error}=await supabaseClient.rpc('spire_admin_grant',{p_user_id:userId,p_amount:amount,p_reason:reason});
+ if(error){console.error('[SpiretMod] admin Spire grant:',error);toast('Не удалось начислить SPR');return;}
+ closeModal();toast('Начислено '+formatSpireAmount(data.amount)+' SPR');await loadSpirePage();
+}
+
 async function ensureSavedMessagesChat(){
  if(!currentUser)return null;
  const {data,error}=await supabaseClient.rpc('get_or_create_saved_messages_chat');
