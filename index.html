@@ -3043,7 +3043,8 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   if(checking||!navigator.onLine||document.visibilityState==='hidden')return;
   checking=true;
   try{
-   const response=await fetch(location.href.split('#')[0],{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+   const probeUrl=new URL(location.href);probeUrl.searchParams.set('_spiret_probe',String(Date.now()));
+   const response=await fetch(probeUrl.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
    if(!response.ok)return;
    const html=await response.text();
    const match=html.match(/<meta\\s+name=["']spiret-build["']\\s+content=["']([^"']+)["']/i);
