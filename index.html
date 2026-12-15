@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-opaque-chat-6">
+<meta name="spiret-build" content="2026-12-15-auto-update-7">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -3018,13 +3018,34 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  const build=tag.content;const params=new URL(location.href).searchParams;const expected=params.get('__spiret_v');
  if(expected){const clean=new URL(location.href);clean.searchParams.delete('__spiret_v');history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);if(expected!==build)return;}
  let checking=false,lastReload=0;
- async function check(){if(checking||!navigator.onLine||document.visibilityState==='hidden')return;checking=true;
- try{const probe=new URL('./',location.href);probe.searchParams.set('__spiret_probe',Date.now().toString());
- const response=await fetch(probe.href,{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;const html=await response.text();
- const match=html.match(/<meta name="spiret-build" content="([^"]+)"/i);
- if(match&&match[1]&&match[1]!==build&&Date.now()-lastReload>120000){lastReload=Date.now();const next=new URL(location.href);next.searchParams.set('__spiret_v',match[1]);location.replace(next.href);}
- }catch(e){}finally{checking=false;}}
- setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});window.addEventListener('online',check);
+ async function check(){
+  if(checking||!navigator.onLine||document.visibilityState==='hidden')return;
+  checking=true;
+  try{
+   /* Fetch the actual document, not a potentially cached directory response. */
+   const probe=new URL('./index.html',location.href);
+   probe.searchParams.set('__spiret_probe',Date.now().toString());
+   const response=await fetch(probe.href,{cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}});
+   if(!response.ok)return;
+   const html=await response.text();
+   const match=html.match(/<meta name="spiret-build" content="([^"]+)"/i);
+   if(match&&match[1]&&match[1]!==build&&Date.now()-lastReload>15000){
+    lastReload=Date.now();
+    const next=new URL(location.href);
+    next.searchParams.set('__spiret_v',match[1]);
+    next.searchParams.set('__spiret_refresh',Date.now().toString());
+    location.replace(next.href);
+   }
+  }catch(e){console.warn('[SpiretMod] update check failed:',e);}
+  finally{checking=false;}
+ }
+ /* Check immediately on every app launch, then while open and whenever it returns to foreground. */
+ check();
+ setInterval(check,30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+ window.addEventListener('online',check);
+ window.addEventListener('focus',check);
+ window.addEventListener('pageshow',check);
 })();
 </script>
 <style id="spiret-chat-opaque-layer-fix">
