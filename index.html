@@ -1932,6 +1932,7 @@ function closeChat() {
   $('chatScreen').style.zIndex='';
   const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='';
   activeConversationId = null;
+  if(currentUser)loadConversations().catch(e=>console.warn('[SpiretMod] chat list refresh after read:',e));
   if (messagePollTimer) { clearInterval(messagePollTimer); messagePollTimer = null; }
   if (messageChannel) { supabaseClient.removeChannel(messageChannel); messageChannel = null; }
 }
@@ -2579,7 +2580,7 @@ async function loadConversations(){
    const title=saved?'Избранное':(c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат')));
    const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
-   const count=(m&&m.sender_id!==viewerId&&activeConversationId!==c.id)?Math.max(1,unread[c.id]||0):0;
+   const count=activeConversationId!==c.id?(unread[c.id]||0):0;
    return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
@@ -2754,6 +2755,7 @@ async function loadMessages(){
    const {error:receiptError}=await supabaseClient.from('message_receipts').update({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()})
     .eq('user_id',viewerId).in('message_id',incoming).is('read_at',null);
    if(receiptError)console.warn('[SpiretMod] read receipts update failed:',receiptError);
+   if(!receiptError)setConversationRead(conversationId,new Date().toISOString());
   }
  }
  if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
