@@ -3336,10 +3336,6 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   if(!avatar)return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  if(!activeConversationId||!activeRoom||activeRoom.is_group||activeRoom.is_channel){
-   if(typeof toast==='function')toast('Профиль доступен в личном чате');
-   return;
-  }
   Promise.resolve().then(function(){
    if(typeof showPeerProfile!=='function')throw new Error('Не найдена функция профиля');
    return showPeerProfile();
