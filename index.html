@@ -1347,7 +1347,7 @@ body{
     </div>
     <div class="profile-menu">
       <button class="profile-menu-row" onclick="showProfileEditor()"><span class="profile-menu-icon">♙</span><span>Редактировать профиль</span><b>›</b></button>
-      <button class="profile-menu-row" onclick="showProFrames()"><span class="profile-menu-icon">♛</span><span>PRO-рамка</span><small id="profileFrameLabel">Выбрать рамку</small><b>›</b></button>
+      <button class="profile-menu-row" onclick="showSpiretProSettings()"><span class="profile-menu-icon">♛</span><span>PRO — настройки</span><small>Все возможности</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showAppearanceSettings()"><span class="profile-menu-icon">☷</span><span>Оформление</span><small>Midnight Violet</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showChatBackgroundSettings()"><span class="profile-menu-icon">▧</span><span>Фон чатов</span><small>Настроить</small><b>›</b></button>
       <button class="profile-menu-row profile-snow-row" onclick="toggleSpiretSnow()"><span class="profile-menu-icon">❄</span><span>Снег в приложении</span><span class="profile-switch" id="profileSnowSwitch"><i></i></span></button>
@@ -1877,17 +1877,19 @@ function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classL
 function closeModal(){$('modalBackdrop').classList.remove('open');}
 function setProfileColor(color){$('profileBackgroundColor').value=color;document.querySelectorAll('.profile-color').forEach(x=>x.style.outline='none');const selected=document.querySelector('[data-profile-color="'+color+'"]');if(selected)selected.style.outline='2px solid white';}
 function getSpiretProPrefs(){return readData('spiretmod_pro_'+(currentUser?.id||'guest'),{frame:'none'});}
-function showProFrames(){
- if(!window.currentProfileIsPro)return showModal('<h3>✦ PRO-оформление</h3><p class="chat-preview">Анимированные аватары и премиум-оформление доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Узнать о PRO</button>');
+function showSpiretProSettings(){
+ if(!window.currentProfileIsPro)return showModal('<h3>✦ SPIRET PRO — настройки</h3><p class="chat-preview">Эти настройки доступны обладателям SPIRET PRO.</p><button class="primary-btn" style="width:100%" onclick="closeModal();showSpiretPro()">Узнать о PRO</button>');
  const style=window.spiretProStyle||{avatar:'none',frame:'none',name:'default'};
  const select=(id,label,items)=>'<label style="display:block;margin:13px 0 6px">'+label+'</label><select id="'+id+'" style="width:100%;padding:13px;border-radius:13px;background:#100b1c;color:white;border:1px solid #493765">'+items.map(x=>'<option value="'+x[0]+'" '+(style[id]===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
- const html='<h3>✦ SPIRET PRO — оформление</h3><p class="chat-preview">Эффекты сохраняются в профиле и будут отображаться другим пользователям.</p>'+
+ const html='<h3>✦ SPIRET PRO — настройки</h3><p class="chat-preview">Все настройки премиум-профиля собраны здесь. Изменения сохраняются в твоём профиле и видны другим пользователям.</p>'+
+ '<div class="feature-card" style="margin:12px 0"><div class="feature-label">ПРОФИЛЬ</div><div class="feature-title">Персонализация PRO</div><div class="feature-sub">Настрой анимацию аватара, рамку и цвет имени.</div></div>'+
  select('avatar','Эффект аватара',[['none','Без эффекта'],['pulse','Pulse — мягкое дыхание'],['neon','Neon — фиолетовое свечение'],['holo','Holo — переливающийся ореол']])+
  select('frame','Рамка профиля',[['none','Без рамки'],['violet','Neon Violet'],['ice','Arctic Ice'],['gold','Royal Gold'],['rainbow','Rainbow Glow']])+
  select('name','Цвет имени',[['default','Обычный'],['violet','Violet'],['cyan','Arctic Cyan'],['gold','Royal Gold'],['pink','Pink']])+
  '<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveSpiretProStyle()">Сохранить</button></div>';
  showModal(html);
 }
+function showProFrames(){showSpiretProSettings();}
 async function saveSpiretProStyle(){
  if(!window.currentProfileIsPro)return toast('Нужна активная подписка SPIRET PRO');
  const style={avatar:$('avatar').value,frame:$('frame').value,name:$('name').value};
