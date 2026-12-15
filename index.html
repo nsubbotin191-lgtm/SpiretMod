@@ -1542,42 +1542,7 @@ async function authSubmit(event) {
     setBusy(false);
   }
 }
-async function enterApp() {
-  if (!currentUser) return;
-  if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog);
-  const savedPrefs=readData('spiretmod_preferences_'+currentUser.id,{});if(savedPrefs.theme)applySpiretTheme(savedPrefs.theme);
-  $('startupSplash').style.display='none';
-  $('auth').style.display = 'none';
-  $('app').style.display = 'block';
-  $('bottomNav').style.display = 'flex';
-  chatMessages = readData('spiretmod_messages', {});
-  await updateProfile();
-  showPage('homePage');
-  await loadConversations();
-}
-async function updateProfile() {
-  if (!currentUser) return;
-  let displayName = currentUser.user_metadata?.display_name || currentUser.email?.split('@')[0] || 'Spiret User';
-  let avatarUrl = currentUser.user_metadata?.avatar_url || '';
-  try {
-    const { data } = await supabaseClient.from('profiles')
-      .select('display_name, avatar_url')
-      .eq('id', currentUser.id).maybeSingle();
-    if (data?.display_name) displayName = data.display_name;
-    if (data?.avatar_url) avatarUrl = data.avatar_url;
-  } catch (e) {}
-  $('profileName').textContent = displayName;
-  $('profileEmail').textContent = currentUser.email || '';
-  $('profileAvatar').textContent = displayName.charAt(0).toUpperCase();
-  if (avatarUrl) {
-    $('profileAvatar').style.backgroundImage = 'url("' + avatarUrl.replace(/"/g, '') + '")';
-    $('profileAvatar').style.backgroundSize = 'cover';
-    $('profileAvatar').style.backgroundPosition = 'center';
-    $('profileAvatar').textContent = '';
-  } else {
-    $('profileAvatar').style.backgroundImage = '';
-  }
-}
+/* Profile startup is handled by the single async implementation below. */
 function showPage(pageId, button) {
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
   const page = $(pageId);
@@ -2137,11 +2102,28 @@ function showSpiretPro(){
 }
 async function updateProfile(){
  if(!currentUser)return;
- let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User',avatarUrl='',bannerUrl='',profileBackground='#24163a',username='',isPro=false;
- const {data}=await supabaseClient.from('profiles').select('display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color').eq('id',currentUser.id).maybeSingle();
- if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️♛♕]/g,'').replace(/\bPRO\b/gi,'').replace(/\s{2,}/g,' ').trim();if(data?.username)username=data.username;if(data?.avatar_url)avatarUrl=data.avatar_url;if(data?.banner_url)bannerUrl=data.banner_url;if(data?.profile_background)profileBackground=data.profile_background;isPro=!!data?.is_pro;
+ let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User';
+ let avatarUrl=currentUser.user_metadata?.avatar_url||'',bannerUrl='',profileBackground='#24163a',username='',isPro=false,data=null;
+ const fullSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color';
+ const coreSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro';
+ let profileResult=await supabaseClient.from('profiles').select(fullSelect).eq('id',currentUser.id).maybeSingle();
+ if(profileResult.error){
+  console.warn('[SpiretMod] full profile query failed; retrying core profile fields:',profileResult.error);
+  profileResult=await supabaseClient.from('profiles').select(coreSelect).eq('id',currentUser.id).maybeSingle();
+ }
+ if(profileResult.error){
+  console.error('[SpiretMod] profile hydration failed:',profileResult.error);
+  toast('Не удалось загрузить профиль. Данные не удалены; попробуй обновить экран позже.');
+ }else data=profileResult.data;
+ if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️♛♕]/g,'').replace(/\bPRO\b/gi,'').replace(/\s{2,}/g,' ').trim();
+ if(data?.username)username=data.username;
+ if(data?.avatar_url)avatarUrl=data.avatar_url;
+ if(data?.banner_url)bannerUrl=data.banner_url;
+ if(data?.profile_background)profileBackground=data.profile_background;
+ isPro=!!data?.is_pro;
  window.currentProfileUsername=username;window.currentProfileIsPro=isPro;window.currentProfileDisplayName=displayName;
- const ownerResult=await supabaseClient.rpc('is_spiret_owner');isSpiretOwner=!!ownerResult.data;
+ try{const ownerResult=await supabaseClient.rpc('is_spiret_owner');if(ownerResult.error)throw ownerResult.error;isSpiretOwner=!!ownerResult.data;}
+ catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO" aria-label="SPIRET PRO">♛ PRO</span>':'');
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
@@ -2156,7 +2138,9 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundColor=profileBackground;
  $('profileBanner').style.backgroundImage=bannerLoaded?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
- applyProFrame();applySpiretProfilePreferences();window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};applySpiretProProfileStyle();
+ applyProFrame();applySpiretProfilePreferences();
+ window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
+ applySpiretProProfileStyle();
 }
 async function enterApp(){
  if(!currentUser)return;
