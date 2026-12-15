@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-chat-close-send-fix-6">
+<meta name="spiret-build" content="2026-12-15-opaque-chat-6">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -3027,6 +3027,12 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});window.addEventListener('online',check);
 })();
 </script>
+<style id="spiret-chat-opaque-layer-fix">
+/* Keep opened conversations opaque so the chat list never shows through. */
+#chatScreen{background-color:#0b0713!important;background-image:radial-gradient(ellipse at 85% 12%,rgba(117,57,177,.20),transparent 38%),radial-gradient(ellipse at 12% 72%,rgba(48,58,120,.14),transparent 42%),linear-gradient(160deg,#0d0918,#090713 65%,#080610)!important;isolation:isolate!important}
+#chatScreen .messages{background-color:#0b0713!important;background-image:linear-gradient(180deg,#0b0713,#090713)!important}
+#chatScreen .chat-head,#chatScreen .message-input{background-color:#120c20!important}
+</style>
 </body>
 </html>
 
