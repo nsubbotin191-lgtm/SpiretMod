@@ -3325,6 +3325,31 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 #chatScreen .chat-head .chat-peer-avatar-button img{pointer-events:none}
 </style>
 
+
+<script>
+/* Capture avatar taps before any chat-header handlers can swallow them (mobile WebView safe). */
+(function(){
+ if(window.__spiretPeerAvatarTapBound)return;
+ window.__spiretPeerAvatarTapBound=true;
+ document.addEventListener('click',function(event){
+  const avatar=event.target&&event.target.closest?event.target.closest('#chatAvatar'):null;
+  if(!avatar)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if(!window.activeConversationId||!window.activeRoom||window.activeRoom.is_group||window.activeRoom.is_channel){
+   if(typeof toast==='function')toast('Профиль доступен в личном чате');
+   return;
+  }
+  Promise.resolve().then(function(){
+   if(typeof showPeerProfile!=='function')throw new Error('Не найдена функция профиля');
+   return showPeerProfile();
+  }).catch(function(error){
+   console.error('[SpiretMod] peer avatar tap failed:',error);
+   if(typeof toast==='function')toast('Не удалось открыть профиль: '+(error&&error.message?error.message:'ошибка'));
+  });
+ },true);
+})();
+</script>
 </body>
 </html>
 
