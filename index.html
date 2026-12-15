@@ -2984,7 +2984,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
       const response=await fetch(url.toString(),{cache:'no-store',credentials:'same-origin'});
       if(!response.ok) return;
       const html=await response.text();
-      const match=html.match(/<meta\\s+name=["']spiret-build["']\\s+content=["']([^"']+)["']/i);
+      const match=html.match(/<meta\s+name=["']spiret-build["']\s+content=["']([^"']+)["']/i);
       if(match && match[1] && match[1]!==currentBuild){
         const next=new URL(location.href);
         next.searchParams.delete('__spiret_check');
