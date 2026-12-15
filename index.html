@@ -1892,7 +1892,11 @@ async function saveSpiretProStyle(){
  if(!window.currentProfileIsPro)return toast('Нужна активная подписка SPIRET PRO');
  const style={avatar:$('avatar').value,frame:$('frame').value,name:$('name').value};
  const {error}=await supabaseClient.from('profiles').update({pro_avatar_effect:style.avatar,pro_profile_frame:style.frame,pro_name_color:style.name}).eq('id',currentUser.id);
- if(error){toast(error.code==='42501'?'Для изменения оформления нужна активная подписка PRO':('Не удалось сохранить: '+error.message));return;}
+ if(error){
+  console.error('[SpiretMod] PRO profile style update failed',{code:error.code,message:error.message,details:error.details,hint:error.hint,userId:currentUser?.id,profileUserId:currentUser?.id});
+  toast('Не удалось сохранить оформление: '+(error.message||'ошибка доступа')+' · Код '+(error.code||'unknown'));
+  return;
+ }
  window.spiretProStyle=style;applySpiretProProfileStyle();closeModal();toast('Оформление SPIRET PRO сохранено 💜');
 }
 function applySpiretProProfileStyle(){
