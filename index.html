@@ -2533,9 +2533,10 @@ async function enterApp(){
  chatMessages=readData('spiretmod_messages',{});showPage('homePage');
  /* Show the shell immediately; create the cloud Saved Messages space before listing chats. */
  await new Promise(resolve=>requestAnimationFrame(resolve));
- await ensureSavedMessagesChat();
+ const savedSetup=ensureSavedMessagesChat();
  const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
  tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
+ savedSetup.then(()=>loadConversations()).catch(e=>console.warn('[SpiretMod] Saved Messages setup:',e));
  await handlePendingRoomInvite();
 }
 async function loadConversations(){
