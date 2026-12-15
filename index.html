@@ -1382,21 +1382,7 @@ body{
 
 <div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-logo.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
 <script>
-/* Independent boot watchdog: runs before the app/Supabase scripts. */
-(function(){
-  window.__spiretBootWatchdog=setTimeout(function(){
-    var splash=document.getElementById('startupSplash');
-    var auth=document.getElementById('auth');
-    var app=document.getElementById('app');
-    if(splash&&!splash.classList.contains('leaving')&&(!app||getComputedStyle(app).display==='none')){
-      splash.classList.add('leaving');
-      if(auth){auth.style.display='flex';}
-      var status=document.getElementById('authStatus');
-      if(status)status.textContent='Не удалось запустить приложение автоматически. Проверь интернет и попробуй войти вручную.';
-    }
-  },10000);
-})();
-
+/* Startup UI is controlled only by startApp(); no competing watchdog. */
 /* Android WebView-friendly snowfall using lightweight CSS animations. */
 (function(){
  function initSpiretSnow(){
@@ -3028,7 +3014,7 @@ async function startApp() {
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),9000))
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Не удалось быстро восстановить сессию. Войди вручную.')),5000))
     ]);
     const { data, error } = sessionResult;
     if (error) throw error;
@@ -3036,11 +3022,11 @@ async function startApp() {
       currentUser = data.session.user;
       await completeMfaIfRequired();
       await enterApp();
-    } else { if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog); $('startupSplash').style.display='none'; $('auth').style.display='flex'; }
+    } else { $('startupSplash').style.display='none'; $('auth').style.display='flex'; }
   } catch (error) {
     console.error('[SpiretMod] startup failed:',error);
     toast('Не удалось загрузить сессию. Проверь интернет и войди снова.');
-    if(window.__spiretBootWatchdog)clearTimeout(window.__spiretBootWatchdog);
+    
     $('startupSplash').style.display='none'; $('auth').style.display='flex';
     $('authStatus').textContent='Не удалось автоматически восстановить вход. Попробуй войти вручную.';
   }
@@ -3197,7 +3183,7 @@ function getReceiptLabel(message){
  return '✓ Отправлено';
 }
 
-function bootSpiretMod(){const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();}\n/* Start as soon as the document is parsed; never wait for remote fonts/images. */\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootSpiretMod,{once:true});else bootSpiretMod();
+function bootSpiretMod(){if(window.__spiretBootStarted)return;window.__spiretBootStarted=true;const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp().catch(error=>{console.error('[SpiretMod] boot error:',error);$('startupSplash').style.display='none';$('app').style.display='none';$('auth').style.display='flex';setAuthStatus('Не удалось восстановить вход. Войди вручную.',true);});}\n/* Start as soon as the document is parsed; never wait for remote fonts/images. */\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootSpiretMod,{once:true});else bootSpiretMod();
 
 
 
