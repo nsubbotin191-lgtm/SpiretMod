@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-saved-messages-chat-speed-1">
+<meta name="spiret-build" content="2026-12-16-spire-currency-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1516,6 +1516,7 @@ body{
       </div>
     </div>
     <div class="profile-menu">
+      <button class="profile-menu-row spire-profile-entry" onclick="showPage(&quot;spirePage&quot;)"><span class="profile-menu-icon">💠</span><span>Spire — кошелёк</span><small>Валюта SPR</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showProfileEditor()"><span class="profile-menu-icon">♙</span><span>Редактировать профиль</span><b>›</b></button>
       <button class="profile-menu-row" onclick="showSpiretProSettings()"><span class="profile-menu-icon">♛</span><span>PRO — настройки</span><small>Все возможности</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showAppearanceSettings()"><span class="profile-menu-icon">☷</span><span>Оформление</span><small>Midnight Violet</small><b>›</b></button>
@@ -1529,6 +1530,23 @@ body{
     <div class="profile-pro-card" onclick="showSpiretPro()">
       <div class="profile-pro-icon">✦</div><div><small>ЭКСКЛЮЗИВНЫЙ СТАТУС</small><strong>SPIRET PRO</strong><span id="proEntrySubtitle">Премиум-возможности и оформление</span></div><b>›</b>
     </div>
+  </section>
+
+  <section id="spirePage" class="page spire-page">
+    <header class="topbar"><button class="icon-btn" onclick="showPage('profilePage')">←</button><div class="brand">Spire<span>.</span></div><button class="icon-btn" onclick="loadSpirePage()">↻</button></header>
+    <div class="spire-wallet-hero">
+      <div class="spire-core-orb"><span>✦</span></div>
+      <div class="spire-kicker">SPIRET ENERGY WALLET</div>
+      <div class="spire-balance" id="spireBalance">— <small>SPR</small></div>
+      <div class="spire-streak" id="spireStreak">Твоё энергетическое ядро</div>
+      <button class="primary-btn spire-daily-btn" id="spireDailyBtn" onclick="claimSpireDailyBonus()">Получить +10 SPR</button>
+      <div class="spire-wallet-note">Заходи каждый день и поддерживай серию активности.</div>
+    </div>
+    <div class="section-title">Задания</div><div class="spire-list" id="spireTasks"><div class="spire-empty">Загружаем задания…</div></div>
+    <div class="section-title">Магазин Spire</div><div class="spire-shop-grid" id="spireShop"><div class="spire-empty">Загружаем магазин…</div></div>
+    <div class="section-title">Моя коллекция</div><div class="spire-list" id="spireInventory"><div class="spire-empty">Загружаем коллекцию…</div></div>
+    <div class="section-title">История операций</div><div class="spire-list" id="spireHistory"><div class="spire-empty">Загружаем историю…</div></div>
+    <div id="spireAdminArea" style="display:none"><div class="section-title">Администрирование Spire</div><button class="secondary-btn" style="width:calc(100% - 36px);margin:0 18px 22px" onclick="showSpireAdminGrant()">＋ Начислить SPR пользователю</button></div>
   </section>
 
   <!-- НАСТРОЙКИ -->
@@ -1725,7 +1743,8 @@ function showPage(pageId, button) {
     const index = pages[pageId];
     if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
-  if (pageId === 'settingsPage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  if (pageId === 'settingsPage' || pageId === 'spirePage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  if (pageId === 'spirePage') loadSpirePage();
   if (pageId === 'contactsPage') { loadConversations(); if(typeof loadChannels==='function') loadChannels(); if(typeof loadFavoriteContacts==='function') loadFavoriteContacts(); }
   $('chatScreen').style.display = 'none';
 }
@@ -3124,6 +3143,24 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 #chatScreen{background-color:#0b0713!important;background-image:radial-gradient(ellipse at 85% 12%,rgba(117,57,177,.20),transparent 38%),radial-gradient(ellipse at 12% 72%,rgba(48,58,120,.14),transparent 42%),linear-gradient(160deg,#0d0918,#090713 65%,#080610)!important;isolation:isolate!important}
 #chatScreen .messages{background-color:#0b0713!important;background-image:linear-gradient(180deg,#0b0713,#090713)!important}
 #chatScreen .chat-head,#chatScreen .message-input{background-color:#120c20!important}
+</style>
+<style id="spire-currency-styles">
+.spire-page{padding-bottom:34px}.spire-wallet-hero{position:relative;overflow:hidden;margin:0 18px 20px;padding:24px 18px 21px;border-radius:27px;text-align:center;background:radial-gradient(ellipse at 50% 25%,rgba(50,190,255,.16),transparent 42%),linear-gradient(145deg,#19152c,#100d1c 72%);border:1px solid rgba(103,207,255,.22);box-shadow:0 18px 45px #0005,inset 0 1px #ffffff12}
+.spire-core-orb{position:relative;width:132px;height:132px;margin:0 auto 13px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 48%,#e8ffff 0 3%,#76eaff 8%,#238ddc 23%,#492b99 43%,rgba(39,23,75,.22) 66%,transparent 70%);box-shadow:0 0 25px #3bcaff55,0 0 58px #7250e633,inset 0 0 24px #aaf8ff55;animation:spireCorePulse 3.2s ease-in-out infinite}
+.spire-core-orb:before,.spire-core-orb:after{content:"";position:absolute;border:1px solid rgba(103,222,255,.58);border-radius:50%;inset:10px;transform:rotate(-28deg) scaleX(1.35);box-shadow:0 0 13px #40cfff55}.spire-core-orb:after{inset:20px;transform:rotate(58deg) scaleX(1.45);border-color:rgba(181,128,255,.7)}
+.spire-core-orb span{position:relative;z-index:1;color:#fff;font-size:36px;text-shadow:0 0 18px #9ff7ff,0 0 32px #9a6aff}
+@keyframes spireCorePulse{0%,100%{filter:brightness(.92);transform:scale(.98)}50%{filter:brightness(1.2);transform:scale(1.035)}}
+.spire-kicker{font-size:10px;letter-spacing:2.4px;color:#8bcff3;font-weight:800}.spire-balance{margin:8px 0 5px;font-size:36px;font-weight:800;letter-spacing:-1.6px;color:#c5f5ff;text-shadow:0 0 24px #40caff44;font-variant-numeric:tabular-nums}.spire-balance small{font-size:15px;letter-spacing:1px;color:#81c7e9}
+.spire-streak{font-size:11px;color:#a8a0bd;min-height:17px}.spire-daily-btn{width:100%;margin-top:17px;background:linear-gradient(110deg,#1879b9,#6651c9 58%,#8d5be0);box-shadow:0 8px 25px #367cd044,inset 0 1px #ffffff35}.spire-daily-btn:disabled{opacity:.68;filter:saturate(.6);box-shadow:none}.spire-wallet-note{font-size:10px;color:#8d849f;margin-top:11px}
+.spire-list{padding:0 18px 8px}.spire-row{display:flex;align-items:center;gap:12px;padding:13px 12px;margin-bottom:9px;border-radius:17px;background:linear-gradient(120deg,rgba(30,24,46,.96),rgba(17,14,28,.96));border:1px solid rgba(168,145,214,.14);box-shadow:0 7px 18px #0002}
+.spire-item-icon{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 30% 20%,#344a70,#211638 72%);font-size:21px}.spire-row-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.spire-row-info strong{font-size:12px}.spire-row-info span{font-size:10px;line-height:1.4;color:#a99fb9}.spire-row-info small{font-size:10px;color:#78d9fa;font-weight:700}
+.spire-action-btn{flex-shrink:0;border:1px solid rgba(105,196,255,.3);border-radius:11px;padding:9px 10px;background:rgba(65,132,195,.15);color:#bcecff;font-size:10px;font-weight:800}.spire-action-btn:disabled{border-color:#ffffff12;background:#ffffff08;color:#7e788b}
+.spire-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px 9px}.spire-shop-card{min-width:0;padding:14px 12px;border-radius:18px;background:linear-gradient(150deg,rgba(35,28,55,.98),rgba(17,14,27,.98));border:1px solid rgba(159,133,211,.16);box-shadow:0 8px 22px #0002}
+.spire-shop-icon{width:47px;height:47px;display:grid;place-items:center;border-radius:15px;margin-bottom:10px;background:radial-gradient(circle at 35% 25%,#3b5277,#211638 72%);font-size:25px}.spire-shop-card>strong{display:block;font-size:12px;line-height:1.35}.spire-shop-card p{min-height:35px;margin:6px 0 12px;color:#a49ab4;font-size:10px;line-height:1.45}
+.spire-shop-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px}.spire-shop-bottom b{font-size:10px;color:#8fe5ff;white-space:nowrap}.spire-shop-bottom .spire-action-btn{padding:8px 9px}.spire-owned-mark{color:#7ee6c0;font-size:20px;font-weight:800}
+.spire-empty{padding:15px 13px;margin-bottom:9px;border-radius:15px;background:#ffffff06;border:1px dashed #ffffff17;color:#9e94ae;font-size:11px;line-height:1.5;text-align:center}.spire-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(203,166,255,.10)}
+.spire-history-row>div{min-width:0;display:flex;flex-direction:column;gap:5px}.spire-history-row strong{font-size:11px;overflow:hidden;text-overflow:ellipsis}.spire-history-row small{font-size:9px;color:#91869f}.spire-history-row>b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.spire-history-row .positive{color:#79e7bd}.spire-history-row .negative{color:#f09bb3}.spire-confirm-price{padding:12px;border-radius:13px;background:#ffffff08;font-size:12px;color:#b8aec7}.spire-confirm-price b{color:#8fe5ff}
+@media(max-width:370px){.spire-shop-grid{grid-template-columns:1fr}.spire-core-orb{width:116px;height:116px}.spire-balance{font-size:31px}}@media(prefers-reduced-motion:reduce){.spire-core-orb{animation:none}}
 </style>
 </body>
 </html>
