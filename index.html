@@ -2378,20 +2378,27 @@ async function loadConversations(){
   if(!titlesResult.error)(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
  }
  const latest={};rows.forEach(m=>{if(!latest[m.conversation_id])latest[m.conversation_id]=m;});
- /* Sign all private chat avatars in one Storage request and reuse signed URLs across refreshes. */
+ /* Render chat rows immediately; hydrate private avatars after the list is visible. */
  const avatarValues=list.map(item=>item.conversations?.avatar_url).filter(Boolean);
- let avatarUrls=new Map();try{avatarUrls=await resolveMediaUrls(avatarValues);}catch(e){console.warn('[SpiretMod] batch avatar URLs:',e);}
  const html=list.map(item=>{
   const c=item.conversations;if(!c)return '';
   const saved=!!c.is_saved_messages;
   const title=saved?'Избранное':(c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат')));
   const m=latest[c.id],preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы': 'Начни общение 💜');
-  const avatar=avatarUrls.get(c.avatar_url)||'';
+  const avatarSource=c.avatar_url||'';
   const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
-  return '<div class="chat-row chat-open home-neon-chat-row '+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar">'+(avatar?'<img loading="lazy" decoding="async" src="'+escapeHtml(avatar)+'">':(saved?'☆':escapeHtml(shortName(title))))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
+  return '<div class="chat-row chat-open home-neon-chat-row '+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(avatarSource)+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
  }).join('');
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
  $('chatList').innerHTML=html||empty;$('contactChatList').innerHTML=html||empty;
+ resolveMediaUrls(avatarValues).then(urls=>{
+  document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{
+   const source=el.getAttribute('data-avatar-source'),url=source?urls.get(source):'';
+   if(!url||el.querySelector('img'))return;
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=url;
+   el.replaceChildren(img);
+  });
+ }).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
 }
 async function searchUsers(query){
  clearTimeout(searchTimer);const q=query.trim();if(q.length<2){$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>';return;}
