@@ -1204,6 +1204,100 @@ body{
 @keyframes spiretProPulse{50%{box-shadow:0 0 0 5px #a66cff66,0 0 28px #a66cff99;transform:scale(1.025)}}
 @keyframes spiretProHue{to{filter:hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.pro-avatar-pulse,.pro-avatar-holo,.profile-avatar.pro-frame-rainbow:after{animation:none!important}}
+
+/* SpiretMod Cosmic Neon concept — visual-only, existing app behavior untouched */
+:root{
+ --bg:#070411;--panel:rgba(22,13,39,.82);--panel2:rgba(31,17,54,.88);
+ --purple:#a849ff;--violet:#d9b2ff;--line:rgba(196,139,255,.22);
+ --text:#fbf7ff;--muted:#b3a3c8;
+}
+html,body{background:#070411!important}
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(107,39,190,.25),transparent 43%),
+  radial-gradient(ellipse at 0% 60%,rgba(67,31,132,.18),transparent 42%),
+  linear-gradient(180deg,#090416 0%,#0b0619 62%,#080817 100%)!important;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.72;
+ background-image:
+  radial-gradient(2px 2px at 8% 12%,#fff 45%,transparent 70%),
+  radial-gradient(1.5px 1.5px at 19% 34%,#e8d7ff 45%,transparent 70%),
+  radial-gradient(2px 2px at 31% 18%,#fff 45%,transparent 70%),
+  radial-gradient(1px 1px at 44% 43%,#fff 45%,transparent 70%),
+  radial-gradient(2px 2px at 57% 13%,#e8d7ff 45%,transparent 70%),
+  radial-gradient(1.5px 1.5px at 69% 29%,#fff 45%,transparent 70%),
+  radial-gradient(2px 2px at 83% 16%,#fff 45%,transparent 70%),
+  radial-gradient(1px 1px at 92% 47%,#e8d7ff 45%,transparent 70%),
+  radial-gradient(1.5px 1.5px at 13% 72%,#fff 45%,transparent 70%),
+  radial-gradient(2px 2px at 76% 68%,#fff 45%,transparent 70%);
+ background-size:100% 100%;
+}
+#app{position:relative;isolation:isolate;background:transparent!important}
+#app:before{
+ content:"";position:fixed;left:0;right:0;bottom:0;height:25vh;min-height:150px;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(180deg,transparent 0%,rgba(16,8,35,.25) 35%,rgba(7,8,23,.94) 100%),
+  linear-gradient(135deg,transparent 0 24%,#11152f 24.2% 38%,transparent 38.2%),
+  linear-gradient(45deg,transparent 0 31%,#17112f 31.2% 47%,transparent 47.2%),
+  linear-gradient(135deg,transparent 0 54%,#10152d 54.2% 69%,transparent 69.2%),
+  linear-gradient(180deg,#211344 0%,#0a0a1c 100%);
+ clip-path:polygon(0 53%,8% 42%,14% 54%,23% 24%,31% 51%,39% 37%,48% 59%,57% 29%,66% 52%,74% 35%,83% 58%,91% 31%,100% 48%,100% 100%,0 100%);
+ opacity:.8;
+}
+#homePage{background:transparent!important}
+#homePage .home-neon-header{padding-top:22px}
+#homePage .home-logo-mark.brand-logo-image{
+ border:0!important;border-radius:17px!important;background:transparent!important;
+ filter:drop-shadow(0 0 7px #c18aff) drop-shadow(0 0 17px #8e3dff)!important;
+ box-shadow:none!important;
+}
+#homePage .home-neon-header .brand{
+ text-shadow:0 0 20px rgba(181,133,255,.25);
+}
+#homePage .home-pro-button{
+ border-color:rgba(216,174,255,.72);
+ box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 22px rgba(157,72,255,.34),inset 0 1px rgba(255,255,255,.2);
+}
+#homePage .home-search-wrap .search{
+ background:rgba(28,17,49,.74)!important;
+ border-color:rgba(199,151,255,.35)!important;
+ -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+#homePage .home-filter{
+ background:rgba(24,15,42,.72)!important;
+ border-color:rgba(194,145,255,.28)!important;
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+#homePage .home-filter.active{
+ background:linear-gradient(120deg,#c044ff,#7428d2)!important;
+ box-shadow:0 0 18px rgba(174,65,255,.68),inset 0 1px rgba(255,255,255,.5)!important;
+}
+#homePage .home-neon-chat-row{
+ background:linear-gradient(90deg,rgba(37,20,62,.32),rgba(12,8,25,.08))!important;
+ border-bottom-color:rgba(195,147,255,.2)!important;
+}
+#homePage .home-neon-avatar{
+ box-shadow:0 0 9px rgba(176,91,255,.75),0 0 22px rgba(127,55,255,.42)!important;
+}
+#bottomNav{
+ background:rgba(17,11,31,.78)!important;
+ border:1px solid rgba(202,160,255,.28)!important;
+ box-shadow:0 0 25px rgba(117,53,190,.18),0 12px 34px #0009,inset 0 1px rgba(255,255,255,.12)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important;backdrop-filter:blur(24px) saturate(155%)!important;
+}
+#bottomNav .nav-item.active{
+ background:linear-gradient(145deg,rgba(174,83,255,.36),rgba(93,39,153,.2))!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.22),0 0 20px rgba(157,72,255,.24)!important;
+}
+.fab,.home-compose-fab{
+ box-shadow:0 0 0 3px rgba(176,94,255,.12),0 0 27px rgba(163,58,255,.72),0 9px 24px #0009!important;
+}
+.chat-row .avatar,.home-neon-avatar,.story-ring{
+ filter:drop-shadow(0 0 8px rgba(165,83,255,.32));
+}
+@media(prefers-reduced-motion:reduce){body:before{opacity:.55}}
+
 </style>
 </head>
 <body class="neon-glass">
