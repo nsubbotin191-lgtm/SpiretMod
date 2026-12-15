@@ -1735,10 +1735,6 @@ async function authSubmit(event) {
     setBusy(false);
   }
 }
-/* Fast, low-jank page transitions for mobile WebViews. */
-.page{will-change:opacity,transform;backface-visibility:hidden}
-.page.active{animation:spiretEnter .18s ease-out}
-@media(prefers-reduced-motion:reduce){.page,.page.active{animation:none!important;transition:none!important}}
 /* Profile startup is handled by the single async implementation below. */
 function showPage(pageId, button) {
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
