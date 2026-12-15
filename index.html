@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-chat-reliability-2">
+<meta name="spiret-build" content="2026-12-16-speed-pass-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1735,6 +1735,10 @@ async function authSubmit(event) {
     setBusy(false);
   }
 }
+/* Fast, low-jank page transitions for mobile WebViews. */
+.page{will-change:opacity,transform;backface-visibility:hidden}
+.page.active{animation:spiretEnter .18s ease-out}
+@media(prefers-reduced-motion:reduce){.page,.page.active{animation:none!important;transition:none!important}}
 /* Profile startup is handled by the single async implementation below. */
 function showPage(pageId, button) {
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
@@ -2541,23 +2545,31 @@ async function enterApp(){
 }
 async function loadConversations(){
  if(!currentUser)return;
+ /* Keep the last rendered list visible while fresh data is fetched. */
+ if(window.__spiretChatListHtml){
+  const home=$('chatList'),contacts=$('contactChatList');
+  if(home&&!home.innerHTML.trim())home.innerHTML=window.__spiretChatListHtml;
+  if(contacts&&!contacts.innerHTML.trim())contacts.innerHTML=window.__spiretChatListHtml;
+ }
  const requestId=(window.__spiretConversationLoadId||0)+1;window.__spiretConversationLoadId=requestId;
  const viewerId=currentUser.id;
  const valid=()=>window.__spiretConversationLoadId===requestId&&currentUser?.id===viewerId;
  const setLoadError=message=>{if(!valid())return;const h='<div class="chat-preview" style="padding:12px;color:#ffadbd">Не удалось загрузить чаты. '+escapeHtml(message||'Проверь соединение и попробуй снова.')+' <button class="secondary-btn" style="margin-top:8px" onclick="loadConversations()">Повторить</button></div>';$('chatList').innerHTML=h;$('contactChatList').innerHTML=h;};
  try{
-  const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,joined_at,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false});
-  if(error)throw error;if(!valid())return;
-  const list=(data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id);
+  /* Memberships and peer titles are independent: fetch them together. */
+  const [membersResult,titlesResult]=await Promise.all([
+   supabaseClient.from('conversation_members').select('conversation_id,joined_at,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false}),
+   supabaseClient.rpc('get_my_chat_titles')
+  ]);
+  if(membersResult.error)throw membersResult.error;if(!valid())return;
+  const list=(membersResult.data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id);
   let rows=[],peerNames={};
+  if(titlesResult.error)console.warn('[SpiretMod] chat titles:',titlesResult.error);
+  else(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
   if(ids.length){
-   const [mr,tr]=await Promise.all([
-    supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000),
-    supabaseClient.rpc('get_my_chat_titles')
-   ]);
+   const mr=await supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000);
    if(!valid())return;
    if(mr.error)console.warn('[SpiretMod] chat previews:',mr.error);else rows=mr.data||[];
-   if(tr.error)console.warn('[SpiretMod] chat titles:',tr.error);else(tr.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
   }
   if(!valid())return;
   const latest={},unread={},readMap=getConversationReadMap();
@@ -2585,9 +2597,11 @@ async function loadConversations(){
    return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
-  $('chatList').innerHTML=html||empty;$('contactChatList').innerHTML=html||empty;
+  const renderedHtml=html||empty;
+  window.__spiretChatListHtml=renderedHtml;
+  $('chatList').innerHTML=renderedHtml;$('contactChatList').innerHTML=renderedHtml;
   const avatarValues=list.map(x=>x.conversations?.avatar_url).filter(Boolean);
-  resolveMediaUrls(avatarValues).then(urls=>{if(!valid())return;document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';if(!url||el.querySelector('img'))return;const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=url;el.replaceChildren(img);});}).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
+  resolveMediaUrls(avatarValues).then(urls=>{if(!valid())return;document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';if(!url||el.querySelector('img'))return;const img=document.createElement('img');img.loading='eager';img.decoding='async';img.fetchPriority='high';img.alt='';img.src=url;el.replaceChildren(img);});}).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
  }catch(e){console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');}
 }async function searchUsers(query){
  clearTimeout(searchTimer);const q=query.trim();if(q.length<2){$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>';return;}
