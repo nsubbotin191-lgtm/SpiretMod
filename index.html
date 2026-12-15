@@ -565,7 +565,7 @@ body{background:#07050d}
 .chat-list{padding:0 13px}
 .chat-row{position:relative;gap:13px;padding:14px 12px;margin:5px 0;border:1px solid rgba(207,173,255,.09);border-radius:23px;background:linear-gradient(112deg,rgba(31,22,45,.82),rgba(14,10,22,.86));box-shadow:inset 0 1px #ffffff08,0 6px 17px #0002}
 .chat-row.has-unread{border-color:rgba(184,125,255,.72);background:linear-gradient(112deg,rgba(82,43,122,.48),rgba(27,16,43,.96));box-shadow:inset 0 0 0 1px rgba(190,139,255,.12),0 0 20px rgba(151,83,255,.16)}
-.chat-row .unread-preview{color:#f0dcff;font-weight:700}
+.chat-row .unread-preview{color:#f0dcff;font-weight:800}\n.chat-row .new-message-label{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;background:#a65cff;color:#fff;font-size:9px;font-weight:900;letter-spacing:.7px;box-shadow:0 0 12px #a65cff88}
 .chat-row:active{background:linear-gradient(112deg,rgba(61,37,87,.9),rgba(22,14,34,.95))}
 .chat-row .avatar{width:58px;height:58px;border-radius:50%;border:1px solid #c69aff55;box-shadow:0 0 15px #9a55ff22}
 .chat-name{font-size:14px;font-weight:700}
@@ -1830,6 +1830,11 @@ async function loadConversations() {
       unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;
     }
   });
+  // Safety fallback: if the newest message is incoming and this chat is not open,
+  // always show at least one unread marker even if a local read timestamp is stale.
+  Object.keys(latest).forEach(id=>{
+    if(activeConversationId!==id && latest[id].sender_id!==viewerId && !(unread[id]>0)) unread[id]=1;
+  });
   const items=(data||[]).filter(item=>item.conversations);
   items.sort((a,b)=>{
     const ca=a.conversations,cb=b.conversations;
@@ -1845,7 +1850,7 @@ async function loadConversations() {
     const title = chat.is_group ? baseTitle : chatDisplayName(chat.id,baseTitle);
     const preview = m ? m.content : 'Начни общение 💜';
     const count=unread[chat.id]||0;
-    return '<div class="chat-row chat-open'+(count?' has-unread':'')+'" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+    return '<div class="chat-row chat-open'+(count?' has-unread':'')+'" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty = '<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   $('chatList').innerHTML = html || empty;
