@@ -1390,7 +1390,7 @@ body{
       var status=document.getElementById('authStatus');
       if(status)status.textContent='Не удалось запустить приложение автоматически. Проверь интернет и попробуй войти вручную.';
     }
-  },10000);
+  },25000);
 })();
 
 /* Android WebView-friendly snowfall using lightweight CSS animations. */
@@ -2660,7 +2660,10 @@ $('homeChatFilters').addEventListener('click',event=>{
  $('homeChatFilters').querySelectorAll('.home-filter').forEach(item=>item.classList.toggle('active',item===button));
  applyHomeChatFilters();
 });
+let spiretStartPromise=null;
 async function startApp() {
+  if(spiretStartPromise)return spiretStartPromise;
+  spiretStartPromise=(async()=>{
   /* Keep the branded splash brief; switch to a compact connection state
      while Supabase restores the session in the background. */
   $('auth').style.display = 'none';
@@ -2680,7 +2683,7 @@ async function startApp() {
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),8000))
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),20000))
     ]);
     const { data, error } = sessionResult;
     if (error) throw error;
@@ -2705,6 +2708,8 @@ async function startApp() {
       $('auth').style.display = 'flex';
     }
   });
+  })();
+  return spiretStartPromise;
 }
 
 /* Presence, last-seen and per-recipient read receipts */
@@ -2853,8 +2858,13 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  .spiret-more-menu button:active{background:#68439a}
 
  /* Stable Android WebView chat layout: keep composer inside viewport and messages independently scrollable. */
- #chatScreen[style*="flex"]{display:flex!important;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
- #chatScreen .chat-head{flex:0 0 auto}
+ #chatScreen[style*="flex"]{display:flex!important;position:fixed;inset:0;z-index:10000!important;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ #chatScreen .chat-head{flex:0 0 auto;min-height:72px}
+ #chatScreen .messages{width:100%;}
+ #chatScreen .message-input{display:flex!important;flex:0 0 auto;min-height:68px;gap:6px;align-items:center;position:relative!important;z-index:10001!important}
+ #chatScreen .message-input textarea{flex:1 1 auto!important;min-width:0!important}
+ #chatScreen .message-input>button{flex:0 0 42px!important}
+ #chatScreen .spiret-more-menu{position:absolute;right:10px;bottom:calc(100% + 8px);z-index:10002}
  #chatScreen .messages{flex:1 1 auto;height:auto!important;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
  #chatScreen .message-input{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;width:100%;display:grid;grid-template-columns:44px 44px 44px minmax(0,1fr) 44px;align-items:center;gap:6px;box-sizing:border-box;padding:9px 10px calc(9px + env(safe-area-inset-bottom));}
  #chatScreen .message-input>button{width:44px;min-width:0;height:48px;min-height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
@@ -2988,72 +2998,18 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 </script>
 
 <script>
-/* SpiretMod WebView: detect published site updates without manual cache clearing. */
 (function(){
-  const buildTag=document.querySelector('meta[name="spiret-build"]');
-  if(!buildTag) return;
-  const currentBuild=buildTag.content;
-  let checking=false;
-  async function checkForUpdate(){
-    if(checking || document.visibilityState==='hidden') return;
-    checking=true;
-    try{
-      const url=new URL(location.href);
-      url.searchParams.delete('__spiret_refresh');
-      url.searchParams.set('__spiret_check',String(Date.now()));
-      const response=await fetch(url.toString(),{cache:'no-store',credentials:'same-origin'});
-      if(!response.ok) return;
-      const html=await response.text();
-      const match=html.match(/<meta\s+name=["']spiret-build["']\s+content=["']([^"']+)["']/i);
-      if(match && match[1] && match[1]!==currentBuild){
-        const next=new URL(location.href);
-        next.searchParams.delete('__spiret_check');
-        next.searchParams.set('__spiret_refresh',match[1]);
-        location.replace(next.toString());
-      }
-    }catch(e){
-      /* Offline or temporary network failure: retry on the next check. */
-    }finally{
-      checking=false;
-    }
-  }
-  const cleanRefreshParam=()=>{
-    const u=new URL(location.href);
-    if(u.searchParams.has('__spiret_refresh')){
-      u.searchParams.delete('__spiret_refresh');
-      history.replaceState(history.state,'',u.pathname+u.search+u.hash);
-    }
-  };
-  cleanRefreshParam();
-  setInterval(checkForUpdate,90000);
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible') checkForUpdate();
-  });
-  window.addEventListener('focus',checkForUpdate);
-})();
-</script>
-
-
-<script>
-(function(){
- const current=document.querySelector('meta[name="spiret-build"]')?.content;
- if(!current)return;
- let checking=false;
- async function checkForSiteUpdate(){
-  if(checking||!navigator.onLine||document.visibilityState==='hidden')return;
-  checking=true;
-  try{
-   const probeUrl=new URL(location.href);probeUrl.searchParams.set('_spiret_probe',String(Date.now()));
-   const response=await fetch(probeUrl.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
-   if(!response.ok)return;
-   const html=await response.text();
-   const match=html.match(/<meta\\s+name=["']spiret-build["']\\s+content=["']([^"']+)["']/i);
-   if(match&&match[1]!==current){const url=new URL(location.href);url.searchParams.set('_spiret_refresh',match[1]);location.replace(url.toString());}
-  }catch(e){}finally{checking=false;}
- }
- setInterval(checkForSiteUpdate,45000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForSiteUpdate();});
- window.addEventListener('online',checkForSiteUpdate);
+ const tag=document.querySelector('meta[name="spiret-build"]');if(!tag)return;
+ const build=tag.content;const params=new URL(location.href).searchParams;const expected=params.get('__spiret_v');
+ if(expected){const clean=new URL(location.href);clean.searchParams.delete('__spiret_v');history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);if(expected!==build)return;}
+ let checking=false,lastReload=0;
+ async function check(){if(checking||!navigator.onLine||document.visibilityState==='hidden')return;checking=true;
+ try{const probe=new URL('./',location.href);probe.searchParams.set('__spiret_probe',Date.now().toString());
+ const response=await fetch(probe.href,{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;const html=await response.text();
+ const match=html.match(/<meta name="spiret-build" content="([^"]+)"/i);
+ if(match&&match[1]&&match[1]!==build&&Date.now()-lastReload>120000){lastReload=Date.now();const next=new URL(location.href);next.searchParams.set('__spiret_v',match[1]);location.replace(next.href);}
+ }catch(e){}finally{checking=false;}}
+ setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});window.addEventListener('online',check);
 })();
 </script>
 </body>
