@@ -2539,52 +2539,54 @@ async function enterApp(){
 }
 async function loadConversations(){
  if(!currentUser)return;
- const requestId=(window.__spiretConversationLoadId||0)+1;
- window.__spiretConversationLoadId=requestId;
+ const requestId=(window.__spiretConversationLoadId||0)+1;window.__spiretConversationLoadId=requestId;
  const viewerId=currentUser.id;
- const setLoadError=(message)=>{
-  if(window.__spiretConversationLoadId!==requestId||currentUser?.id!==viewerId)return;
-  const errorHtml='<div class="chat-preview" style="padding:12px;color:#ffadbd">Не удалось загрузить чаты. '+escapeHtml(message||'Проверь соединение и попробуй снова.')+' <button class="secondary-btn" style="margin-top:8px" onclick="loadConversations()">Повторить</button></div>';
-  $('chatList').innerHTML=errorHtml;$('contactChatList').innerHTML=errorHtml;
- };
+ const valid=()=>window.__spiretConversationLoadId===requestId&&currentUser?.id===viewerId;
+ const setLoadError=message=>{if(!valid())return;const h='<div class="chat-preview" style="padding:12px;color:#ffadbd">Не удалось загрузить чаты. '+escapeHtml(message||'Проверь соединение и попробуй снова.')+' <button class="secondary-btn" style="margin-top:8px" onclick="loadConversations()">Повторить</button></div>';$('chatList').innerHTML=h;$('contactChatList').innerHTML=h;};
  try{
-  const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false});
-  if(error)throw error;
-  if(window.__spiretConversationLoadId!==requestId||currentUser?.id!==viewerId)return;
-  const list=[...(data||[])].filter(x=>x.conversations).sort((a,b)=>Number(!!b.conversations?.is_saved_messages)-Number(!!a.conversations?.is_saved_messages));
-  const ids=list.map(x=>x.conversation_id);let rows=[],peerNames={};
+  const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,joined_at,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false});
+  if(error)throw error;if(!valid())return;
+  const list=(data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id);
+  let rows=[],peerNames={};
   if(ids.length){
-   const [messagesResult,titlesResult]=await Promise.all([
-    supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(1000),
+   const [mr,tr]=await Promise.all([
+    supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000),
     supabaseClient.rpc('get_my_chat_titles')
    ]);
-   if(window.__spiretConversationLoadId!==requestId||currentUser?.id!==viewerId)return;
-   if(messagesResult.error)console.warn('[SpiretMod] chat previews:',messagesResult.error);else rows=messagesResult.data||[];
-   if(titlesResult.error)console.warn('[SpiretMod] chat titles:',titlesResult.error);else (titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
+   if(!valid())return;
+   if(mr.error)console.warn('[SpiretMod] chat previews:',mr.error);else rows=mr.data||[];
+   if(tr.error)console.warn('[SpiretMod] chat titles:',tr.error);else(tr.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
   }
-  if(window.__spiretConversationLoadId!==requestId||currentUser?.id!==viewerId)return;
-  const latest={};rows.forEach(m=>{if(!latest[m.conversation_id])latest[m.conversation_id]=m;});
-  const avatarValues=list.map(item=>item.conversations?.avatar_url).filter(Boolean);
-  const html=list.map(item=>{
-   const c=item.conversations,saved=!!c.is_saved_messages;
+  if(!valid())return;
+  const latest={},unread={},readMap=getConversationReadMap();
+  rows.forEach(m=>{
+   if(!latest[m.conversation_id])latest[m.conversation_id]=m;
+   const readAt=readMap[m.conversation_id]||'1970-01-01T00:00:00.000Z';
+   if(m.sender_id!==viewerId&&new Date(m.created_at).getTime()>new Date(readAt).getTime())unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;
+  });
+  const ordered=[...list].sort((a,b)=>{
+   const ca=a.conversations,cb=b.conversations;
+   if(ca.is_saved_messages&&!cb.is_saved_messages)return -1;
+   if(cb.is_saved_messages&&!ca.is_saved_messages)return 1;
+   const ma=latest[ca.id],mb=latest[cb.id];
+   const ua=!!(ma&&ma.sender_id!==viewerId&&activeConversationId!==ca.id);
+   const ub=!!(mb&&mb.sender_id!==viewerId&&activeConversationId!==cb.id);
+   if(ua!==ub)return ua?-1:1;
+   return new Date(mb?.created_at||cb.created_at||0).getTime()-new Date(ma?.created_at||ca.created_at||0).getTime();
+  });
+  const html=ordered.map(item=>{
+   const c=item.conversations,saved=!!c.is_saved_messages,m=latest[c.id];
    const title=saved?'Избранное':(c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат')));
-   const m=latest[c.id],preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
+   const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
-   return '<div class="chat-row chat-open home-neon-chat-row '+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
+   const count=(m&&m.sender_id!==viewerId&&activeConversationId!==c.id)?Math.max(1,unread[c.id]||0):0;
+   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   $('chatList').innerHTML=html||empty;$('contactChatList').innerHTML=html||empty;
-  resolveMediaUrls(avatarValues).then(urls=>{
-   if(window.__spiretConversationLoadId!==requestId)return;
-   document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{
-    const source=el.getAttribute('data-avatar-source'),url=source?urls.get(source):'';
-    if(!url||el.querySelector('img'))return;
-    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=url;el.replaceChildren(img);
-   });
-  }).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
- }catch(e){
-  console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');
- }
+  const avatarValues=list.map(x=>x.conversations?.avatar_url).filter(Boolean);
+  resolveMediaUrls(avatarValues).then(urls=>{if(!valid())return;document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';if(!url||el.querySelector('img'))return;const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=url;el.replaceChildren(img);});}).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
+ }catch(e){console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');}
 }async function searchUsers(query){
  clearTimeout(searchTimer);const q=query.trim();if(q.length<2){$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>';return;}
  searchTimer=setTimeout(async()=>{
@@ -2918,9 +2920,10 @@ async function sendMessage(){
   if(error){toast('Не удалось отправить: '+error.message);return;}
   if(activeConversationId!==conversationId)return;
   clearTimeout(spiretTypingStopTimer);
-  try{await publishSpiretTyping(false);}catch(e){}
+  publishSpiretTyping(false).catch(e=>console.warn('[SpiretMod] typing stop:',e));
   input.value='';input.style.height='48px';cancelReply();
-  await loadMessages();await loadConversations();
+  loadMessages().catch(e=>console.warn('[SpiretMod] post-send message refresh:',e));
+  loadConversations().catch(e=>console.warn('[SpiretMod] post-send chat refresh:',e));
  }catch(e){toast('Ошибка отправки: '+(e?.message||'проверь соединение'));}
  finally{input.disabled=!!(activeRoom?.is_channel&&activeRoom.created_by!==currentUser.id);}
 }
