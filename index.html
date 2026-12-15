@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-stable-update-3">
+<meta name="spiret-build" content="2026-12-15-stable-update-4">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -2415,7 +2415,7 @@ async function openChat(conversationId,title){
  $('chatScreen').style.minHeight='0';
  $('chatScreen').style.overflow='hidden';
  $('chatScreen').style.zIndex='100';
- const bottomNav=document.querySelector('.bottom-nav');if(bottomNav)bottomNav.style.visibility='hidden';
+ 
  /* Load the conversation timeline before nonessential status/avatar work. */
  const messagesTask=loadMessages();
  refreshPeerStatus();
