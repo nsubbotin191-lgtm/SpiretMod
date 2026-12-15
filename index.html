@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-15-day-separators-1">
+<meta name="spiret-build" content="2026-12-16-saved-messages-chat-speed-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1915,14 +1915,29 @@ let activeRoom = null;
 let isSpiretOwner = false;
 const REACTION_EMOJIS = ['❤️','🔥','👍','😂','😮','😢','👏','🎉'];
 
+const mediaSignedUrlCache=new Map();
+async function resolveMediaUrls(values){
+ const result=new Map(),paths=[...new Set((values||[]).filter(v=>typeof v==='string'&&v.startsWith('spiret-media:')).map(v=>v.slice('spiret-media:'.length)))];
+ const now=Date.now(),missing=[];
+ (values||[]).forEach(v=>{if(v&&!v.startsWith('spiret-media:'))result.set(v,v);});
+ paths.forEach(path=>{const cached=mediaSignedUrlCache.get(path);if(cached&&cached.expiresAt>now)result.set('spiret-media:'+path,cached.url);else missing.push(path);});
+ if(missing.length){
+  const {data,error}=await supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600);
+  if(error)throw new Error('Не удалось получить ссылки на изображения: '+(error.message||error));
+  (data||[]).forEach(item=>{
+   if(item.path&&item.signedUrl){
+    mediaSignedUrlCache.set(item.path,{url:item.signedUrl,expiresAt:now+50*60*1000});
+    result.set('spiret-media:'+item.path,item.signedUrl);
+   }
+  });
+ }
+ return result;
+}
 async function resolveMediaUrl(value){
  if(!value)return '';
  if(!value.startsWith('spiret-media:'))return value;
- const path=value.slice('spiret-media:'.length);
- const {data,error}=await supabaseClient.storage.from('spiret-media').createSignedUrl(path,3600);
- if(error)throw new Error('Не удалось получить ссылку на изображение: '+(error.message||error));
- if(!data?.signedUrl)throw new Error('Хранилище не вернуло ссылку на изображение');
- return data.signedUrl;
+ const urls=await resolveMediaUrls([value]);
+ return urls.get(value)||'';
 }
 function preloadProfileImage(url){
  if(!url)return Promise.resolve(false);
@@ -2329,36 +2344,52 @@ async function updateProfile(){
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
  applySpiretProProfileStyle();
 }
+async function ensureSavedMessagesChat(){
+ if(!currentUser)return null;
+ const {data,error}=await supabaseClient.rpc('get_or_create_saved_messages_chat');
+ if(error){console.warn('[SpiretMod] saved messages chat:',error);return null;}
+ return data||null;
+}
 async function enterApp(){
  if(!currentUser)return;
  $('auth').style.display='none';$('startupSplash').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
  chatMessages=readData('spiretmod_messages',{});showPage('homePage');
- /* Show the shell immediately; remote profile, chats and presence hydrate after first paint. */
+ /* Show the shell immediately; create the cloud Saved Messages space before listing chats. */
  await new Promise(resolve=>requestAnimationFrame(resolve));
+ await ensureSavedMessagesChat();
  const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
  tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
  await handlePendingRoomInvite();
 }
 async function loadConversations(){
  if(!currentUser)return;
- const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,conversations(id,title,is_group,is_channel,avatar_url,created_at)').eq('user_id',currentUser.id).order('joined_at',{ascending:false});
+ const {data,error}=await supabaseClient.from('conversation_members').select('conversation_id,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',currentUser.id).order('joined_at',{ascending:false});
  if(error){toast('Не удалось загрузить чаты: '+error.message);return;}
- const ids=(data||[]).map(x=>x.conversation_id);let rows=[],peerNames={};
+ const list=[...(data||[])].sort((a,b)=>Number(!!b.conversations?.is_saved_messages)-Number(!!a.conversations?.is_saved_messages));
+ const ids=list.map(x=>x.conversation_id);let rows=[],peerNames={};
  if(ids.length){
-  /* Fetch a bounded recent window instead of the full lifetime history of every chat. */
-  const {data:msgs,error:me}=await supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300);
-  if(!me)rows=msgs||[];
-  const {data:titles}=await supabaseClient.rpc('get_my_chat_titles');(titles||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
+  /* Run the recent-preview and title lookups together; never scan full message history. */
+  const [messagesResult,titlesResult]=await Promise.all([
+   supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300),
+   supabaseClient.rpc('get_my_chat_titles')
+  ]);
+  if(!messagesResult.error)rows=messagesResult.data||[];
+  else console.warn('[SpiretMod] chat previews:',messagesResult.error);
+  if(!titlesResult.error)(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
  }
  const latest={};rows.forEach(m=>{if(!latest[m.conversation_id])latest[m.conversation_id]=m;});
- const html=(await Promise.all((data||[]).map(async item=>{
+ /* Sign all private chat avatars in one Storage request and reuse signed URLs across refreshes. */
+ const avatarValues=list.map(item=>item.conversations?.avatar_url).filter(Boolean);
+ let avatarUrls=new Map();try{avatarUrls=await resolveMediaUrls(avatarValues);}catch(e){console.warn('[SpiretMod] batch avatar URLs:',e);}
+ const html=list.map(item=>{
   const c=item.conversations;if(!c)return '';
-  const title=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
-  const m=latest[c.id],preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):'Начни общение 💜';
-   let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}
+  const saved=!!c.is_saved_messages;
+  const title=saved?'Избранное':(c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат')));
+  const m=latest[c.id],preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы': 'Начни общение 💜');
+  const avatar=avatarUrls.get(c.avatar_url)||'';
   const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
-  return '<div class="chat-row chat-open home-neon-chat-row" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(c.is_channel?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
- }))).join('');
+  return '<div class="chat-row chat-open home-neon-chat-row '+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar">'+(avatar?'<img loading="lazy" decoding="async" src="'+escapeHtml(avatar)+'">':(saved?'☆':escapeHtml(shortName(title))))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview">'+escapeHtml(preview)+'</div></div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>';
+ }).join('');
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
  $('chatList').innerHTML=html||empty;$('contactChatList').innerHTML=html||empty;
 }
@@ -2391,13 +2422,23 @@ async function openChat(conversationId,title){
  $('chatName').textContent=title||'Чат';
  $('chatStatus').textContent='Подключаемся…';
  $('chatAvatar').textContent=shortName(title||'Чат');
- const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
+ const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,is_saved_messages,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
- activeRoom=room||null;let baseTitle=room?.title||title||'Личный чат';if(room&&!room.is_group&&!room.is_channel){const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;}const displayTitle=(room&&!room.is_group&&!room.is_channel)?chatDisplayName(conversationId,baseTitle):baseTitle;
+ activeRoom=room||null;
+ /* Start fetching the timeline as soon as the room record arrives, in parallel with header metadata. */
+ const messagesTask=loadMessages();
+ messagesTask.catch(e=>console.warn('[SpiretMod] message load failed:',e));
+ let baseTitle=room?.is_saved_messages?'Избранное':(room?.title||title||'Личный чат');
+ if(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages){
+  const {data:peerTitles}=await supabaseClient.rpc('get_my_chat_titles');
+  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
+  baseTitle=(peerTitles||[]).find(x=>x.conversation_id===conversationId)?.chat_title||baseTitle;
+ }
+ const displayTitle=(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages)?chatDisplayName(conversationId,baseTitle):baseTitle;
  activePeerName=baseTitle;
- $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
+ $('chatRenameBtn').style.display=(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages)?'grid':'none';
  $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
- $('chatStatus').textContent=(room?.is_channel||room?.is_group)?'Загружаем…':'Подключаемся…';
+ $('chatStatus').textContent=room?.is_saved_messages?'Личное пространство':((room?.is_channel||room?.is_group)?'Загружаем…':'Подключаемся…');
  if(room?.is_channel||room?.is_group){
   const {count}=await supabaseClient.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',conversationId);
   if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
@@ -2412,7 +2453,7 @@ async function openChat(conversationId,title){
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
- $('chatPeerInfoBtn').style.display=(room&&!room.is_group&&!room.is_channel)?'grid':'none';
+ $('chatPeerInfoBtn').style.display=(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages)?'grid':'none';
  $('chatScreen').style.display='flex';
  $('chatScreen').style.flexDirection='column';
  $('chatScreen').style.height='100dvh';
@@ -2420,10 +2461,8 @@ async function openChat(conversationId,title){
  $('chatScreen').style.overflow='hidden';
  $('chatScreen').style.zIndex='100';
  
- /* Load the conversation timeline before nonessential status/avatar work. */
- const messagesTask=loadMessages();
+ /* Timeline fetch is already running; update peer status independently. */
  refreshPeerStatus();
- messagesTask.catch(e=>console.warn('[SpiretMod] message load failed:',e));
  if(messageChannel)await supabaseClient.removeChannel(messageChannel);
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  messageChannel=supabaseClient.channel('messages-'+conversationId)
@@ -2851,6 +2890,12 @@ document.addEventListener('visibilitychange',async()=>{
  }
 });
 async function refreshPeerStatus(){
+ if(activeRoom?.is_saved_messages){
+  $('chatStatus').textContent='Личное пространство';
+  $('chatStatus').style.color='var(--muted)';
+  spiretPeerId=null;
+  return;
+ }
  if(!activeRoom||activeRoom.is_channel||activeRoom.is_group||!currentUser)return;
  const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
  const peer=(members||[]).find(x=>x.user_id!==currentUser.id);
@@ -2883,6 +2928,9 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 (function(){
  const style=document.createElement('style');
  style.textContent=`
+ .saved-messages-row{background:linear-gradient(110deg,rgba(132,83,205,.14),rgba(255,255,255,.015));border:1px solid rgba(190,150,255,.22)!important;border-radius:17px!important;margin-bottom:7px!important}
+ .saved-messages-row .avatar{background:linear-gradient(135deg,#a66cff,#56328b);color:#fff;font-size:27px}
+ .saved-messages-mark{color:#d2adff;font-size:11px;margin-left:4px}
  .spiret-tools{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.07)}
  .spiret-more-menu{position:absolute;right:12px;bottom:calc(100% + 10px);z-index:10002;min-width:185px;padding:7px;background:#211832;border:1px solid rgba(190,150,255,.35);border-radius:15px;box-shadow:0 12px 32px #000b}
  .spiret-more-menu button{display:block;width:100%;text-align:left;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#f1e7ff;font-size:14px}
