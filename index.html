@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
+<meta name="spiret-build" content="2026-12-15-auto-refresh-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="/assets/spiretmod-logo.svg">
@@ -2965,6 +2966,53 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 })();
 
 </script>
+
+<script>
+/* SpiretMod WebView: detect published site updates without manual cache clearing. */
+(function(){
+  const buildTag=document.querySelector('meta[name="spiret-build"]');
+  if(!buildTag) return;
+  const currentBuild=buildTag.content;
+  let checking=false;
+  async function checkForUpdate(){
+    if(checking || document.visibilityState==='hidden') return;
+    checking=true;
+    try{
+      const url=new URL(location.href);
+      url.searchParams.delete('__spiret_refresh');
+      url.searchParams.set('__spiret_check',String(Date.now()));
+      const response=await fetch(url.toString(),{cache:'no-store',credentials:'same-origin'});
+      if(!response.ok) return;
+      const html=await response.text();
+      const match=html.match(/<meta\s+name=["']spiret-build["']\s+content=["']([^"']+)["']/i);
+      if(match && match[1] && match[1]!==currentBuild){
+        const next=new URL(location.href);
+        next.searchParams.delete('__spiret_check');
+        next.searchParams.set('__spiret_refresh',match[1]);
+        location.replace(next.toString());
+      }
+    }catch(e){
+      /* Offline or temporary network failure: retry on the next check. */
+    }finally{
+      checking=false;
+    }
+  }
+  const cleanRefreshParam=()=>{
+    const u=new URL(location.href);
+    if(u.searchParams.has('__spiret_refresh')){
+      u.searchParams.delete('__spiret_refresh');
+      history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+    }
+  };
+  cleanRefreshParam();
+  setInterval(checkForUpdate,90000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible') checkForUpdate();
+  });
+  window.addEventListener('focus',checkForUpdate);
+})();
+</script>
+
 </body>
 </html>
 
