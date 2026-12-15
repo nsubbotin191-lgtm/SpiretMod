@@ -870,7 +870,6 @@ body{background:#07050d}
 .chat-video{display:block;width:min(100%,290px);max-height:300px;border-radius:14px;margin-top:7px;background:#090610}
 .chat-file-attachment{display:flex;align-items:center;gap:8px;max-width:260px;padding:11px 13px;margin-top:7px;border:1px solid rgba(201,165,255,.28);border-radius:13px;background:rgba(127,75,183,.16);color:#ead9ff;text-decoration:none;overflow-wrap:anywhere;font-size:12px}
 .privacy-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
-#chatPeerInfoBtn{flex:0 0 42px}
 
 /* Official SpiretMod identity — shared SVG mark across app entry points. */
 .splash-mark.splash-logo-image{
@@ -1604,7 +1603,7 @@ body{
         <span class="chat-head-status" id="chatStatus">● В сети</span>
       </div>
     </div>
-    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatPeerInfoBtn" style="display:none" aria-label="Профиль собеседника" onclick="showPeerProfile()">♙</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
@@ -2625,7 +2624,6 @@ async function openChat(conversationId,title){
  $('messageInput').disabled=!canPost;$('photoPickBtn').style.display=canPost?'grid':'none';
  $('messageInput').placeholder=canPost?'Написать сообщение...':'Публиковать может только владелец';
  $('chatInfoBtn').style.display=(room?.is_group||room?.is_channel)?'grid':'none';
- $('chatPeerInfoBtn').style.display=(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages)?'grid':'none';
  $('chatScreen').style.display='flex';
  $('chatScreen').style.flexDirection='column';
  $('chatScreen').style.height='100dvh';
