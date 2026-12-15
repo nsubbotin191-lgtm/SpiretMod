@@ -3183,7 +3183,9 @@ function getReceiptLabel(message){
  return '✓ Отправлено';
 }
 
-function bootSpiretMod(){if(window.__spiretBootStarted)return;window.__spiretBootStarted=true;const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp().catch(error=>{console.error('[SpiretMod] boot error:',error);$('startupSplash').style.display='none';$('app').style.display='none';$('auth').style.display='flex';setAuthStatus('Не удалось восстановить вход. Войди вручную.',true);});}\n/* Start as soon as the document is parsed; never wait for remote fonts/images. */\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootSpiretMod,{once:true});else bootSpiretMod();
+function bootSpiretMod(){if(window.__spiretBootStarted)return;window.__spiretBootStarted=true;const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp().catch(error=>{console.error('[SpiretMod] boot error:',error);$('startupSplash').style.display='none';$('app').style.display='none';$('auth').style.display='flex';setAuthStatus('Не удалось восстановить вход. Войди вручную.',true);});}
+/* Start as soon as the document is parsed; never wait for remote fonts/images. */
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootSpiretMod,{once:true});else bootSpiretMod();
 
 
 
