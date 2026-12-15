@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-spire-currency-1">
+<meta name="spiret-build" content="2026-12-16-chat-peer-header-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1597,7 +1597,7 @@ body{
   <div class="chat-head">
     <button class="icon-btn" onclick="closeChat()">←</button>
     <div class="avatar" id="chatAvatar">A</div>
-    <div class="chat-head-info">
+    <div class="chat-head-info" id="chatHeadInfo">
       <div class="chat-head-name" id="chatName">Alex</div>
       <div class="chat-head-subline">
         <span class="chat-head-username" id="chatUsername" style="display:none"></span>
@@ -2607,6 +2607,8 @@ async function openChat(conversationId,title){
   $('chatStatus').textContent=n+' '+noun;
  }
  const isDirectPeer=!!(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages);
+ $('chatHeadInfo').style.cursor=isDirectPeer?'pointer':'default';
+ $('chatHeadInfo').onclick=isDirectPeer?showPeerProfile:null;
  if(isDirectPeer){
   await loadDirectChatHeader(conversationId,chatOpenVersion,displayTitle);
  }else{
