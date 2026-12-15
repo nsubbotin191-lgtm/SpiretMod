@@ -611,7 +611,7 @@ body{background:#07050d}
 .pro-status.active{background:#7c44bb24;color:#e0c3ff;border:1px solid #bd8aff55}
 .pro-modal .primary-btn{width:100%;opacity:.85}
 
-#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .35s ease,visibility .35s ease;animation:splashFailsafe .4s ease 12s forwards}
+#startupSplash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(ellipse at 50% 42%,rgba(128,62,220,.25),transparent 42%),#07050d;transition:opacity .2s ease,visibility .2s ease}
 #startupSplash.leaving{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-mark{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:55px;font-weight:900;background:linear-gradient(145deg,#d9b3ff,#9650f2 55%,#5e25bd);box-shadow:0 0 0 1px #ffffff30,inset 0 1px #ffffff66,0 0 65px #984dff88;animation:splashFloat 2s ease-in-out infinite}
@@ -1394,7 +1394,7 @@ body{
       var status=document.getElementById('authStatus');
       if(status)status.textContent='Не удалось запустить приложение автоматически. Проверь интернет и попробуй войти вручную.';
     }
-  },25000);
+  },10000);
 })();
 
 /* Android WebView-friendly snowfall using lightweight CSS animations. */
@@ -3028,7 +3028,7 @@ async function startApp() {
   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),20000))
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),9000))
     ]);
     const { data, error } = sessionResult;
     if (error) throw error;
@@ -3197,7 +3197,7 @@ function getReceiptLabel(message){
  return '✓ Отправлено';
 }
 
-window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();});
+function bootSpiretMod(){const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();}\n/* Start as soon as the document is parsed; never wait for remote fonts/images. */\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootSpiretMod,{once:true});else bootSpiretMod();
 
 
 
