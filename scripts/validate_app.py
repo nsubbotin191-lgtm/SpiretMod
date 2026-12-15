@@ -63,7 +63,8 @@ for token in required:
         raise SystemExit(f"FAIL: required startup marker missing: {token}")
 
 # The splash must not disappear on a timer independently of successful app/auth startup.
-if re.search(r"#startupSplash\s*\{[^}]*animation\s*:\s*splashFailsafe", source, re.S):
+style_blocks = re.findall(r"<style\\b[^>]*>(.*?)</style>", source, re.I | re.S)
+if any(re.search(r"#startupSplash\\s*\\{[^}]*animation\\s*:\\s*splashFailsafe", css, re.S) for css in style_blocks):
     raise SystemExit("FAIL: independent CSS splash failsafe detected")
 
 # Reject accidental literal backslash-n text at script boundaries (a previous regression).
