@@ -2131,12 +2131,13 @@ async function updateProfile(){
  let signedAvatar='',signedBanner='';
  try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){console.warn('[SpiretMod] avatar URL:',e);}
  try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){console.warn('[SpiretMod] banner URL:',e);}
- const [avatarLoaded,bannerLoaded]=await Promise.all([preloadProfileImage(signedAvatar),preloadProfileImage(signedBanner)]);
- $('profileAvatar').textContent=avatarLoaded?'':shortName(displayName);
- $('profileAvatar').style.backgroundImage=avatarLoaded?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
+ // Do not gate CSS image rendering on the Image() preload probe: Android WebView
+ // can report a false negative even when the signed URL is displayable as a CSS background.
+ $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
+ $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
  $('profileAvatar').style.backgroundColor=profileBackground;
- $('profileBanner').style.backgroundImage=bannerLoaded?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
+ $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
  applyProFrame();applySpiretProfilePreferences();
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
