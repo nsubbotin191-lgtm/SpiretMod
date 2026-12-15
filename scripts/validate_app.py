@@ -63,11 +63,11 @@ for token in required:
         raise SystemExit(f"FAIL: required startup marker missing: {token}")
 
 # The splash must not disappear on a timer independently of successful app/auth startup.
-if re.search(r"#startupSplash\\s*\\{[^}]*animation\\s*:\\s*splashFailsafe", source, re.S):
+if re.search(r"#startupSplash\s*\{[^}]*animation\s*:\s*splashFailsafe", source, re.S):
     raise SystemExit("FAIL: independent CSS splash failsafe detected")
 
 # Reject accidental literal backslash-n text at script boundaries (a previous regression).
-if re.search(r"\\\\n\\s*</script>", source):
+if re.search(r"\\n\s*</script>", source):
     raise SystemExit("FAIL: literal \\n immediately before script close")
 
 print(f"PASS: {len(inline)} inline scripts passed node --check")
