@@ -1596,7 +1596,7 @@ body{
 <div id="chatScreen">
   <div class="chat-head">
     <button class="icon-btn" onclick="closeChat()">←</button>
-    <div class="avatar" id="chatAvatar">A</div>
+    <button type="button" class="avatar chat-peer-avatar-button" id="chatAvatar" aria-label="Открыть профиль собеседника" onclick="showPeerProfile()">A</button>
     <div class="chat-head-info" id="chatHeadInfo">
       <div class="chat-head-name" id="chatName">Alex</div>
       <div class="chat-head-subline">
@@ -3320,6 +3320,9 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  #chatScreen .chat-head-username{max-width:39%;font-size:10px}
  #chatScreen .chat-head-status{font-size:10px}
 }
+
+#chatScreen .chat-head .chat-peer-avatar-button{appearance:none;-webkit-appearance:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;}
+#chatScreen .chat-head .chat-peer-avatar-button img{pointer-events:none}
 </style>
 
 </body>
