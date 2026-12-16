@@ -2348,10 +2348,54 @@ async function sendAttachment(file){
   await loadMessages();await loadConversations();toast('Вложение отправлено 💜');
  }catch(e){toast('Не удалось отправить файл: '+e.message);}
 }
+function updateMessageReactionUI(messageId){
+ const bubble=Array.from(document.querySelectorAll('.message[data-message-id]')).find(el=>el.dataset.messageId===messageId);
+ const message=currentMessages.find(m=>m.id===messageId);
+ if(!bubble||!message)return;
+ let tools=bubble.querySelector('.message-tools');
+ const counts={};(message.reactions||[]).forEach(r=>{counts[r.emoji]=(counts[r.emoji]||0)+1;});
+ if(!Object.keys(counts).length){tools?.remove();return;}
+ if(!tools){tools=document.createElement('div');tools.className='message-tools';const meta=bubble.querySelector('.message-meta');bubble.insertBefore(tools,meta||bubble.querySelector('.react-picker'));}
+ tools.innerHTML='';
+ Object.entries(counts).forEach(([emoji,n])=>{
+  const button=document.createElement('button');button.className='react-chip';button.textContent=emoji+' '+n;
+  button.onclick=()=>toggleReaction(messageId,emoji);tools.appendChild(button);
+ });
+}
+const reactionRequests=new Map();
 async function toggleReaction(messageId,emoji){
- const own=(currentMessages.find(m=>m.id===messageId)?.reactions||[]).find(r=>r.user_id===currentUser.id&&r.emoji===emoji);
- const result=own?await supabaseClient.from('message_reactions').delete().eq('id',own.id):await supabaseClient.from('message_reactions').insert({message_id:messageId,user_id:currentUser.id,emoji});
- if(result.error){toast('Реакция не сохранилась: '+result.error.message);return;} await loadMessages();
+ if(!currentUser)return;
+ const message=currentMessages.find(m=>m.id===messageId);if(!message)return;
+ if(!Array.isArray(message.reactions))message.reactions=[];
+ const key=messageId+':'+emoji;
+ if(reactionRequests.has(key))return;
+ const own=message.reactions.find(r=>r.user_id===currentUser.id&&r.emoji===emoji&&!r.optimistic);
+ const previous=own?{...own}:null;
+ const optimisticId='optimistic-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ if(own)message.reactions=message.reactions.filter(r=>r!==own);
+ else message.reactions.push({id:optimisticId,message_id:messageId,user_id:currentUser.id,emoji,optimistic:true});
+ updateMessageReactionUI(messageId);
+ const request=(async()=>{
+  const result=own
+   ?await supabaseClient.from('message_reactions').delete().eq('id',own.id)
+   :await supabaseClient.from('message_reactions').insert({message_id:messageId,user_id:currentUser.id,emoji}).select('id,message_id,user_id,emoji').single();
+  if(result.error){
+   const current=currentMessages.find(m=>m.id===messageId);
+   if(current){
+    current.reactions=(current.reactions||[]).filter(r=>r.id!==optimisticId);
+    if(previous&&!current.reactions.some(r=>r.id===previous.id))current.reactions.push(previous);
+    updateMessageReactionUI(messageId);
+   }
+   toast('Реакция не сохранилась: '+result.error.message);return;
+  }
+  if(!own&&result.data){
+   const current=currentMessages.find(m=>m.id===messageId);
+   const index=current?.reactions?.findIndex(r=>r.id===optimisticId)??-1;
+   if(index>=0)current.reactions[index]=result.data;
+  }
+ })();
+ reactionRequests.set(key,request);
+ try{await request;}finally{reactionRequests.delete(key);}
 }
 async function showRoomSettings(){
  if(!activeRoom||activeRoom.created_by!==currentUser.id){toast('Управлять может создатель чата');return;}
@@ -2915,6 +2959,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     }
    }
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
+   b.dataset.messageId=m.id;
    if(roomSnapshot?.is_channel){
     const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:#d9bdff';
     author.textContent=activeRoom.title||'Канал';b.appendChild(author);
