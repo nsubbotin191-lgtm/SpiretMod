@@ -1400,6 +1400,22 @@ body{
 .composer-text-wrap{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:4px}.composer-text-wrap textarea{display:block;width:100%;min-width:0;flex:1 1 auto;box-sizing:border-box}.message-format-toolbar{display:flex;align-items:center;gap:5px;padding:0 2px;flex:0 0 auto;min-height:28px}.message-format-toolbar button{min-width:30px;height:28px;border:1px solid rgba(190,145,255,.28);border-radius:8px;background:rgba(116,75,160,.14);color:var(--text);font-size:13px}.message-format-toolbar button:active{background:rgba(170,115,245,.35)}.message-content strong{font-weight:800}.message-content em{font-style:italic}
 </style>
 <style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
+<style id="spiret-composer-mobile-fix">
+@media(max-width:900px){
+ #chatScreen .message-input .composer-text-wrap{
+  order:2!important;flex:1 1 0%!important;width:0!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;align-self:stretch!important;gap:4px!important;
+ }
+ #chatScreen .message-input .composer-text-wrap .message-format-toolbar{
+  order:0!important;display:flex!important;flex:0 0 28px!important;width:100%!important;min-width:0!important;
+ }
+ #chatScreen .message-input .composer-text-wrap textarea{
+  order:1!important;display:block!important;flex:1 1 auto!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:48px!important;min-height:48px!important;max-height:132px!important;
+ }
+}
+</style>
 </head>
 <body class="neon-glass">
 
