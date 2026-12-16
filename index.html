@@ -2696,12 +2696,12 @@ async function loadConversations(){
    retrySupabaseRead(()=>supabaseClient.rpc('get_my_chat_titles'),'названия чатов').catch(error=>({data:null,error}))
   ]);
   if(membersResult.error)throw membersResult.error;if(!valid())return;
-  const list=(membersResult.data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id);
+  const list=(membersResult.data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id),directIds=list.filter(x=>!x.conversations.is_group&&!x.conversations.is_channel&&!x.conversations.is_saved_messages).map(x=>x.conversation_id);
   let rows=[],peerNames={},peerAvatarByChat={};
   if(titlesResult.error)console.warn('[SpiretMod] chat titles:',titlesResult.error);
   else(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
-  if(ids.length){
-   const memberResult=await retrySupabaseRead(()=>supabaseClient.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids).neq('user_id',viewerId),'участники личных чатов').catch(error=>({data:null,error}));
+  if(directIds.length){
+   const memberResult=await retrySupabaseRead(()=>supabaseClient.from('conversation_members').select('conversation_id,user_id').in('conversation_id',directIds).neq('user_id',viewerId),'участники личных чатов').catch(error=>({data:null,error}));
    if(!memberResult.error&&memberResult.data?.length){
     const peerIds=[...new Set(memberResult.data.map(x=>x.user_id))];
     const profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select('id,avatar_url').in('id',peerIds),'аватары собеседников').catch(error=>({data:null,error}));
