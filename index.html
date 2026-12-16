@@ -2451,7 +2451,7 @@ async function updateProfile(){
  isPro=!!data?.is_pro;
  window.currentProfileUsername=username;window.currentProfileIsPro=isPro;window.currentProfileDisplayName=displayName;
  const medalsEl=$('profileMedals');
- if(medalsEl)medalsEl.hidden=!['0a28bfd2-d805-4215-b393-7631231341ce','0371e2dc-3ef1-4c20-bf83-dfbfb9a24589'].includes(currentUser.id);
+ if(medalsEl)medalsEl.hidden=!(currentUser.id==='0a28bfd2-d805-4215-b393-7631231341ce'||String(username||'').replace(/^@/,'').toLowerCase()==='user_0371e2dc');
 
  try{const ownerResult=await supabaseClient.rpc('is_spiret_owner');if(ownerResult.error)throw ownerResult.error;isSpiretOwner=!!ownerResult.data;}
  catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
