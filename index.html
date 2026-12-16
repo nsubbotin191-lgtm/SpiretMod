@@ -1706,7 +1706,7 @@ function refreshEmailMask() {
   const email = $('emailInput');
   const masked = $('emailMaskedInput');
   if (!email || !masked) return;
-  const shouldMask = authMode === 'login' && !!email.value.trim() && document.activeElement !== email;
+  const shouldMask = authMode === 'login' && !!email.value.trim() && email.validity.valid && document.activeElement !== email;
   if (shouldMask) {
     masked.value = maskEmailForDisplay(email.value);
     masked.hidden = false;
