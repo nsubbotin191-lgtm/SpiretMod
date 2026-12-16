@@ -1397,6 +1397,7 @@ body{
 }
 
 .message{touch-action:pan-y}.message.swipe-reply-flash{outline:2px solid rgba(190,135,255,.8);transform:translateX(-5px);transition:transform .18s,outline .18s}#spiretPinnedBanner{display:none;margin:7px 12px 0;padding:9px 12px;border:1px solid rgba(181,128,255,.4);border-radius:13px;background:rgba(95,55,145,.2);color:#ead9ff;font-size:12px;cursor:pointer}
+.message-format-toolbar{display:flex;align-items:center;gap:5px;padding:3px 4px;flex-shrink:0}.message-format-toolbar button{min-width:30px;height:28px;border:1px solid rgba(190,145,255,.28);border-radius:8px;background:rgba(116,75,160,.14);color:var(--text);font-size:13px}.message-format-toolbar button:active{background:rgba(170,115,245,.35)}.message-content strong{font-weight:800}.message-content em{font-style:italic}
 </style>
 <style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
 </head>
@@ -1648,6 +1649,11 @@ body{
    <div id="replyPreview" class="hidden composer-context reply-context"><div class="composer-context-copy"><strong>Ответ</strong><span id="replyPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelReply()" aria-label="Отменить ответ">✕</button></div>
    <div id="editPreview" class="hidden composer-context edit-context"><div class="composer-context-copy"><strong>✎ Редактирование</strong><span id="editPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelEditMessage()" aria-label="Отменить редактирование">✕</button></div>
    <button class="pro-emoji-button composer-icon-button" type="button" onclick="showProEmojiPack()" aria-label="Эмодзи">☺</button>
+   <div class="message-format-toolbar" role="toolbar" aria-label="Форматирование текста">
+    <button type="button" onclick="applyMessageFormat('bold')" aria-label="Жирный" title="Жирный"><b>B</b></button>
+    <button type="button" onclick="applyMessageFormat('italic')" aria-label="Курсив" title="Курсив"><i>I</i></button>
+    <button type="button" onclick="applyMessageFormat('normal')" aria-label="Обычный текст" title="Убрать форматирование">Aa</button>
+   </div>
    <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="autoResizeMessageInput(this);scheduleSpiretTyping()"></textarea>
    <button class="icon-btn composer-icon-button" id="photoPickBtn" type="button" aria-label="Прикрепить файл">📎</button>
    <button class="primary-btn composer-send-button" id="sendMessageBtn" onclick="submitMessage()" aria-label="Отправить сообщение">➤</button>
@@ -2924,6 +2930,28 @@ async function loadMessages(){
  currentMessages=messages;
  await renderMessages(loadVersion,conversationId,activeRoom);
 }
+function appendFormattedMessage(container,text){
+ const value=String(text||''),pattern=/\\*\\*([^*\\n]+)\\*\\*|\\*([^*\\n]+)\\*/g;
+ let cursor=0,match;
+ while((match=pattern.exec(value))){
+  if(match.index>cursor)appendMessageLinks(container,value.slice(cursor,match.index));
+  const node=document.createElement(match[1]?'strong':'em');
+  appendMessageLinks(node,match[1]||match[2]);container.appendChild(node);cursor=pattern.lastIndex;
+ }
+ if(cursor<value.length)appendMessageLinks(container,value.slice(cursor));
+}
+function applyMessageFormat(kind){
+ const input=$('messageInput');if(!input)return;
+ const start=input.selectionStart??0,end=input.selectionEnd??0;
+ if(start===end){toast('Сначала выдели текст');input.focus();return;}
+ const selected=input.value.slice(start,end);
+ let replacement=selected;
+ if(kind==='bold')replacement='**'+selected.replace(/^\\*\\*(.*?)\\*\\*$/s,'$1')+'**';
+ else if(kind==='italic')replacement='*'+selected.replace(/^\\*(.*?)\\*$/s,'$1')+'*';
+ else replacement=selected.replace(/\\*\\*/g,'').replace(/\\*/g,'');
+ input.setRangeText(replacement,start,end,'select');
+ input.focus();autoResizeMessageInput(input);
+}
 function appendMessageLinks(container,text){
  const urlPattern=/https?:\/\/[^\s<>"']+/gi;
  let cursor=0,match;
@@ -2992,7 +3020,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     const totalLabel=document.createElement('div');totalLabel.className='spiret-poll-total';totalLabel.textContent=total+' голосов'+(m.poll.closed_at?' · Опрос закрыт':'');card.appendChild(totalLabel);
     opts.forEach(option=>{const count=votes.filter(v=>v.option_id===option.id).length,pct=total?Math.round(count/total*100):0,mine=votes.some(v=>v.option_id===option.id&&v.user_id===currentUser.id);const button=document.createElement('button');button.type='button';button.className='spiret-poll-option'+(mine?' selected':'');button.disabled=!!m.poll.closed_at;const label=document.createElement('span');label.className='spiret-poll-option-label';label.textContent=(mine?'✓ ':'')+option.option_text;button.appendChild(label);const stats=document.createElement('span');stats.className='spiret-poll-option-stats';stats.textContent=count+' · '+pct+'%';button.appendChild(stats);const bar=document.createElement('span');bar.className='spiret-poll-option-bar';bar.style.width=pct+'%';button.appendChild(bar);button.addEventListener('click',()=>spiretVote(m.poll.id,option.id,m.poll.multiple_choice));card.appendChild(button);});
     const footer=document.createElement('div');footer.className='spiret-poll-footer';footer.textContent=m.poll.multiple_choice?'Можно выбрать несколько вариантов':'Выбери один вариант';card.appendChild(footer);b.appendChild(card);
-   }else if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
+   }else if(m.content){const t=document.createElement('div');t.className='message-content';appendFormattedMessage(t,m.content);animateProEmojiText(t);b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');img.src=mediaUrlMap.get(m.image_url)||'';if(!img.src)img.alt='Фото недоступно';img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank','noopener,noreferrer');b.appendChild(img);}
    else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');video.src=mediaUrlMap.get(m.attachment_url)||'';video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
    else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');fileLink.href=mediaUrlMap.get(m.attachment_url)||'#';fileLink.target='_blank';fileLink.rel='noopener noreferrer';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
@@ -3055,7 +3083,7 @@ async function refreshPinnedMessage(){
  if(!data?.length){banner?.remove();return;}
  const item=data[0],message=currentMessages.find(m=>m.id===item.message_id),label=message?.content||item.messages?.content||'Вложение';
  if(!banner){banner=document.createElement('button');banner.type='button';banner.id='spiretPinnedBanner';box.parentElement.insertBefore(banner,box);}
- banner.textContent='📌 Закреплено: '+String(label).slice(0,90);banner.style.display='block';
+ banner.textContent='📌 '+String(label).slice(0,110);banner.style.display='block';banner.title='Перейти к закреплённому сообщению';
  banner.onclick=()=>{const target=box.querySelector('[data-message-id="'+item.message_id+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('swipe-reply-flash');setTimeout(()=>target.classList.remove('swipe-reply-flash'),700);}};
 }
 function showMessageActions(messageId){
