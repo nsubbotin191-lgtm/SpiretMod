@@ -1511,8 +1511,8 @@ body{
       <div class="profile-banner" id="profileBanner"></div>
       <div class="profile-hero-content">
         <div class="profile-avatar" id="profileAvatar">S</div>
-        <div class="profile-name" id="profileName">Spiret User</div>
-        <div class="profile-handle" id="profileEmail">@user</div>
+        <div class="profile-name" id="profileName">Загружаем профиль…</div>
+        <div class="profile-handle" id="profileEmail">Подключаемся…</div>
         <div class="profile-online"><i></i><span>В сети</span><span class="profile-online-arrow">›</span></div>
       </div>
     </div>
@@ -1623,6 +1623,29 @@ const $ = id => document.getElementById(id);
 const SUPABASE_URL = 'https://adbrpjvdxkwbsgfolmiw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_qwK1meFQdfJXBKlnBOF2mw_pTfiWlyc';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Retry only read operations after temporary network/server failures. Never retry
+// authorization failures or writes, and never clear/replace the user's session.
+async function retrySupabaseRead(operation, label, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const result = await operation();
+      if (result?.error) throw result.error;
+      return result;
+    } catch (error) {
+      lastError = error;
+      const status = Number(error?.status || error?.statusCode || 0);
+      const message = String(error?.message || error || '');
+      const transient = !status || status === 408 || status === 429 || status >= 500 ||
+        /network|fetch|timeout|timed out|temporar|connection|failed to load/i.test(message);
+      if (!transient || attempt === attempts - 1) break;
+      await new Promise(resolve => setTimeout(resolve, 700 * (2 ** attempt)));
+    }
+  }
+  console.warn('[SpiretMod] read request failed after retries:', label, lastError);
+  throw lastError;
+}
 
 let authMode = 'login';
 let currentUser = null;
@@ -2378,15 +2401,20 @@ async function updateProfile(){
  let avatarUrl=currentUser.user_metadata?.avatar_url||'',bannerUrl='',profileBackground='#24163a',username='',isPro=false,data=null;
  const fullSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color';
  const coreSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro';
- let profileResult=await supabaseClient.from('profiles').select(fullSelect).eq('id',currentUser.id).maybeSingle();
- if(profileResult.error){
-  console.warn('[SpiretMod] full profile query failed; retrying core profile fields:',profileResult.error);
-  profileResult=await supabaseClient.from('profiles').select(coreSelect).eq('id',currentUser.id).maybeSingle();
+ let profileResult;
+ try {
+  profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select(fullSelect).eq('id',currentUser.id).maybeSingle(),'профиль');
+ } catch(fullError) {
+  console.warn('[SpiretMod] full profile query failed; retrying core profile fields:',fullError);
+  try {
+   profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select(coreSelect).eq('id',currentUser.id).maybeSingle(),'основные поля профиля');
+  } catch(profileError) {
+   console.error('[SpiretMod] profile hydration failed:',profileError);
+   toast('Не удалось загрузить профиль из-за соединения. Аккаунт сохранён — нажми обновить профиль позже.');
+   return; // Keep the existing identity on screen; never replace it with a fake default.
+  }
  }
- if(profileResult.error){
-  console.error('[SpiretMod] profile hydration failed:',profileResult.error);
-  toast('Не удалось загрузить профиль. Данные не удалены; попробуй обновить экран позже.');
- }else data=profileResult.data;
+ data=profileResult.data;
  if(data?.display_name)displayName=data.display_name.replace(/[✓✔☑️♛♕]/g,'').replace(/\bPRO\b/gi,'').replace(/\s{2,}/g,' ').trim();
  if(data?.username)username=data.username;
  if(data?.avatar_url)avatarUrl=data.avatar_url;
@@ -2553,8 +2581,8 @@ async function loadConversations(){
  try{
   /* Memberships and peer titles are independent: fetch them together. */
   const [membersResult,titlesResult]=await Promise.all([
-   supabaseClient.from('conversation_members').select('conversation_id,joined_at,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false}),
-   supabaseClient.rpc('get_my_chat_titles')
+   retrySupabaseRead(()=>supabaseClient.from('conversation_members').select('conversation_id,joined_at,conversations(id,title,is_group,is_channel,is_saved_messages,avatar_url,created_at)').eq('user_id',viewerId).order('joined_at',{ascending:false}),'список участников чатов'),
+   retrySupabaseRead(()=>supabaseClient.rpc('get_my_chat_titles'),'названия чатов').catch(error=>({data:null,error}))
   ]);
   if(membersResult.error)throw membersResult.error;if(!valid())return;
   const list=(membersResult.data||[]).filter(x=>x.conversations),ids=list.map(x=>x.conversation_id);
@@ -2562,7 +2590,7 @@ async function loadConversations(){
   if(titlesResult.error)console.warn('[SpiretMod] chat titles:',titlesResult.error);
   else(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
   if(ids.length){
-   const mr=await supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000);
+   const mr=await retrySupabaseRead(()=>supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000),'последние сообщения').catch(error=>({data:null,error}));
    if(!valid())return;
    if(mr.error)console.warn('[SpiretMod] chat previews:',mr.error);else rows=mr.data||[];
   }
