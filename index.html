@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-email-privacy-1">
+<meta name="spiret-build" content="2026-12-16-email-keyboard-privacy-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -195,6 +195,12 @@ button{cursor:pointer;color:inherit}
  color:white;padding:0 15px;outline:none;
 }
 .field input:focus{border-color:var(--violet)}
+.email-mask-wrap{position:relative;width:100%}
+.email-mask-wrap input{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:#fff!important}
+.email-mask-wrap input::placeholder{-webkit-text-fill-color:#9f91b2;color:#9f91b2}
+.email-mask-overlay{position:absolute;inset:0;display:flex;align-items:center;padding:0 15px;overflow:hidden;white-space:nowrap;pointer-events:none;color:#fff;font-size:inherit;letter-spacing:inherit}
+.email-mask-overlay:empty{display:none}
+
 .auth-submit{width:100%;margin-top:16px}
 .auth-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin-top:22px}
 .hidden{display:none!important}
@@ -1453,8 +1459,10 @@ body{
       </div>
       <div class="field">
         <label>Электронная почта</label>
-        <input id="emailInput" type="email" placeholder="name@example.com" required onblur="refreshEmailMask()">
-        <input id="emailMaskedInput" type="text" placeholder="name@example.com" readonly hidden aria-label="Скрытая электронная почта. Нажми, чтобы изменить." onfocus="revealEmailInput()" onclick="revealEmailInput()">
+        <div class="email-mask-wrap">
+          <input id="emailInput" type="password" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@example.com" pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+" required aria-label="Электронная почта" oninput="refreshEmailMask()">
+          <span id="emailMaskOverlay" class="email-mask-overlay" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="field">
         <label>Пароль</label>
@@ -1704,27 +1712,10 @@ function maskEmailForDisplay(email) {
 }
 function refreshEmailMask() {
   const email = $('emailInput');
-  const masked = $('emailMaskedInput');
-  if (!email || !masked) return;
-  const shouldMask = authMode === 'login' && !!email.value.trim() && email.validity.valid && document.activeElement !== email;
-  if (shouldMask) {
-    masked.value = maskEmailForDisplay(email.value);
-    masked.hidden = false;
-    email.hidden = true;
-  } else {
-    masked.hidden = true;
-    email.hidden = false;
-  }
-}
-function revealEmailInput() {
-  const email = $('emailInput');
-  const masked = $('emailMaskedInput');
-  if (!email || !masked) return;
-  masked.hidden = true;
-  email.hidden = false;
-  email.focus();
-  const end = email.value.length;
-  try { email.setSelectionRange(end, end); } catch (_) {}
+  const overlay = $('emailMaskOverlay');
+  if (!email || !overlay) return;
+  const value = email.value || '';
+  overlay.textContent = value ? maskEmailForDisplay(value) : '';
 }
 function setAuthMode(mode) {
   authMode = mode;
