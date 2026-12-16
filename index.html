@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-medal-transparent-2">
+<meta name="spiret-build" content="2026-12-16-email-privacy-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1453,7 +1453,8 @@ body{
       </div>
       <div class="field">
         <label>Электронная почта</label>
-        <input id="emailInput" type="email" placeholder="name@example.com" required>
+        <input id="emailInput" type="email" placeholder="name@example.com" required onblur="refreshEmailMask()">
+        <input id="emailMaskedInput" type="text" placeholder="name@example.com" readonly hidden aria-label="Скрытая электронная почта. Нажми, чтобы изменить." onfocus="revealEmailInput()" onclick="revealEmailInput()">
       </div>
       <div class="field">
         <label>Пароль</label>
@@ -1691,8 +1692,43 @@ function toast(message) {
   clearTimeout(window.toastTimer);
   window.toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
 }
+function maskEmailForDisplay(email) {
+  const value = String(email || '').trim();
+  const at = value.lastIndexOf('@');
+  if (at <= 0) return value;
+  const local = value.slice(0, at);
+  const domain = value.slice(at + 1);
+  if (local.length <= 2) return local[0] + '*'.repeat(Math.max(2, local.length - 1)) + '@' + domain;
+  const visibleEnd = local.length > 4 ? 1 : 0;
+  return local.slice(0, 2) + '*'.repeat(Math.max(3, local.length - 2 - visibleEnd)) + (visibleEnd ? local.slice(-1) : '') + '@' + domain;
+}
+function refreshEmailMask() {
+  const email = $('emailInput');
+  const masked = $('emailMaskedInput');
+  if (!email || !masked) return;
+  const shouldMask = authMode === 'login' && !!email.value.trim() && document.activeElement !== email;
+  if (shouldMask) {
+    masked.value = maskEmailForDisplay(email.value);
+    masked.hidden = false;
+    email.hidden = true;
+  } else {
+    masked.hidden = true;
+    email.hidden = false;
+  }
+}
+function revealEmailInput() {
+  const email = $('emailInput');
+  const masked = $('emailMaskedInput');
+  if (!email || !masked) return;
+  masked.hidden = true;
+  email.hidden = false;
+  email.focus();
+  const end = email.value.length;
+  try { email.setSelectionRange(end, end); } catch (_) {}
+}
 function setAuthMode(mode) {
   authMode = mode;
+  refreshEmailMask();
   $('loginTab').classList.toggle('active', mode === 'login');
   $('registerTab').classList.toggle('active', mode === 'register');
   $('nameField').classList.toggle('hidden', mode !== 'register');
@@ -1740,7 +1776,7 @@ async function authSubmit(event) {
   }
   setBusy(true);
   setAuthStatus(authMode === 'register' ? 'Отправляем запрос регистрации в Supabase…' : 'Проверяем данные в Supabase…');
-  console.info('[SpiretMod] auth submit started', { mode: authMode, email });
+  console.info('[SpiretMod] auth submit started', { mode: authMode });
   try {
     if (authMode === 'register') {
       const { data, error } = await supabaseClient.auth.signUp({
