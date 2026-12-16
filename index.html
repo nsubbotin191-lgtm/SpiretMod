@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-chat-alias-list-sync-1">
+<meta name="spiret-build" content="2026-12-16-telegram-edit-mode-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1643,7 +1643,8 @@ body{
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
   <div id="replyPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #bd8aff;background:#211832;border-radius:10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span id="replyPreviewText"></span><button type="button" class="secondary-btn" style="padding:3px 8px" onclick="cancelReply()">✕</button></div></div>
-  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><button class="pro-emoji-button" type="button" onclick="showProEmojiPack()" aria-label="PRO эмодзи">🎄</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px';scheduleSpiretTyping()"></textarea><button class="primary-btn" onclick="sendMessage()">➤</button></div>
+  <div id="editPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #54baff;background:#17283b;border-radius:10px;font-size:12px;box-shadow:0 6px 22px #0005"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><strong style="display:block;color:#78c9ff;margin-bottom:3px">✎ Редактирование</strong><span id="editPreviewText" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5dce8"></span></div><button type="button" class="secondary-btn" style="padding:5px 9px" onclick="cancelEditMessage()" aria-label="Отменить редактирование">✕</button></div></div>
+  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><button class="pro-emoji-button" type="button" onclick="showProEmojiPack()" aria-label="PRO эмодзи">🎄</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px';scheduleSpiretTyping()"></textarea><button class="primary-btn" id="sendMessageBtn" onclick="submitMessage()">➤</button></div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
@@ -1830,6 +1831,7 @@ let messagePollTimer = null;
 let searchTimer = null;
 let currentMessages = [];
 let pendingReplyId = null;
+let editingMessageId = null;
 let messageLoadVersion = 0;
 let chatOpenVersion = 0;
 
@@ -2999,12 +3001,52 @@ async function forwardMessage(targetConversationId,messageId){
  if(activeConversationId===targetConversationId)await loadMessages();
  await loadConversations();
 }
-async function editMessage(messageId){
- const message=currentMessages.find(m=>m.id===messageId);if(!message)return;
- const next=window.prompt('Изменить сообщение',message.content||'');if(next===null)return;
- if(!next.trim()&&!message.image_url){toast('Пустое сообщение нельзя сохранить');return;}
- const {error}=await supabaseClient.from('messages').update({content:next}).eq('id',messageId).eq('sender_id',currentUser.id);
- if(error){toast('Не удалось изменить: '+error.message);return;}await loadMessages();await loadConversations();toast('Сообщение изменено');
+function editMessage(messageId){
+ const message=currentMessages.find(m=>m.id===messageId);if(!message||message.sender_id!==currentUser?.id)return;
+ editingMessageId=messageId;
+ cancelReply();
+ const input=$('messageInput'),preview=$('editPreview'),previewText=$('editPreviewText'),button=$('sendMessageBtn');
+ if(!input||!preview||!previewText||!button)return;
+ input.value=message.content||'';
+ input.style.height='48px';
+ input.placeholder='Изменить сообщение...';
+ previewText.textContent=message.content|| (message.image_url?'Фото':'Вложение');
+ preview.classList.remove('hidden');
+ button.textContent='✓';
+ button.setAttribute('aria-label','Сохранить изменения');
+ input.focus();
+ try{input.setSelectionRange(input.value.length,input.value.length);}catch(_){}
+}
+function cancelEditMessage(){
+ editingMessageId=null;
+ const input=$('messageInput'),preview=$('editPreview'),button=$('sendMessageBtn');
+ if(input){input.value='';input.style.height='48px';input.placeholder='Написать сообщение...';}
+ if(preview)preview.classList.add('hidden');
+ if(button){button.textContent='➤';button.setAttribute('aria-label','Отправить сообщение');}
+}
+async function submitMessage(){
+ if(editingMessageId){await saveEditedMessage();return;}
+ await sendMessage();
+}
+async function saveEditedMessage(){
+ const messageId=editingMessageId;
+ const input=$('messageInput');
+ const message=currentMessages.find(m=>m.id===messageId);
+ if(!messageId||!input||!message)return cancelEditMessage();
+ const next=input.value.trim();
+ if(!next&&!message.image_url){toast('Пустое сообщение нельзя сохранить');input.focus();return;}
+ const conversationId=activeConversationId;
+ const button=$('sendMessageBtn');
+ if(button)button.disabled=true;
+ try{
+  const {error}=await supabaseClient.from('messages').update({content:next}).eq('id',messageId).eq('sender_id',currentUser.id);
+  if(error){toast('Не удалось изменить: '+error.message);return;}
+  cancelEditMessage();
+  await loadMessages();
+  await loadConversations();
+  toast('Сообщение изменено');
+ }catch(e){toast('Не удалось изменить: '+(e?.message||'проверь соединение'));}
+ finally{if(button)button.disabled=false;}
 }
 async function deleteMessage(messageId){
  const message=currentMessages.find(m=>m.id===messageId);if(!message||message.sender_id!==currentUser.id)return;
@@ -3308,6 +3350,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  #chatScreen .message-input>button{width:44px;min-width:0;height:48px;min-height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
  #chatScreen .message-input textarea{display:block;width:100%;min-width:0;max-width:100%;height:50px;min-height:50px;max-height:50px;box-sizing:border-box;white-space:nowrap;overflow:hidden;overflow-wrap:normal;line-height:1.2;padding:0 9px;font-size:13px;align-self:center}
  #chatScreen #replyPreview{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ #chatScreen #editPreview{bottom:calc(76px + env(safe-area-inset-bottom))!important}
  @media(max-width:360px){#chatScreen .message-input{grid-template-columns:40px 40px 40px minmax(0,1fr) 40px;gap:5px;padding-left:8px;padding-right:8px}#chatScreen .message-input>button{width:40px}}
 
  .spiret-tools button{white-space:nowrap;border:1px solid rgba(190,150,255,.22);background:rgba(150,100,220,.12);color:#e8d8ff;border-radius:12px;padding:7px 10px;font-size:12px}
