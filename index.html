@@ -3693,6 +3693,50 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
 })();
 </script>
 
+
+<style id="spiret-chat-personalization-css">
+#chatScreen .message.mine{background:var(--spiret-mine-bubble,linear-gradient(135deg,#7541c9,#9258e6 70%,#a66df0))!important}
+#chatScreen .messages{background-image:var(--spiret-chat-wallpaper,linear-gradient(180deg,#0b0713,#090713))!important}
+</style>
+<script id="spiret-chat-personalization">
+(function(){
+ const choices={
+  violet:{name:'Фиолетовый',bubble:'linear-gradient(135deg,#7541c9,#9258e6 70%,#a66df0)',wall:'linear-gradient(180deg,#0b0713,#090713)'},
+  pink:{name:'Розовый',bubble:'linear-gradient(135deg,#a83f91,#d45eae)',wall:'linear-gradient(145deg,#21101f,#0c0712)'},
+  blue:{name:'Голубой',bubble:'linear-gradient(135deg,#2866b8,#438fe0)',wall:'linear-gradient(145deg,#0d1b2b,#080b14)'},
+  emerald:{name:'Изумрудный',bubble:'linear-gradient(135deg,#167d68,#27ad89)',wall:'linear-gradient(145deg,#0c211d,#080d12)'},
+  graphite:{name:'Графит',bubble:'linear-gradient(135deg,#42404b,#686575)',wall:'linear-gradient(145deg,#17161d,#09090d)'}
+ };
+ function storageKey(){return 'spiretmod_chat_looks_'+(currentUser?.id||'guest')}
+ function readAll(){try{return JSON.parse(localStorage.getItem(storageKey())||'{}')}catch(e){return {}}}
+ function saveAll(v){try{localStorage.setItem(storageKey(),JSON.stringify(v))}catch(e){toast('Не удалось сохранить оформление')}}
+ window.applyChatPersonalization=function(){
+  if(!activeConversationId)return;
+  const item=readAll()[activeConversationId]||{},p=choices[item.theme]||choices.violet,screen=document.getElementById('chatScreen');
+  if(!screen)return;
+  screen.style.setProperty('--spiret-mine-bubble',p.bubble);
+  screen.style.setProperty('--spiret-chat-wallpaper',p.wall);
+ };
+ window.setChatLook=function(theme){
+  if(!activeConversationId||!choices[theme])return;
+  const data=readAll();data[activeConversationId]={theme};saveAll(data);applyChatPersonalization();showChatPersonalization();
+ };
+ window.resetChatLook=function(){
+  if(!activeConversationId)return;
+  const data=readAll();delete data[activeConversationId];saveAll(data);applyChatPersonalization();showChatPersonalization();
+ };
+ window.showChatPersonalization=function(){
+  if(!activeConversationId)return;
+  const active=readAll()[activeConversationId]?.theme||'violet';
+  const buttons=Object.entries(choices).map(([id,p])=>'<button type="button" class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" data-chat-look="'+id+'"><span style="display:inline-block;width:25px;height:18px;border-radius:6px;vertical-align:middle;margin-right:8px;background:'+p.bubble+'"></span>'+(active===id?'✓ ':'')+p.name+'</button>').join('');
+  showModal('<h3>🎨 Оформление чата</h3><p class="chat-preview">Персональные цвета только для этого диалога. Сохраняются на устройстве.</p>'+buttons+'<button type="button" class="secondary-btn" style="width:100%;margin-top:8px" id="resetChatLook">Сбросить оформление</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+  document.querySelectorAll('[data-chat-look]').forEach(b=>b.addEventListener('click',()=>setChatLook(b.dataset.chatLook)));
+  document.getElementById('resetChatLook')?.addEventListener('click',resetChatLook);
+ };
+ document.addEventListener('DOMContentLoaded',()=>window.applyChatPersonalization());
+})();
+</script>
+
 </body>
 </html>
 
