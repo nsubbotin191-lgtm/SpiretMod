@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-telegram-composer-2">
+<meta name="spiret-build" content="2026-12-16-personalization-reactions-privacy-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1636,7 +1636,7 @@ body{
         <span class="chat-head-status" id="chatStatus">● В сети</span>
       </div>
     </div>
-    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" type="button" aria-label="Оформление этого чата" onclick="showChatPersonalization()">🎨</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
@@ -2143,7 +2143,7 @@ async function showPrivacySettings(){
  const {data,error}=await supabaseClient.rpc('get_my_spiret_privacy_settings');
  if(error){toast('Не удалось загрузить приватность: '+error.message);return;}
  const seen=data?.privacy_last_seen||'everyone',messages=data?.privacy_messages||'everyone';
- showModal('<h3>🔒 Конфиденциальность</h3><p class="chat-preview">Настрой, кто видит твою активность и кто может начинать с тобой личный диалог.</p><label>Кто видит время последнего посещения</label><select id="privacySeen"><option value="everyone" '+(seen==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(seen==='favorites'?'selected':'')+'>Избранные</option><option value="nobody" '+(seen==='nobody'?'selected':'')+'>Никто</option></select><label>Кто может писать тебе</label><select id="privacyMessages"><option value="everyone" '+(messages==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(messages==='favorites'?'selected':'')+'>Только избранные</option><option value="nobody" '+(messages==='nobody'?'selected':'')+'>Никто</option></select><button class="primary-btn" style="width:100%;margin-top:8px" onclick="savePrivacySettings()">Сохранить настройки</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="showBlockedUsers()">Заблокированные пользователи</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
+ showModal('<h3>🔒 Конфиденциальность</h3><p class="chat-preview">Настрой, кто видит твою активность и кто может начинать с тобой личный диалог.</p><label>Кто видит время последнего посещения</label><select id="privacySeen"><option value="everyone" '+(seen==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(seen==='favorites'?'selected':'')+'>Избранные</option><option value="nobody" '+(seen==='nobody'?'selected':'')+'>Никто</option></select><label>Кто может писать тебе</label><select id="privacyMessages"><option value="everyone" '+(messages==='everyone'?'selected':'')+'>Все</option><option value="favorites" '+(messages==='favorites'?'selected':'')+'>Только избранные</option><option value="nobody" '+(messages==='nobody'?'selected':'')+'>Никто</option></select><button class="primary-btn" style="width:100%;margin-top:8px" onclick="savePrivacySettings()">Сохранить настройки</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="showBlockedUsers()">Заблокированные пользователи</button><button class="secondary-btn" style="width:100%;margin-top:9px" onclick="showSecuritySettings()">🛡 Безопасность аккаунта и 2FA</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
 }
 async function savePrivacySettings(){
  const privacy_last_seen=$('privacySeen').value,privacy_messages=$('privacyMessages').value;
@@ -2956,10 +2956,10 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    let lastMessageTap=0;
    b.addEventListener('click',()=>{
     const now=Date.now();
-    if(now-lastMessageTap<360){lastMessageTap=0;showMessageActions(m.id);}
+    if(now-lastMessageTap<360){lastMessageTap=0;toggleReaction(m.id,'❤️');}
     else lastMessageTap=now;
    });
-   b.addEventListener('dblclick',event=>{event.preventDefault();showMessageActions(m.id);});
+   b.addEventListener('dblclick',event=>{event.preventDefault();toggleReaction(m.id,'❤️');});
    fragment.appendChild(b);
   }
   if(expectedVersion===messageLoadVersion&&activeConversationId===expectedConversationId){box.appendChild(fragment);if(shouldStickToBottom)box.scrollTop=box.scrollHeight;}
@@ -3660,6 +3660,39 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  },true);
 })();
 </script>
+
+<style id="spiret-chat-personalization-styles">
+#chatScreen .messages{background-color:var(--spiret-chat-wallpaper,#0b0713)!important;background-image:var(--spiret-chat-wallpaper-image,linear-gradient(180deg,#0b0713,#090713))!important;transition:background .2s ease}
+#chatScreen .message.mine{background:var(--spiret-chat-mine-bubble,linear-gradient(135deg,#7541c9,#9258e6 70%,#a66df0))!important}
+#chatScreen .message-tools .react-chip{transition:transform .16s,box-shadow .16s}
+#chatScreen .message-tools .react-chip:active{transform:scale(1.16);box-shadow:0 0 15px #c18cff88}
+</style>
+<script>
+(function(){
+ const palettes={violet:{label:'Фиолетовый',bubble:'linear-gradient(135deg,#7541c9,#9258e6 70%,#a66df0)',wallpaper:'linear-gradient(180deg,#0b0713,#090713)'},pink:{label:'Розовый',bubble:'linear-gradient(135deg,#a83f91,#d45eae)',wallpaper:'linear-gradient(145deg,#21101f,#0c0712)'},blue:{label:'Голубой',bubble:'linear-gradient(135deg,#2866b8,#438fe0)',wallpaper:'linear-gradient(145deg,#0d1b2b,#080b14)'},emerald:{label:'Изумрудный',bubble:'linear-gradient(135deg,#167d68,#27ad89)',wallpaper:'linear-gradient(145deg,#0c211d,#080d12)'},black:{label:'Графит',bubble:'linear-gradient(135deg,#42404b,#686575)',wallpaper:'linear-gradient(145deg,#17161d,#09090d)'}};
+ function storageKey(){return 'spiretmod_chat_style_'+(currentUser?.id||'guest')}
+ function readStyles(){try{return JSON.parse(localStorage.getItem(storageKey())||'{}')}catch(e){return {}}}
+ function writeStyles(value){try{localStorage.setItem(storageKey(),JSON.stringify(value))}catch(e){toast('Не удалось сохранить оформление на устройстве')}}
+ window.applyChatPersonalization=function(){
+  const screen=document.getElementById('chatScreen');if(!screen||!activeConversationId)return;
+  const style=readStyles()[activeConversationId]||{},p=palettes[style.palette]||palettes.violet;
+  screen.style.setProperty('--spiret-chat-mine-bubble',p.bubble);
+  screen.style.setProperty('--spiret-chat-wallpaper-image',p.wallpaper);
+ };
+ window.showChatPersonalization=function(){
+  if(!activeConversationId)return;
+  const current=readStyles()[activeConversationId]||{},selected=current.palette||'violet';
+  const rows=Object.entries(palettes).map(([id,p])=>'<button type="button" class="secondary-btn" data-chat-palette="'+id+'" style="width:100%;margin:5px 0;text-align:left"><span style="display:inline-block;width:25px;height:18px;vertical-align:middle;border-radius:7px;margin-right:9px;background:'+p.bubble+'"></span>'+(selected===id?'✓ ':'')+p.label+'</button>').join('');
+  showModal('<h3>🎨 Оформление чата</h3><p class="chat-preview">Цвет сообщений и фон меняются только в этом чате и сохраняются на устройстве.</p>'+rows+'<button type="button" class="secondary-btn" id="resetChatPersonalization" style="width:100%;margin-top:8px">Сбросить оформление</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');
+  document.querySelectorAll('[data-chat-palette]').forEach(button=>button.addEventListener('click',()=>{const all=readStyles();all[activeConversationId]={palette:button.dataset.chatPalette};writeStyles(all);applyChatPersonalization();showChatPersonalization()}));
+  document.getElementById('resetChatPersonalization')?.addEventListener('click',()=>{const all=readStyles();delete all[activeConversationId];writeStyles(all);applyChatPersonalization();showChatPersonalization()});
+ };
+ document.addEventListener('DOMContentLoaded',()=>window.applyChatPersonalization());
+ const observer=new MutationObserver(()=>{if(document.getElementById('chatScreen')?.style.display!=='none')window.applyChatPersonalization()});
+ if(document.body)observer.observe(document.body,{attributes:true,attributeFilter:['style'],subtree:true});
+})();
+</script>
+
 </body>
 </html>
 
