@@ -2821,7 +2821,7 @@ async function openChat(conversationId,title){
   supabaseClient.from('conversation_members').select('user_id',{count:'exact',head:true}).eq('conversation_id',conversationId).then(({count,error})=>{
    if(error||activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
    const n=Number(count||0),noun=room.is_channel?(n===1?'подписчик':(n>=2&&n<=4?'подписчика':'подписчиков')):(n===1?'участник':(n>=2&&n<=4?'участника':'участников'));
-   $('chatStatus').textContent=n+' '+noun;
+   $('chatStatus').textContent=n+' '+noun;$('chatStatus').dataset.baseStatus=n+' '+noun;
   }).catch(e=>console.warn('[SpiretMod] member count:',e));
  }
  $('chatHeadInfo').style.cursor=isDirectPeer?'pointer':'default';
@@ -3321,11 +3321,19 @@ function scheduleSpiretTyping(){
  spiretTypingStopTimer=setTimeout(()=>publishSpiretTyping(false),1800);
 }
 function refreshTypingStatus(){
- if(!activeRoom||activeRoom.is_group||activeRoom.is_channel||!spiretPeerId||!spiretPresenceChannel)return;
+ if(!activeRoom||activeRoom.is_channel||!spiretPresenceChannel)return;
  const state=spiretPresenceChannel.presenceState()||{};
- const typing=Object.values(state).flat().some(meta=>String(meta.user_id)===String(spiretPeerId)&&String(meta.typing_chat_id||'')===String(activeConversationId)&&Date.now()-Number(meta.typing_at||0)<5000);
- if(typing){$('chatStatus').textContent='печатает…';$('chatStatus').style.color='var(--accent)';clearTimeout(spiretPeerTypingTimer);spiretPeerTypingTimer=setTimeout(()=>{if(activeConversationId)refreshPeerStatus();},2200);}
- else if($('chatStatus').textContent==='печатает…')refreshPeerStatus();
+ const others=Object.values(state).flat().filter(meta=>String(meta.user_id)!==String(currentUser?.id)&&String(meta.typing_chat_id||'')===String(activeConversationId)&&Date.now()-Number(meta.typing_at||0)<5000);
+ const typing=activeRoom.is_group?others.length>0:!!(spiretPeerId&&others.some(meta=>String(meta.user_id)===String(spiretPeerId)));
+ if(typing){
+  $('chatStatus').textContent=activeRoom.is_group&&others.length>1?others.length+' печатают…':'печатает…';
+  $('chatStatus').style.color='var(--accent)';
+  clearTimeout(spiretPeerTypingTimer);
+  spiretPeerTypingTimer=setTimeout(()=>{if(activeConversationId)refreshTypingStatus();},2200);
+ }else if($('chatStatus').textContent.includes('печатает')) {
+  if(activeRoom.is_group){$('chatStatus').textContent=$('chatStatus').dataset.baseStatus||'Групповой чат';$('chatStatus').style.color='var(--muted)';}
+  else refreshPeerStatus();
+ }
 }
 
 async function startSpiretPresence(){
