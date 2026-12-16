@@ -1397,7 +1397,7 @@ body{
 }
 
 .message{touch-action:pan-y}.message.swipe-reply-flash{outline:2px solid rgba(190,135,255,.8);transform:translateX(-5px);transition:transform .18s,outline .18s}#spiretPinnedBanner{display:none;margin:7px 12px 0;padding:9px 12px;border:1px solid rgba(181,128,255,.4);border-radius:13px;background:rgba(95,55,145,.2);color:#ead9ff;font-size:12px;cursor:pointer}
-.message-format-toolbar{display:flex;align-items:center;gap:5px;padding:3px 4px;flex-shrink:0}.message-format-toolbar button{min-width:30px;height:28px;border:1px solid rgba(190,145,255,.28);border-radius:8px;background:rgba(116,75,160,.14);color:var(--text);font-size:13px}.message-format-toolbar button:active{background:rgba(170,115,245,.35)}.message-content strong{font-weight:800}.message-content em{font-style:italic}
+.composer-text-wrap{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:4px}.composer-text-wrap textarea{display:block;width:100%;min-width:0;flex:1 1 auto;box-sizing:border-box}.message-format-toolbar{display:flex;align-items:center;gap:5px;padding:0 2px;flex:0 0 auto;min-height:28px}.message-format-toolbar button{min-width:30px;height:28px;border:1px solid rgba(190,145,255,.28);border-radius:8px;background:rgba(116,75,160,.14);color:var(--text);font-size:13px}.message-format-toolbar button:active{background:rgba(170,115,245,.35)}.message-content strong{font-weight:800}.message-content em{font-style:italic}
 </style>
 <style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
 </head>
@@ -1649,12 +1649,14 @@ body{
    <div id="replyPreview" class="hidden composer-context reply-context"><div class="composer-context-copy"><strong>Ответ</strong><span id="replyPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelReply()" aria-label="Отменить ответ">✕</button></div>
    <div id="editPreview" class="hidden composer-context edit-context"><div class="composer-context-copy"><strong>✎ Редактирование</strong><span id="editPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelEditMessage()" aria-label="Отменить редактирование">✕</button></div>
    <button class="pro-emoji-button composer-icon-button" type="button" onclick="showProEmojiPack()" aria-label="Эмодзи">☺</button>
-   <div class="message-format-toolbar" role="toolbar" aria-label="Форматирование текста">
-    <button type="button" onclick="applyMessageFormat('bold')" aria-label="Жирный" title="Жирный"><b>B</b></button>
-    <button type="button" onclick="applyMessageFormat('italic')" aria-label="Курсив" title="Курсив"><i>I</i></button>
-    <button type="button" onclick="applyMessageFormat('normal')" aria-label="Обычный текст" title="Убрать форматирование">Aa</button>
+   <div class="composer-text-wrap">
+    <div class="message-format-toolbar" role="toolbar" aria-label="Форматирование текста">
+     <button type="button" onclick="applyMessageFormat('bold')" aria-label="Жирный" title="Жирный"><b>B</b></button>
+     <button type="button" onclick="applyMessageFormat('italic')" aria-label="Курсив" title="Курсив"><i>I</i></button>
+     <button type="button" onclick="applyMessageFormat('normal')" aria-label="Обычный текст" title="Убрать форматирование">Aa</button>
+    </div>
+    <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="autoResizeMessageInput(this);scheduleSpiretTyping()"></textarea>
    </div>
-   <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="autoResizeMessageInput(this);scheduleSpiretTyping()"></textarea>
    <button class="icon-btn composer-icon-button" id="photoPickBtn" type="button" aria-label="Прикрепить файл">📎</button>
    <button class="primary-btn composer-send-button" id="sendMessageBtn" onclick="submitMessage()" aria-label="Отправить сообщение">➤</button>
   </div>
