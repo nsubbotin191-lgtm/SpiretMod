@@ -3014,6 +3014,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     const receipt=document.createElement('span');receipt.className='message-receipt';
     receipt.textContent=getReceiptLabel(m);meta.appendChild(receipt);
    }
+   const more=document.createElement('button');more.type='button';more.className='message-more-btn';more.textContent='⋯';more.setAttribute('aria-label','Действия с сообщением');more.title='Изменить, удалить, закрепить и другие действия';more.style.cssText='border:0;background:rgba(20,12,34,.5);color:inherit;border-radius:9px;padding:2px 9px;font-size:18px;line-height:1;cursor:pointer;min-width:30px;min-height:25px';more.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showMessageActions(m.id);});meta.appendChild(more);
    b.appendChild(meta);
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
@@ -3022,15 +3023,11 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    b.addEventListener('click',event=>{
     if(event.target.closest('button,a,video,input'))return;
     messageTapCount++;
-    if(messageTapCount>=3){
-     clearTimeout(messageTapTimer);messageTapTimer=null;messageTapCount=0;
-     event.preventDefault();event.stopPropagation();showMessageActions(m.id);return;
-    }
     clearTimeout(messageTapTimer);
     messageTapTimer=setTimeout(()=>{
      const taps=messageTapCount;messageTapCount=0;messageTapTimer=null;
      if(taps===2)toggleReaction(m.id,'❤️');
-    },450);
+    },380);
    });
    let swipeStart=null;
    b.addEventListener('touchstart',event=>{const t=event.changedTouches[0];swipeStart={x:t.clientX,y:t.clientY};},{passive:true});
