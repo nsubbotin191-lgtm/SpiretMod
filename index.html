@@ -3052,7 +3052,7 @@ function showMessageActions(messageId){
  const own=m.sender_id===currentUser.id;
  const reactions=REACTION_EMOJIS.map(emoji=>'<button class="react-chip" onclick="toggleReaction(\''+messageId+'\',\''+emoji+'\');closeModal()" style="font-size:20px;padding:8px 10px">'+emoji+'</button>').join('');
  const actions=[
-  '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="togglePinnedMessage(\''+messageId+'\\')">📌 Закрепить / открепить</button>',
+  '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="togglePinnedMessage(\''+messageId+'\')">📌 Закрепить / открепить</button>',
   '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="setReply(\''+messageId+'\');closeModal()">↩ Ответить</button>',
   '<button class="secondary-btn" style="width:100%;margin:5px 0;text-align:left" onclick="showForwardPicker(\''+messageId+'\')">➦ Переслать</button>'
  ];
