@@ -3018,16 +3018,20 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
-   let lastMessageTap=0,longPressTimer=null,longPressTriggered=false,pointerStart=null;
+   let messageTapCount=0,messageTapTimer=null;
    b.addEventListener('click',event=>{
-    if(longPressTriggered){event.preventDefault();event.stopPropagation();longPressTriggered=false;return;}
-    if(event.target.closest('button,a,video'))return;
-    const now=Date.now();if(now-lastMessageTap<360){lastMessageTap=0;toggleReaction(m.id,'❤️');}else lastMessageTap=now;
+    if(event.target.closest('button,a,video,input'))return;
+    messageTapCount++;
+    if(messageTapCount>=3){
+     clearTimeout(messageTapTimer);messageTapTimer=null;messageTapCount=0;
+     event.preventDefault();event.stopPropagation();showMessageActions(m.id);return;
+    }
+    clearTimeout(messageTapTimer);
+    messageTapTimer=setTimeout(()=>{
+     const taps=messageTapCount;messageTapCount=0;messageTapTimer=null;
+     if(taps===2)toggleReaction(m.id,'❤️');
+    },450);
    });
-   const cancelLongPress=()=>{if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null;}};
-   b.addEventListener('pointerdown',event=>{if(event.target.closest('button,a,video'))return;longPressTriggered=false;pointerStart={x:event.clientX,y:event.clientY};cancelLongPress();longPressTimer=setTimeout(()=>{longPressTriggered=true;lastMessageTap=0;showMessageActions(m.id);},3000);});
-   b.addEventListener('pointermove',event=>{if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>12){cancelLongPress();pointerStart=null;}});
-   ['pointerup','pointercancel','pointerleave'].forEach(name=>b.addEventListener(name,()=>{cancelLongPress();pointerStart=null;}));
    let swipeStart=null;
    b.addEventListener('touchstart',event=>{const t=event.changedTouches[0];swipeStart={x:t.clientX,y:t.clientY};},{passive:true});
    b.addEventListener('touchend',event=>{if(!swipeStart)return;const t=event.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;swipeStart=null;if(dx<-65&&Math.abs(dx)>Math.abs(dy)*1.25){setReply(m.id);b.classList.add('swipe-reply-flash');setTimeout(()=>b.classList.remove('swipe-reply-flash'),350);}},{passive:true});
