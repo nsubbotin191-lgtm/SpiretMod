@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-medal-transparent-1">
+<meta name="spiret-build" content="2026-12-16-medal-transparent-2">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1531,7 +1531,7 @@ body{
         <div class="profile-medals" id="profileMedals" hidden aria-label="Медали профиля">
           <div class="profile-medals-heading"><span>Медали</span><span class="profile-medals-count">1 НАГРАДА</span></div>
           <button class="profile-medal-card" type="button" onclick="showOneTestMedal()" aria-label="Открыть медаль ONE TEST 2026">
-            <img class="profile-medal-thumb" src="./assets/medals/one-test-2026-transparent.webp" alt="Медаль ONE TEST 2026">
+            <img class="profile-medal-thumb" src="./assets/medals/one-test-2026-transparent.webp?v=2" alt="Медаль ONE TEST 2026">
             <span class="profile-medal-copy"><span class="profile-medal-title">ONE TEST 2026</span><span class="profile-medal-subtitle">Первый тестер Spiret</span><span class="profile-medal-year">ОСОБАЯ НАГРАДА · 2026</span></span>
           </button>
         </div>
@@ -2143,7 +2143,7 @@ async function showPeerProfile(){
  ]);
  let avatar='';try{avatar=await resolveMediaUrl(p.avatar_url);}catch(e){}
  const peerHasOneTestMedal=['0a28bfd2-d805-4215-b393-7631231341ce','0371e2dc-3ef1-4c20-bf83-dfbfb9a24589'].includes(p.id);
- const peerMedalHtml=peerHasOneTestMedal?'<div class="profile-medals" style="display:block;margin-top:14px"><div class="profile-medals-heading"><span>Медали</span><span class="profile-medals-count">1 НАГРАДА</span></div><button class="profile-medal-card" type="button" onclick="showOneTestMedal()"><img class="profile-medal-thumb" src="./assets/medals/one-test-2026-transparent.webp" alt="Медаль ONE TEST 2026"><span class="profile-medal-copy"><span class="profile-medal-title">ONE TEST 2026</span><span class="profile-medal-subtitle">Первый тестер Spiret</span><span class="profile-medal-year">ОСОБАЯ НАГРАДА · 2026</span></span></button></div>':'';
+ const peerMedalHtml=peerHasOneTestMedal?'<div class="profile-medals" style="display:block;margin-top:14px"><div class="profile-medals-heading"><span>Медали</span><span class="profile-medals-count">1 НАГРАДА</span></div><button class="profile-medal-card" type="button" onclick="showOneTestMedal()"><img class="profile-medal-thumb" src="./assets/medals/one-test-2026-transparent.webp?v=2" alt="Медаль ONE TEST 2026"><span class="profile-medal-copy"><span class="profile-medal-title">ONE TEST 2026</span><span class="profile-medal-subtitle">Первый тестер Spiret</span><span class="profile-medal-year">ОСОБАЯ НАГРАДА · 2026</span></span></button></div>':'';
  showModal('<div style="text-align:center"><div class="avatar" style="margin:0 auto 12px;width:78px;height:78px">'+(avatar?'<img src="'+escapeHtml(avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':escapeHtml(shortName(p.display_name)))+'</div><h3>'+escapeHtml(p.display_name||'Пользователь')+(p.is_pro?' <span class="profile-pro-pill">PRO</span>':'')+'</h3><p class="chat-preview">@'+escapeHtml(p.username||'username не задан')+'</p></div>'+peerMedalHtml+'<button class="secondary-btn" style="width:100%;margin-top:8px" onclick="toggleSpiretFavorite(\''+peer.user_id+'\','+(!fav.data)+')">'+(fav.data?'★ Убрать из избранного':'☆ Добавить в избранное')+'</button><button class="secondary-btn" style="width:100%;margin-top:9px;color:#ff9eae" onclick="toggleSpiretBlock(\''+peer.user_id+'\','+(!blocked.data)+')">'+(blocked.data?'Разблокировать пользователя':'Заблокировать пользователя')+'</button><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
 }
 async function toggleSpiretFavorite(userId,add){
@@ -2420,7 +2420,7 @@ function showSpiretPro(){
  showModal(content);
 }
 function showOneTestMedal(){
- const content='<div class="profile-medal-modal"><img src="./assets/medals/one-test-2026-transparent.webp" alt="ONE TEST 2026"><h2>ONE TEST 2026</h2><p>Первый тестер Spiret в 2026 году.<br>Особая памятная награда SpiretMod.</p></div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>';
+ const content='<div class="profile-medal-modal"><img src="./assets/medals/one-test-2026-transparent.webp?v=2" alt="ONE TEST 2026"><h2>ONE TEST 2026</h2><p>Первый тестер Spiret в 2026 году.<br>Особая памятная награда SpiretMod.</p></div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>';
  showModal(content);
 }
 async function updateProfile(){
