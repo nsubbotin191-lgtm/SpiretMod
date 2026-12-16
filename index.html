@@ -1980,6 +1980,7 @@ async function openChat(conversationId, title) {
   $('chatAvatar').textContent = shortName(title);
   $('chatScreen').classList.add('is-open');
  $('chatScreen').style.display='flex';
+ window.applyChatPersonalization?.();
  $('chatScreen').style.flexDirection='column';
  $('chatScreen').style.height='100dvh';
  $('chatScreen').style.minHeight='0';
@@ -2959,7 +2960,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     if(now-lastMessageTap<360){lastMessageTap=0;toggleReaction(m.id,'❤️');}
     else lastMessageTap=now;
    });
-   b.addEventListener('dblclick',event=>{event.preventDefault();toggleReaction(m.id,'❤️');});
+
    fragment.appendChild(b);
   }
   if(expectedVersion===messageLoadVersion&&activeConversationId===expectedConversationId){box.appendChild(fragment);if(shouldStickToBottom)box.scrollTop=box.scrollHeight;}
@@ -3688,8 +3689,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
   document.getElementById('resetChatPersonalization')?.addEventListener('click',()=>{const all=readStyles();delete all[activeConversationId];writeStyles(all);applyChatPersonalization();showChatPersonalization()});
  };
  document.addEventListener('DOMContentLoaded',()=>window.applyChatPersonalization());
- const observer=new MutationObserver(()=>{if(document.getElementById('chatScreen')?.style.display!=='none')window.applyChatPersonalization()});
- if(document.body)observer.observe(document.body,{attributes:true,attributeFilter:['style'],subtree:true});
+
 })();
 </script>
 
