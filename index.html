@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-chat-interactions-2">
+<meta name="spiret-build" content="2026-12-16-inline-polls-1">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1398,6 +1398,7 @@ body{
 
 .message{touch-action:pan-y}.message.swipe-reply-flash{outline:2px solid rgba(190,135,255,.8);transform:translateX(-5px);transition:transform .18s,outline .18s}#spiretPinnedBanner{display:none;margin:7px 12px 0;padding:9px 12px;border:1px solid rgba(181,128,255,.4);border-radius:13px;background:rgba(95,55,145,.2);color:#ead9ff;font-size:12px;cursor:pointer}
 </style>
+<style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
 </head>
 <body class="neon-glass">
 
@@ -2893,10 +2894,11 @@ async function loadMessages(){
  const ids=messages.map(m=>m.id);
  const senderIds=[...new Set(messages.map(m=>m.sender_id).filter(Boolean))];
  if(ids.length){
-  const [sendersResult,reactionsResult,receiptsResult]=await Promise.all([
+  const [sendersResult,reactionsResult,receiptsResult,pollsResult]=await Promise.all([
    senderIds.length?supabaseClient.from('profiles').select('id,display_name,username').in('id',senderIds):Promise.resolve({data:[],error:null}),
    supabaseClient.from('message_reactions').select('id,message_id,user_id,emoji').in('message_id',ids),
-   supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids)
+   supabaseClient.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id',ids),
+   supabaseClient.from('spiret_polls').select('id,message_id,question,multiple_choice,closed_at,spiret_poll_options(id,option_text,position),spiret_poll_votes(id,option_id,user_id)').in('message_id',ids)
   ]);
   if(activeConversationId!==conversationId||messageLoadVersion!==loadVersion)return;
   if(sendersResult.error)console.warn('[SpiretMod] sender profiles load failed:',sendersResult.error);
@@ -2907,6 +2909,7 @@ async function loadMessages(){
    m.senderProfile=senderMap.get(m.sender_id)||null;
    m.reactions=(reactionsResult.data||[]).filter(r=>r.message_id===m.id);
    m.receipts=(receiptsResult.data||[]).filter(x=>x.message_id===m.id);
+   m.poll=(pollsResult.data||[]).find(p=>p.message_id===m.id)||null;
   });
   const incoming=messages.filter(m=>m.sender_id!==viewerId).map(m=>m.id);
   if(incoming.length&&document.visibilityState==='visible'&&$('chatScreen').style.display!=='none'){
@@ -2982,7 +2985,14 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    }
    if(m.forwarded_from){const f=document.createElement('div');f.textContent='↗ Пересланное сообщение';f.style.cssText='font-size:10px;opacity:.75;margin-bottom:5px';b.appendChild(f);}
    if(m.reply_to){const original=messagesSnapshot.find(x=>x.id===m.reply_to);if(original){const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'📷 Фото');quote.style.cssText='font-size:11px;opacity:.78;border-left:2px solid #d5b5ff;padding-left:7px;margin-bottom:7px';b.appendChild(quote);}}
-   if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
+   if(m.poll){
+    const card=document.createElement('div');card.className='spiret-poll-message';
+    const heading=document.createElement('div');heading.className='spiret-poll-question';heading.textContent=m.poll.question;card.appendChild(heading);
+    const votes=m.poll.spiret_poll_votes||[],opts=(m.poll.spiret_poll_options||[]).slice().sort((a,b)=>a.position-b.position),total=votes.length;
+    const totalLabel=document.createElement('div');totalLabel.className='spiret-poll-total';totalLabel.textContent=total+' голосов'+(m.poll.closed_at?' · Опрос закрыт':'');card.appendChild(totalLabel);
+    opts.forEach(option=>{const count=votes.filter(v=>v.option_id===option.id).length,pct=total?Math.round(count/total*100):0,mine=votes.some(v=>v.option_id===option.id&&v.user_id===currentUser.id);const button=document.createElement('button');button.type='button';button.className='spiret-poll-option'+(mine?' selected':'');button.disabled=!!m.poll.closed_at;const label=document.createElement('span');label.className='spiret-poll-option-label';label.textContent=(mine?'✓ ':'')+option.option_text;button.appendChild(label);const stats=document.createElement('span');stats.className='spiret-poll-option-stats';stats.textContent=count+' · '+pct+'%';button.appendChild(stats);const bar=document.createElement('span');bar.className='spiret-poll-option-bar';bar.style.width=pct+'%';button.appendChild(bar);button.addEventListener('click',()=>spiretVote(m.poll.id,option.id,m.poll.multiple_choice));card.appendChild(button);});
+    const footer=document.createElement('div');footer.className='spiret-poll-footer';footer.textContent=m.poll.multiple_choice?'Можно выбрать несколько вариантов':'Выбери один вариант';card.appendChild(footer);b.appendChild(card);
+   }else if(m.content){const t=document.createElement('div');t.className='message-content';appendMessageLinks(t,m.content);animateProEmojiText(t);b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');img.src=mediaUrlMap.get(m.image_url)||'';if(!img.src)img.alt='Фото недоступно';img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank','noopener,noreferrer');b.appendChild(img);}
    else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');video.src=mediaUrlMap.get(m.attachment_url)||'';video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
    else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');fileLink.href=mediaUrlMap.get(m.attachment_url)||'#';fileLink.target='_blank';fileLink.rel='noopener noreferrer';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
@@ -3615,11 +3625,14 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  window.spiretSavePoll=async function(){
   const question=$('spiretPollQuestion').value.trim(),options=$('spiretPollOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!question||options.length<2||options.length>10){toast('Нужен вопрос и от 2 до 10 вариантов');return;}
-  const {data:p,error}=await supabaseClient.from('spiret_polls').insert({conversation_id:activeConversationId,created_by:currentUser.id,question,multiple_choice:$('spiretPollMulti').checked,anonymous:false}).select('id').single();
-  if(error){toast('Не удалось создать опрос: '+error.message);return;}
+  const conversationId=activeConversationId,multi=$('spiretPollMulti').checked;
+  const {data:message,error:messageError}=await supabaseClient.from('messages').insert({conversation_id:conversationId,sender_id:currentUser.id,content:'📊 Опрос: '+question}).select('id').single();
+  if(messageError){toast('Не удалось отправить опрос в чат: '+messageError.message);return;}
+  const {data:p,error}=await supabaseClient.from('spiret_polls').insert({conversation_id:conversationId,message_id:message.id,created_by:currentUser.id,question,multiple_choice:multi,anonymous:false}).select('id').single();
+  if(error){await supabaseClient.from('messages').delete().eq('id',message.id);toast('Не удалось создать опрос: '+error.message);return;}
   const {error:e}=await supabaseClient.from('spiret_poll_options').insert(options.map((option_text,position)=>({poll_id:p.id,option_text,position})));
-  if(e){toast('Опрос создан, но варианты не сохранились: '+e.message);return;}
-  toast('Опрос создан 💜');spiretOpenPolls();
+  if(e){await supabaseClient.from('spiret_polls').delete().eq('id',p.id);await supabaseClient.from('messages').delete().eq('id',message.id);toast('Не удалось сохранить варианты: '+e.message);return;}
+  closeModal();toast('Опрос отправлен в чат 💜');await loadMessages();await loadConversations();
  };
  window.spiretVote=async function(poll,option,multiple){
   const {data:existing,error:readError}=await supabaseClient.from('spiret_poll_votes').select('id,option_id').eq('poll_id',poll).eq('user_id',currentUser.id);
@@ -3630,7 +3643,7 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
    if(!multiple&&(existing||[]).length)await supabaseClient.from('spiret_poll_votes').delete().eq('poll_id',poll).eq('user_id',currentUser.id);
    const {error}=await supabaseClient.from('spiret_poll_votes').insert({poll_id:poll,option_id:option,user_id:currentUser.id});if(error){toast('Голос не принят: '+error.message);return;}
   }
-  spiretOpenPolls();
+  await loadMessages();await loadConversations();
  };
 })();
 
