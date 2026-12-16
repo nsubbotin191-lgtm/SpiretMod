@@ -2675,7 +2675,7 @@ async function enterApp(){
  const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
  tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
  savedSetup.then(()=>loadConversations()).catch(e=>console.warn('[SpiretMod] Saved Messages setup:',e));
- await handlePendingRoomInvite();
+ try{await handlePendingRoomInvite();}catch(error){console.warn('[SpiretMod] invite startup skipped:',error);toast('Не удалось обработать приглашение, но вход сохранён.');}
 }
 async function loadConversations(){
  if(!currentUser)return;
@@ -2707,6 +2707,8 @@ async function loadConversations(){
     const profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select('id,avatar_url').in('id',peerIds),'аватары собеседников').catch(error=>({data:null,error}));
     if(!profileResult.error){const avatars=new Map((profileResult.data||[]).map(x=>[x.id,x.avatar_url]));memberResult.data.forEach(x=>{if(avatars.get(x.user_id))peerAvatarByChat[x.conversation_id]=avatars.get(x.user_id);});}
    }
+  }
+  if(ids.length){
    const mr=await retrySupabaseRead(()=>supabaseClient.from('messages').select('conversation_id,content,image_url,attachment_type,attachment_name,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(3000),'последние сообщения').catch(error=>({data:null,error}));
    if(!valid())return;
    if(mr.error)console.warn('[SpiretMod] chat previews:',mr.error);else rows=mr.data||[];
