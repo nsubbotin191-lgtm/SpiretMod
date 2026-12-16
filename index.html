@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-16-telegram-edit-mode-1">
+<meta name="spiret-build" content="2026-12-16-telegram-composer-2">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-logo.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-logo.svg">
@@ -1642,9 +1642,14 @@ body{
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
     <div class="message mine">Привет! Рад тебя видеть.</div>
   </div>
-  <div id="replyPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #bd8aff;background:#211832;border-radius:10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span id="replyPreviewText"></span><button type="button" class="secondary-btn" style="padding:3px 8px" onclick="cancelReply()">✕</button></div></div>
-  <div id="editPreview" class="hidden" style="position:absolute;bottom:72px;left:12px;right:12px;padding:9px 12px;border-left:3px solid #54baff;background:#17283b;border-radius:10px;font-size:12px;box-shadow:0 6px 22px #0005"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><strong style="display:block;color:#78c9ff;margin-bottom:3px">✎ Редактирование</strong><span id="editPreviewText" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5dce8"></span></div><button type="button" class="secondary-btn" style="padding:5px 9px" onclick="cancelEditMessage()" aria-label="Отменить редактирование">✕</button></div></div>
-  <div class="message-input"><button class="icon-btn" id="photoPickBtn" type="button">＋</button><button class="pro-emoji-button" type="button" onclick="showProEmojiPack()" aria-label="PRO эмодзи">🎄</button><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="this.style.height='48px';this.style.height=Math.min(this.scrollHeight,140)+'px';scheduleSpiretTyping()"></textarea><button class="primary-btn" id="sendMessageBtn" onclick="submitMessage()">➤</button></div>
+  <div class="message-input">
+   <div id="replyPreview" class="hidden composer-context reply-context"><div class="composer-context-copy"><strong>Ответ</strong><span id="replyPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelReply()" aria-label="Отменить ответ">✕</button></div>
+   <div id="editPreview" class="hidden composer-context edit-context"><div class="composer-context-copy"><strong>✎ Редактирование</strong><span id="editPreviewText"></span></div><button type="button" class="composer-context-close" onclick="cancelEditMessage()" aria-label="Отменить редактирование">✕</button></div>
+   <button class="pro-emoji-button composer-icon-button" type="button" onclick="showProEmojiPack()" aria-label="Эмодзи">☺</button>
+   <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." enterkeyhint="enter" oninput="autoResizeMessageInput(this);scheduleSpiretTyping()"></textarea>
+   <button class="icon-btn composer-icon-button" id="photoPickBtn" type="button" aria-label="Прикрепить файл">📎</button>
+   <button class="primary-btn composer-send-button" id="sendMessageBtn" onclick="submitMessage()" aria-label="Отправить сообщение">➤</button>
+  </div>
 </div>
 
 <input id="photoInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><div id="modalBackdrop" class="modal-backdrop"><div class="modal-card" id="modalCard"></div></div><div id="toastBox" class="toast hidden"></div>
@@ -3008,7 +3013,7 @@ function editMessage(messageId){
  const input=$('messageInput'),preview=$('editPreview'),previewText=$('editPreviewText'),button=$('sendMessageBtn');
  if(!input||!preview||!previewText||!button)return;
  input.value=message.content||'';
- input.style.height='48px';
+ input.style.height='48px';autoResizeMessageInput(input);
  input.placeholder='Изменить сообщение...';
  previewText.textContent=message.content|| (message.image_url?'Фото':'Вложение');
  preview.classList.remove('hidden');
@@ -3053,6 +3058,11 @@ async function deleteMessage(messageId){
  if(!window.confirm('Удалить это сообщение?'))return;
  const {error}=await supabaseClient.from('messages').delete().eq('id',messageId).eq('sender_id',currentUser.id);
  if(error){toast('Не удалось удалить: '+error.message);return;}await loadMessages();await loadConversations();toast('Сообщение удалено');
+}
+function autoResizeMessageInput(input){
+ if(!input)return;
+ input.style.height='auto';
+ input.style.height=Math.min(Math.max(input.scrollHeight,48),132)+'px';
 }
 async function sendMessage(){
  const input=$('messageInput');
@@ -3346,12 +3356,69 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  #chatScreen .message-input>button{flex:0 0 42px!important}
  #chatScreen .spiret-more-menu{position:absolute;right:10px;bottom:calc(100% + 8px);z-index:10002}
  #chatScreen .messages{flex:1 1 auto;height:auto!important;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
- #chatScreen .message-input{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;width:100%;display:grid;grid-template-columns:44px 44px 44px minmax(0,1fr) 44px;align-items:center;gap:6px;box-sizing:border-box;padding:9px 10px calc(9px + env(safe-area-inset-bottom));}
- #chatScreen .message-input>button{width:44px;min-width:0;height:48px;min-height:48px;box-sizing:border-box;padding:0;display:grid;place-items:center}
- #chatScreen .message-input textarea{display:block;width:100%;min-width:0;max-width:100%;height:50px;min-height:50px;max-height:50px;box-sizing:border-box;white-space:nowrap;overflow:hidden;overflow-wrap:normal;line-height:1.2;padding:0 9px;font-size:13px;align-self:center}
- #chatScreen #replyPreview{bottom:calc(76px + env(safe-area-inset-bottom))!important}
- #chatScreen #editPreview{bottom:calc(76px + env(safe-area-inset-bottom))!important}
- @media(max-width:360px){#chatScreen .message-input{grid-template-columns:40px 40px 40px minmax(0,1fr) 40px;gap:5px;padding-left:8px;padding-right:8px}#chatScreen .message-input>button{width:40px}}
+ #chatScreen .message-input{
+  position:relative!important;left:auto;right:auto;bottom:auto;z-index:10001!important;
+  flex:0 0 auto;width:100%;display:flex!important;align-items:flex-end;gap:7px;
+  box-sizing:border-box;padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  min-height:68px;background:linear-gradient(110deg,rgba(24,16,39,.98),rgba(12,10,24,.98));
+  border-top:1px solid rgba(203,166,255,.2);box-shadow:0 -8px 24px rgba(0,0,0,.22);
+ }
+ #chatScreen .message-input textarea{
+  order:2;display:block;flex:1 1 0%;width:0;min-width:0;max-width:100%;
+  height:48px;min-height:48px;max-height:132px;box-sizing:border-box;resize:none;
+  white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;
+  line-height:1.42;padding:12px 5px;font:inherit;font-size:15px;color:#fff;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:none;align-self:flex-end;
+ }
+ #chatScreen .message-input textarea::placeholder{color:#a99bb9}
+ #chatScreen .message-input textarea:focus{border:0!important;box-shadow:none!important}
+ #chatScreen .message-input>button{
+  flex:0 0 42px!important;order:3;width:42px;min-width:42px;height:46px;min-height:46px;
+  box-sizing:border-box;padding:0;display:grid;place-items:center;align-self:flex-end;
+ }
+ #chatScreen .message-input .pro-emoji-button{order:1;flex-basis:40px!important;width:40px;min-width:40px}
+ #chatScreen .message-input #photoPickBtn{order:3}
+ #chatScreen .message-input #spiretMoreBtn{
+  order:4;flex:0 0 38px!important;width:38px;min-width:38px;height:44px;min-height:44px;
+  border-radius:50%;font-size:23px!important;align-self:flex-end;
+ }
+ #chatScreen .message-input #sendMessageBtn{
+  order:5;flex:0 0 46px!important;width:46px;min-width:46px;height:46px;min-height:46px;
+  border-radius:50%;font-size:21px;align-self:flex-end;
+ }
+ #chatScreen .message-input .composer-icon-button{
+  border-radius:50%;background:rgba(127,83,170,.15);
+  border:1px solid rgba(199,160,242,.25);color:#e8d8ff;
+ }
+ #chatScreen .message-input .composer-send-button{
+  background:linear-gradient(145deg,#c05aff,#8128df 65%,#5e1fb0);
+  border:1px solid rgba(244,208,255,.42);
+  box-shadow:inset 0 1px rgba(255,255,255,.25),0 0 18px rgba(151,69,235,.35);
+ }
+ #chatScreen .message-input .composer-context{
+  position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:10003;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:48px;padding:8px 11px;border-radius:13px;
+  box-shadow:0 8px 25px rgba(0,0,0,.4);backdrop-filter:blur(18px);
+ }
+ #chatScreen .message-input .composer-context.hidden{display:none!important}
+ #chatScreen .message-input .reply-context{border-left:3px solid #bd8aff;background:rgba(33,24,50,.97)}
+ #chatScreen .message-input .edit-context{border-left:3px solid #54baff;background:rgba(23,40,59,.98)}
+ #chatScreen .composer-context-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+ #chatScreen .composer-context-copy strong{font-size:12px;color:#d9bdff}
+ #chatScreen .edit-context .composer-context-copy strong{color:#78c9ff}
+ #chatScreen .composer-context-copy span{font-size:12px;color:#d5dce8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #chatScreen .composer-context-close{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff}
+ #chatScreen .spiret-more-menu{bottom:calc(100% + 8px)!important}
+ #chatScreen .spiret-mention-list{bottom:calc(100% + 8px)!important}
+ @media(max-width:380px){
+  #chatScreen .message-input{gap:4px;padding-left:7px;padding-right:7px}
+  #chatScreen .message-input .pro-emoji-button{flex-basis:36px!important;width:36px;min-width:36px}
+  #chatScreen .message-input #photoPickBtn{flex-basis:36px!important;width:36px;min-width:36px}
+  #chatScreen .message-input #spiretMoreBtn{flex-basis:34px!important;width:34px;min-width:34px}
+  #chatScreen .message-input #sendMessageBtn{flex-basis:42px!important;width:42px;min-width:42px;height:42px;min-height:42px}
+ }
 
  .spiret-tools button{white-space:nowrap;border:1px solid rgba(190,150,255,.22);background:rgba(150,100,220,.12);color:#e8d8ff;border-radius:12px;padding:7px 10px;font-size:12px}
  .spiret-mention-list{position:absolute;left:12px;right:12px;bottom:66px;z-index:10001;background:#211832;border:1px solid #7952a8;border-radius:12px;max-height:180px;overflow:auto;box-shadow:0 12px 30px #0008}
