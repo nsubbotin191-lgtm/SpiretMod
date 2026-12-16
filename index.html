@@ -754,6 +754,21 @@ body{background:#07050d}
 
 .profile-hero .profile-name{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .profile-hero .profile-handle{font-size:14px;margin-top:5px;color:#d0c3e4}
+.profile-medals{width:100%;margin:16px 0 0;padding:13px 12px 12px;border:1px solid rgba(220,190,255,.25);border-radius:18px;background:linear-gradient(145deg,rgba(49,31,75,.88),rgba(17,13,31,.9));box-shadow:0 8px 24px #0004,inset 0 1px #ffffff12;text-align:left}
+.profile-medals-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#e8d9ff;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.profile-medals-count{color:#c8a9ee;font-size:10px;font-weight:700;letter-spacing:0}
+.profile-medal-card{display:flex;align-items:center;gap:12px;width:100%;padding:9px;border:1px solid rgba(222,207,255,.18);border-radius:14px;background:linear-gradient(110deg,rgba(255,255,255,.08),rgba(255,255,255,.025));color:#fff;text-align:left;font:inherit}
+.profile-medal-thumb{width:68px;height:68px;flex:none;object-fit:cover;border-radius:11px;background:#171321;box-shadow:0 0 0 1px #ffffff25,0 5px 16px #0006}
+.profile-medal-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.profile-medal-title{font-size:13px;font-weight:900;letter-spacing:.5px;color:#e5f4f4}
+.profile-medal-subtitle{font-size:10px;line-height:1.4;color:#c7bad9}
+.profile-medal-year{font-size:9px;font-weight:800;letter-spacing:1px;color:#b9a2d8}
+.profile-medal-card:active{transform:scale(.99)}
+.profile-medal-modal{text-align:center;padding:8px 2px 2px}
+.profile-medal-modal img{display:block;width:min(100%,340px);max-height:58vh;object-fit:contain;margin:0 auto 15px;border-radius:16px;background:#100b18}
+.profile-medal-modal h2{margin:0 0 6px;font-size:22px;letter-spacing:1px}
+.profile-medal-modal p{margin:0;color:#cbbbdc;font-size:13px;line-height:1.5}
+
 .profile-pro-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-left:4px;padding:5px 11px;border:1px solid #d6a5ff66;border-radius:999px;background:linear-gradient(110deg,#8b45e8,#c17aff);color:#fff;font-size:11px;font-weight:800;letter-spacing:.35px;line-height:1;white-space:nowrap;box-shadow:0 0 14px #a65cff66}
 .profile-online{display:flex;align-items:center;gap:9px;width:100%;margin-top:22px;padding:12px 14px;border:1px solid #d5b5ff22;border-radius:15px;background:rgba(23,16,39,.72);text-align:left;font-size:13px;color:#eee5ff}
 .profile-online i{width:9px;height:9px;border-radius:50%;background:#32e58d;box-shadow:0 0 10px #32e58d;flex:none}
@@ -1513,6 +1528,13 @@ body{
         <div class="profile-avatar" id="profileAvatar">S</div>
         <div class="profile-name" id="profileName">Загружаем профиль…</div>
         <div class="profile-handle" id="profileEmail">Подключаемся…</div>
+        <div class="profile-medals" id="profileMedals" hidden aria-label="Медали профиля">
+          <div class="profile-medals-heading"><span>Медали</span><span class="profile-medals-count">1 НАГРАДА</span></div>
+          <button class="profile-medal-card" type="button" onclick="showOneTestMedal()" aria-label="Открыть медаль ONE TEST 2026">
+            <img class="profile-medal-thumb" src="./assets/medals/one-test-2026.webp" alt="Медаль ONE TEST 2026">
+            <span class="profile-medal-copy"><span class="profile-medal-title">ONE TEST 2026</span><span class="profile-medal-subtitle">Первый тестер Spiret</span><span class="profile-medal-year">ОСОБАЯ НАГРАДА · 2026</span></span>
+          </button>
+        </div>
         <div class="profile-online"><i></i><span>В сети</span><span class="profile-online-arrow">›</span></div>
       </div>
     </div>
@@ -2395,6 +2417,10 @@ function showSpiretPro(){
  const content='<div class="pro-modal"><div class="pro-modal-star">✦</div><div class="pro-modal-kicker">ЭКСКЛЮЗИВНЫЙ СТАТУС</div><h2>SPIRET <span>PRO</span></h2><p class="pro-modal-lead">Больше индивидуальности. Больше возможностей. Твой особый статус в SpiretMod.</p><div class="pro-feature-list"><div>✦ Анимированная фиолетовая звезда рядом с именем</div><div>✦ Эксклюзивные темы и оформление профиля</div><div>✦ Уникальные PRO-эмодзи и реакции</div><div>✦ Расширенные лимиты и дополнительные настройки</div><div>✦ Ранний доступ к новым функциям</div></div><div class="pro-plan"><div><b>Ежемесячная подписка</b><small>Без пробного периода · отмена по правилам платёжного сервиса</small></div><strong>Цена скоро</strong></div><div class="pro-status '+(active?'active':'')+'">'+(active?'✦ Твоя подписка активна':'Подписка и оплата скоро появятся')+'</div><button class="primary-btn" type="button" onclick="toast(\'Платёжная система SPIRET PRO пока подключается\')">'+(active?'Ты уже в PRO':'Скоро оформить подписку')+'</button></div>';
  showModal(content);
 }
+function showOneTestMedal(){
+ const content='<div class="profile-medal-modal"><img src="./assets/medals/one-test-2026.webp" alt="ONE TEST 2026"><h2>ONE TEST 2026</h2><p>Первый тестер Spiret в 2026 году.<br>Особая памятная награда SpiretMod.</p></div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>';
+ showModal(content);
+}
 async function updateProfile(){
  if(!currentUser)return;
  let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User';
@@ -2422,6 +2448,9 @@ async function updateProfile(){
  if(data?.profile_background)profileBackground=data.profile_background;
  isPro=!!data?.is_pro;
  window.currentProfileUsername=username;window.currentProfileIsPro=isPro;window.currentProfileDisplayName=displayName;
+ const medalsEl=$('profileMedals');
+ if(medalsEl)medalsEl.hidden=currentUser.id!=='0a28bfd2-d805-4215-b393-7631231341ce';
+
  try{const ownerResult=await supabaseClient.rpc('is_spiret_owner');if(ownerResult.error)throw ownerResult.error;isSpiretOwner=!!ownerResult.data;}
  catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO" aria-label="SPIRET PRO">♛ PRO</span>':'');
