@@ -1900,21 +1900,45 @@ function setConversationRead(conversationId, timestamp){
 async function loadConversations() {
   if (!currentUser) return;
   const viewerId=currentUser.id;
-  const { data, error } = await supabaseClient.from('conversation_members')
-    .select('conversation_id, joined_at, conversations(id, title, is_group, is_saved_messages, created_at)')
-    .eq('user_id', viewerId).order('joined_at', {ascending:false});
-  if (error) { toast('Не удалось загрузить чаты: ' + error.message); return; }
+  let membershipResult;
+  try {
+    membershipResult = await retrySupabaseRead(
+      () => supabaseClient.from('conversation_members')
+        .select('conversation_id, joined_at, conversations(id, title, is_group, is_saved_messages, created_at)')
+        .eq('user_id', viewerId).order('joined_at', {ascending:false}),
+      'список чатов', 4
+    );
+  } catch (error) {
+    console.warn('[SpiretMod] conversations unavailable; keeping current list:', error);
+    toast('Не удалось подключиться к облачным чатам. Проверь соединение и попробуй ещё раз.');
+    return;
+  }
+  const { data, error } = membershipResult;
   const ids = (data || []).map(x => x.conversation_id);
   let rows = [];
   let peerNames = {};
   if (ids.length) {
-    const { data: msgs, error: messageError } = await supabaseClient.from('messages')
-      .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
-      .order('created_at', {ascending:false}).limit(5000);
-    if (messageError) console.warn('[SpiretMod] chat previews:', messageError);
-    rows = msgs || [];
-    const { data: titles, error: titlesError } = await supabaseClient.rpc('get_my_chat_titles');
-    if (titlesError) console.warn('[SpiretMod] chat titles:', titlesError);
+    try {
+      const messageResult = await retrySupabaseRead(
+        () => supabaseClient.from('messages')
+          .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
+          .order('created_at', {ascending:false}).limit(5000),
+        'последние сообщения чатов', 3
+      );
+      rows = messageResult.data || [];
+    } catch (messageError) {
+      console.warn('[SpiretMod] chat previews unavailable:', messageError);
+    }
+    let titles = [];
+    try {
+      const titleResult = await retrySupabaseRead(
+        () => supabaseClient.rpc('get_my_chat_titles'),
+        'названия чатов', 3
+      );
+      titles = titleResult.data || [];
+    } catch (titlesError) {
+      console.warn('[SpiretMod] chat titles unavailable:', titlesError);
+    }
     (titles || []).forEach(item => { peerNames[item.conversation_id] = item.chat_title; });
   }
   if(!conversationRealtimeChannel || conversationRealtimeChannel.state==='closed'){
@@ -2099,7 +2123,11 @@ async function resolveMediaUrls(values){
  (values||[]).forEach(v=>{if(v&&!v.startsWith('spiret-media:'))result.set(v,v);});
  paths.forEach(path=>{const cached=mediaSignedUrlCache.get(path);if(cached&&cached.expiresAt>now)result.set('spiret-media:'+path,cached.url);else missing.push(path);});
  if(missing.length){
-  const {data,error}=await supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600);
+  const signedResult=await retrySupabaseRead(
+   ()=>supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600),
+   'ссылки на аватары и баннеры', 4
+  );
+  const {data,error}=signedResult;
   if(error)throw new Error('Не удалось получить ссылки на изображения: '+(error.message||error));
   (data||[]).forEach(item=>{
    if(item.path&&item.signedUrl){
