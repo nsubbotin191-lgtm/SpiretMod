@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-17-prevent-premature-auth-boot-4">
+<meta name="spiret-build" content="2026-12-17-domcontentloaded-boot-fix-5">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v2.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-brand-v2.svg">
@@ -1428,9 +1428,9 @@ body{
     var splash=document.getElementById('startupSplash');
     if(splash&&getComputedStyle(splash).display!=='none'){
       var caption=splash.querySelector('.splash-caption');
-      if(caption)caption.textContent='Загрузка занимает больше времени. Подключаемся…';
+      if(caption)caption.textContent='Подключение задерживается. Проверь интернет и попробуй ещё раз.';
     }
-  },45000);
+  },30000);
 })();
 
 /* Android WebView-friendly snowfall using lightweight CSS animations. */
@@ -3534,7 +3534,7 @@ function getReceiptLabel(message){
  return '✓ Отправлено';
 }
 
-window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);startApp();});
+document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);}catch(e){console.warn('[SpiretMod] preferences restore skipped:',e);}startApp().catch(e=>{console.error('[SpiretMod] boot failed:',e);const splash=$('startupSplash');const auth=$('auth');if(splash)splash.style.display='none';if(auth)auth.style.display='flex';setAuthStatus('Не удалось запустить приложение. Проверь подключение и попробуй войти ещё раз.',true);});},{once:true});
 
 
 
