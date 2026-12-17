@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#10091e">
-<meta name="spiret-build" content="2026-12-17-email-validation-fix-2">
+<meta name="spiret-build" content="2026-12-17-stable-startup-refresh-3">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
 <link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v2.svg">
 <link rel="apple-touch-icon" href="./assets/spiretmod-brand-v2.svg">
@@ -3761,6 +3761,9 @@ window.addEventListener('load', ()=>{const p=readData('spiretmod_preferences_'+(
  if(expected){const clean=new URL(location.href);clean.searchParams.delete('__spiret_v');history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);if(expected!==build)return;}
  let checking=false,lastReload=0;
  async function check(){
+  /* Never reload while the user is signing in or the startup screen is visible. */
+  const appRoot=document.getElementById('app');
+  if(!appRoot||getComputedStyle(appRoot).display!=='block')return;
   if(checking||!navigator.onLine||document.visibilityState==='hidden')return;
   checking=true;
   try{
