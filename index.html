@@ -1692,8 +1692,19 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 async function retrySupabaseRead(operation, label, attempts = 3) {
   let lastError;
   for (let attempt = 0; attempt < attempts; attempt++) {
+    let timeoutId;
     try {
-      const result = await operation();
+      const result = await Promise.race([
+        Promise.resolve().then(operation),
+        new Promise((_, reject) => {
+          timeoutId = setTimeout(() => {
+            const error = new Error('Истекло время ожидания: ' + label);
+            error.name = 'TimeoutError';
+            error.status = 408;
+            reject(error);
+          }, 10000);
+        })
+      ]);
       if (result?.error) throw result.error;
       return result;
     } catch (error) {
@@ -1701,9 +1712,11 @@ async function retrySupabaseRead(operation, label, attempts = 3) {
       const status = Number(error?.status || error?.statusCode || 0);
       const message = String(error?.message || error || '');
       const transient = !status || status === 408 || status === 429 || status >= 500 ||
-        /network|fetch|timeout|timed out|temporar|connection|failed to load/i.test(message);
+        /network|fetch|timeout|timed out|temporar|connection|failed to load|истекло время ожидания/i.test(message);
       if (!transient || attempt === attempts - 1) break;
       await new Promise(resolve => setTimeout(resolve, 700 * (2 ** attempt)));
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
   console.warn('[SpiretMod] read request failed after retries:', label, lastError);
@@ -2586,7 +2599,7 @@ async function updateProfile(){
  const medalsEl=$('profileMedals');
  if(medalsEl)medalsEl.hidden=!(currentUser.id==='0a28bfd2-d805-4215-b393-7631231341ce'||String(username||'').replace(/^@/,'').toLowerCase()==='user_0371e2dc');
 
- try{const ownerResult=await supabaseClient.rpc('is_spiret_owner');if(ownerResult.error)throw ownerResult.error;isSpiretOwner=!!ownerResult.data;}
+ try{const ownerResult=await retrySupabaseRead(()=>supabaseClient.rpc('is_spiret_owner'),'проверка статуса владельца',2);isSpiretOwner=!!ownerResult.data;}
  catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO" aria-label="SPIRET PRO">♛ PRO</span>':'');
  $('profileHead').classList.toggle('is-pro',isPro);
