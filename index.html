@@ -3610,7 +3610,7 @@ function applyHomeChatFilters(){
  document.querySelectorAll('#chatList .chat-row').forEach(row=>{
   const matchesType=activeHomeChatFilter==='all'||row.dataset.chatKind===activeHomeChatFilter;
   const matchesText=!query||row.textContent.toLowerCase().includes(query);
-  row.style.display=matchesType&&matchesText?'flex':'none';
+  row.classList.toggle('home-filter-hidden',!(matchesType&&matchesText));
  });
 }
 $('searchInput').addEventListener('input',applyHomeChatFilters);
@@ -5064,6 +5064,10 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 .spiret-comment-time{font-size:10px;color:#8f879d;font-weight:400;white-space:nowrap}
 .spiret-comment-body{font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .spiret-comment-empty{padding:18px;text-align:center;color:#a69ab8;font-size:13px}
+</style>
+
+<style id="spiret-home-filter-fix">
+#homePage #chatList .home-neon-chat-row.home-filter-hidden{display:none!important}
 </style>
 
 </body>
