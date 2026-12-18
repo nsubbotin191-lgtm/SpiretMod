@@ -1638,6 +1638,8 @@ body{
       <button class="profile-menu-row" onclick="showChatBackgroundSettings()"><span class="profile-menu-icon">▧</span><span>Фон чатов</span><small>Настроить</small><b>›</b></button>
       <button class="profile-menu-row profile-snow-row" onclick="toggleSpiretSnow()"><span class="profile-menu-icon">❄</span><span>Снег в приложении</span><span class="profile-switch" id="profileSnowSwitch"><i></i></span></button>
     </div>
+    <div class="profile-menu" style="margin-top:12px"><button class="profile-menu-row" onclick="showProfileFrames()"><span class="profile-menu-icon">🖼️</span><span>Мои рамки</span><small>Коллекция и экипировка</small><b>›</b></button></div>
+    <section id="profileFramesPanel" hidden style="padding:8px 18px 18px"><div class="section-title" style="padding-left:2px">Коллекция рамок</div><div id="profileFramesList"><div class="spire-empty">Загружаем коллекцию…</div></div></section>
     <div class="profile-menu profile-menu-secondary">
       <button class="profile-menu-row" onclick="showNotificationSettings()"><span class="profile-menu-icon">♧</span><span>Уведомления</span><b>›</b></button>
       <button class="profile-menu-row" onclick="showPrivacySettings()"><span class="profile-menu-icon">▣</span><span>Конфиденциальность</span><b>›</b></button>
@@ -4071,7 +4073,31 @@ document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretm
 })();
 </script>
 
-</body>
+<style id="spiret-profile-frame-collection-css">.profile-frame-card{display:flex;align-items:center;gap:13px;padding:14px;margin:0 0 10px;border:1px solid rgba(203,166,255,.18);border-radius:17px;background:linear-gradient(120deg,rgba(35,24,52,.96),rgba(17,13,28,.98))}.profile-frame-preview{flex:0 0 54px;width:54px;height:54px;border-radius:18px;border:3px solid transparent;background:linear-gradient(#211832,#211832) padding-box,conic-gradient(#e8c76a,#fff2b0,#d34c5a,#f4d98a,#2eae78,#bcecff,#e8c76a) border-box;box-shadow:0 0 18px #d9b45a66}.profile-frame-copy{flex:1;min-width:0}.profile-frame-copy strong{display:block;font-size:12px}.profile-frame-copy small{display:block;margin-top:5px;color:#a99fb9;font-size:10px;line-height:1.4}.profile-frame-card button{border:1px solid #a979d866;border-radius:11px;padding:9px 11px;background:#9b5cff22;color:#e5ccff;font-size:10px;font-weight:800}.profile-frame-card button:disabled{opacity:.55}.profile-frame-equipped{color:#8de7bf!important;border-color:#65d9a955!important;background:#65d9a91a!important}</style>
+<script id="spiret-profile-frame-collection">
+(function(){
+ const catalog={new_year_2027:{name:'NEW YEAR',description:'Эксклюзивная праздничная рамка · 2027'}};
+ window.showProfileFrames=function(){const p=document.getElementById('profileFramesPanel');if(!p)return;p.hidden=!p.hidden;if(!p.hidden)loadProfileFrames();};
+ window.loadProfileFrames=async function(){
+  const list=document.getElementById('profileFramesList');if(!list||!currentUser)return;
+  list.innerHTML='<div class="spire-empty">Загружаем коллекцию…</div>';
+  try{
+   const [{data:owned,error},{data:profile,error:profileError}]=await Promise.all([
+    supabaseClient.from('spire_profile_frames').select('frame_id,acquired_at').eq('user_id',currentUser.id).order('acquired_at',{ascending:false}),
+    supabaseClient.from('profiles').select('seasonal_profile_frame').eq('id',currentUser.id).maybeSingle()
+   ]);
+   if(error)throw error;if(profileError)throw profileError;
+   const equipped=profile?.seasonal_profile_frame||'none',items=(owned||[]).filter(x=>catalog[x.frame_id]);
+   if(!items.length){list.innerHTML='<div class="spire-empty">Пока рамок нет. Сезонные награды будут сохраняться здесь.</div>';return;}
+   list.innerHTML=items.map(item=>{const f=catalog[item.frame_id],active=equipped===item.frame_id;return '<div class="profile-frame-card"><div class="profile-frame-preview"></div><div class="profile-frame-copy"><strong>'+f.name+'</strong><small>'+f.description+' · '+(active?'Сейчас надета':'В коллекции')+'</small></div><button class="'+(active?'profile-frame-equipped':'')+'" '+(active?'disabled':'')+' onclick="equipProfileFrame(\''+item.frame_id+'\')">'+(active?'Надета':'Надеть')+'</button></div>';}).join('')+(equipped!=='none'?'<button class="secondary-btn" style="width:100%;margin-top:3px" onclick="equipProfileFrame(\'none\')">Снять рамку</button>':'');
+  }catch(error){console.error('[SpiretMod] frame collection load failed:',error);list.innerHTML='<div class="spire-empty">Не удалось загрузить коллекцию: '+escapeHtml(error.message||'ошибка')+'</div>';}
+ };
+ window.equipProfileFrame=async function(frameId){
+  try{const {data,error}=await supabaseClient.rpc('spire_equip_profile_frame',{p_frame_id:frameId});if(error)throw error;if(!data?.ok)throw new Error('Не удалось изменить рамку');applyNewYearProfileFrame(frameId==='new_year_2027'?frameId:'none');await updateProfile();await loadProfileFrames();toast(frameId==='none'?'Рамка снята и сохранена в коллекции':'Рамка NEW YEAR надета');}
+  catch(error){console.error('[SpiretMod] equip frame failed:',error);toast(error.message||'Не удалось изменить рамку');}
+ };
+})();
+</script></body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
