@@ -808,8 +808,8 @@ body{background:#07050d}
 .home-logo-line{display:flex;align-items:center;gap:12px}
 .home-logo-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;font-size:43px;line-height:1;color:#d9aaff;background:radial-gradient(circle at 35% 20%,#b86aff55,transparent 65%);filter:drop-shadow(0 0 11px #a84fff);transform:rotate(-25deg)}
 #homePage .home-neon-header .brand{font-size:27px;letter-spacing:-1.3px}
-.home-pro-button{display:flex;align-items:center;gap:6px;padding:10px 15px;border:1px solid #c17aff88;border-radius:18px;background:linear-gradient(120deg,#8b42d9aa,#32145eaa);box-shadow:0 0 18px #9f4cff44;font-size:16px;font-weight:800;color:#ffe4a8}
-.home-pro-button span{font-size:12px;color:#f8eaff;letter-spacing:.5px}
+.home-pro-button{display:flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid #c17aff88;border-radius:18px;background:linear-gradient(120deg,#8b42d9aa,#32145eaa);box-shadow:0 0 18px #9f4cff44;font-size:16px;font-weight:800;color:#ffe4a8;text-align:center}
+.home-pro-button span{display:block;width:100%;font-size:16px;color:#f8eaff;letter-spacing:.5px;text-align:center}
 #homePage .home-search-wrap{display:flex;align-items:center;gap:9px;padding:5px 20px 14px}
 #homePage .home-search-wrap .search{height:46px;min-width:0;flex:1;border-radius:24px;padding-left:17px;background:linear-gradient(120deg,rgba(37,23,63,.95),rgba(17,12,34,.96));border-color:#a66cff55;box-shadow:inset 0 1px #fff1,0 0 17px #8c40ff22}
 .home-scan-button{width:46px;height:46px;flex:none;border-radius:15px;border:1px solid #b77aff55;background:linear-gradient(145deg,#2c1a4a,#130d25);font-size:22px;box-shadow:0 0 15px #8c40ff22}
@@ -1591,7 +1591,7 @@ body{
       <div class="home-brand-wrap">
         <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v2.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
-      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>♛ PRO</span></button></div>
+      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button></div>
     </header>
 
 
