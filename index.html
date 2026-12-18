@@ -1591,7 +1591,7 @@ body{
       <div class="home-brand-wrap">
         <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v2.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
-      <button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button>
+      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>♛ PRO</span></button></div>
     </header>
 
 
@@ -4673,6 +4673,34 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #homePage .home-neon-header:after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:4px;border-radius:99px;background:linear-gradient(90deg,transparent 0%,#8d43ff 16%,#c15dff 34%,#55cfff 54%,#8a50ff 73%,transparent 100%);background-size:240% 100%;animation:spiretHeaderFlow 2.8s linear infinite;box-shadow:0 0 9px #a65cffaa,0 0 18px #53bfff55}
 @keyframes spiretHeaderFlow{from{background-position:100% 0}to{background-position:-140% 0}}
 @media(prefers-reduced-motion:reduce){#app .bottom-nav .nav-item,#app .bottom-nav .nav-item .nav-icon,#app .page.active,#homePage .home-pro-button,#homePage .home-neon-header:after{animation:none!important;transition:none!important}}
+</style>
+<style id="spiret-reference-polish">
+#homePage{background:radial-gradient(ellipse at 50% 0%,rgba(82,48,150,.22),transparent 46%),radial-gradient(ellipse at 100% 80%,rgba(25,94,160,.08),transparent 45%),#0b0b14!important}
+#homePage .home-neon-header{padding:18px 20px 22px!important;gap:8px!important}
+#homePage .home-logo-line{gap:10px!important}
+#homePage .home-logo-mark{width:50px!important;height:50px!important}
+#homePage .home-neon-header .brand{font-size:26px!important;white-space:nowrap}
+.home-header-actions{display:flex;align-items:center;gap:12px}
+#homePage .home-header-icon{width:38px;height:42px;border:0;background:transparent;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;text-shadow:0 0 12px #9d68ff88}
+#homePage .home-pro-button{padding:10px 16px!important;min-width:88px;min-height:44px;border-radius:22px!important;border:1px solid transparent!important;background:linear-gradient(#171323,#171323) padding-box,linear-gradient(110deg,#c65cff,#8351ff,#45caff) border-box!important;box-shadow:0 0 14px #9b42ff66,0 0 24px #48baff22,inset 0 1px #fff3!important;animation:spiretProAurora 3.2s ease-in-out infinite!important}
+#homePage .home-pro-button span{font-size:15px!important;color:white!important;letter-spacing:.3px}
+#homePage .home-neon-header:after{left:20px!important;right:20px!important;bottom:2px!important;height:13px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,transparent 0%,#8d43ff 15%,#d05cff 38%,#8e6cff 58%,#42caff 82%,transparent 100%)!important;clip-path:polygon(0 72%,14% 52%,28% 22%,43% 18%,58% 40%,72% 66%,86% 60%,100% 30%,100% 62%,86% 88%,72% 94%,58% 70%,43% 48%,28% 53%,14% 82%,0 100%)!important;background-size:220% 100%!important;animation:spiretHeaderFlow 3s linear infinite!important;filter:drop-shadow(0 0 5px #9e4fff) drop-shadow(0 0 9px #45bfff)!important}
+#homePage .spiret-ios-title{padding-top:6px!important}
+#homePage .home-neon-chat-list{padding:0 18px 22px!important}
+#homePage .home-neon-chat-row{min-height:92px!important;gap:15px!important;padding:13px 3px!important}
+#homePage .home-neon-chat-row .home-neon-avatar,#homePage .home-neon-chat-row .avatar{width:60px!important;height:60px!important;flex-basis:60px!important;border:1.5px solid #a56dff!important;box-shadow:0 0 0 2px #8f4dff20,0 0 15px #8e48ff22!important}
+#homePage .home-neon-chat-row .chat-name{font-size:15px!important;color:#faf8ff!important}
+#homePage .home-neon-chat-row .chat-preview{font-size:12px!important;color:#a8a5b4!important}
+#homePage .home-neon-chat-row .chat-meta{font-size:11px!important;color:#a7a4b4!important;min-width:48px}
+#homePage .home-neon-chat-row .unread{min-width:26px!important;height:26px!important;padding:0 7px!important;border-radius:18px!important;font-size:12px!important;font-weight:700!important;background:linear-gradient(135deg,#bd4cff,#7047f6)!important;box-shadow:0 0 12px #a348ff66!important}
+#app .bottom-nav{left:17px!important;right:17px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;min-height:86px!important;padding:9px!important;border-radius:32px!important;border:1px solid #d5c5ff77!important;background:linear-gradient(135deg,rgba(52,47,75,.72),rgba(17,19,34,.78))!important;-webkit-backdrop-filter:blur(34px) saturate(200%)!important;backdrop-filter:blur(34px) saturate(200%)!important;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #ffffff20,0 0 20px #9b5bff55,0 0 36px #43bfff22,0 14px 40px #0009!important}
+#app .bottom-nav:after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(105deg,#b65bff,#f18bff,#6754ff,#45cfff,#b65bff);background-size:260% 100%;animation:spiretDockBorder 5s linear infinite;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+@keyframes spiretDockBorder{to{background-position:260% 0}}
+#app .bottom-nav .nav-item{min-height:68px!important;border-radius:25px!important;font-size:11px!important;gap:5px!important}
+#app .bottom-nav .nav-item.active{background:linear-gradient(145deg,#a84dffdd,#6235d8ee)!important;border-color:#e1b5ff99!important;box-shadow:inset 0 1px 0 #ffffff77,0 0 14px #b65bff99,0 0 28px #754cff77!important}
+#app .bottom-nav .nav-item.active .nav-icon{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 13px #b96aff)!important}
+#app .home-compose-fab{background:linear-gradient(145deg,#b64dff,#7544f7 58%,#3e9eff)!important;border:1px solid #d7aaff!important;box-shadow:0 0 18px #a64cffaa,0 0 32px #42aaff44,inset 0 1px 0 #ffffff77!important}
+@media(max-width:390px){#homePage .home-header-actions{gap:5px}#homePage .home-header-icon{width:32px;font-size:26px}#homePage .home-pro-button{min-width:72px;padding:8px 11px!important}}
 </style>
 </body>
 </html>
