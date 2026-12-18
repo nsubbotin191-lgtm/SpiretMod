@@ -1528,19 +1528,49 @@ body{
 @media(prefers-reduced-motion:reduce){#homePage:after{animation:none!important}}
 </style>
 <style id="spiret-ambient-background-visible">
-/* Graphite Pro: clearly visible, soft neon orbital lines behind the chat list */
-#homePage{position:relative!important;background-color:#0b0b14!important;background-image:
- radial-gradient(ellipse 78% 42% at 0% 32%,rgba(119,55,218,.24),transparent 72%),
- radial-gradient(ellipse 72% 44% at 100% 68%,rgba(42,91,190,.20),transparent 72%),
- radial-gradient(ellipse 84% 38% at 48% 100%,rgba(106,45,177,.16),transparent 75%)!important;background-repeat:no-repeat!important;background-size:100% 100%!important}
-#homePage:before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;background:
- radial-gradient(ellipse 66% 30% at 8% 52%,rgba(142,78,255,.10),transparent 72%),
- radial-gradient(ellipse 62% 34% at 96% 84%,rgba(67,135,255,.09),transparent 74%)!important}
-#homePage:after{content:""!important;position:absolute!important;z-index:0!important;pointer-events:none!important;inset:4% -44% 4% auto!important;width:100%!important;height:78%!important;border:1.5px solid rgba(172,112,255,.48)!important;border-left-color:transparent!important;border-bottom-color:transparent!important;border-radius:50%!important;transform:rotate(-22deg)!important;filter:blur(.55px) drop-shadow(0 0 5px rgba(153,82,255,.58)) drop-shadow(0 0 14px rgba(116,76,255,.28))!important;opacity:.95!important;clip-path:none!important;background:
- radial-gradient(ellipse 76% 48% at 5% 28%,transparent 65.8%,rgba(177,111,255,.0) 66%,rgba(177,111,255,.52) 66.25%,rgba(177,111,255,.0) 66.8%,transparent 67.2%),
- radial-gradient(ellipse 70% 52% at 105% 75%,transparent 66.2%,rgba(80,151,255,.0) 66.45%,rgba(80,151,255,.48) 66.7%,rgba(80,151,255,.0) 67.25%,transparent 67.6%)!important}
+/* Always-visible neon orbital arcs: drawn directly into the page background,
+   so they cannot disappear behind the home-page stacking context. */
+#homePage{
+ position:relative!important;
+ background-color:#0b0b14!important;
+ background-image:
+  radial-gradient(ellipse 76% 45% at -12% 43%,transparent 65.8%,rgba(173,112,255,.0) 66%,rgba(173,112,255,.72) 66.25%,rgba(173,112,255,.0) 66.75%,transparent 67.2%),
+  radial-gradient(ellipse 82% 48% at 112% 73%,transparent 66.1%,rgba(69,145,255,.0) 66.35%,rgba(69,145,255,.70) 66.65%,rgba(69,145,255,.0) 67.15%,transparent 67.6%),
+  radial-gradient(ellipse 78% 40% at 46% 112%,transparent 66%,rgba(176,99,255,.0) 66.2%,rgba(176,99,255,.35) 66.5%,rgba(176,99,255,.0) 67%,transparent 67.4%),
+  radial-gradient(ellipse 78% 42% at 0% 32%,rgba(119,55,218,.22),transparent 72%),
+  radial-gradient(ellipse 72% 44% at 100% 68%,rgba(42,91,190,.18),transparent 72%),
+  radial-gradient(ellipse 84% 38% at 48% 100%,rgba(106,45,177,.14),transparent 75%)!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%!important;
+ isolation:isolate!important;
+}
+#homePage:before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+ background:
+  radial-gradient(circle at 19% 19%,rgba(239,235,255,.70) 0 2px,transparent 3px),
+  radial-gradient(circle at 74% 23%,rgba(239,235,255,.62) 0 1.5px,transparent 2.8px),
+  radial-gradient(circle at 47% 38%,rgba(239,235,255,.60) 0 1.5px,transparent 2.8px),
+  radial-gradient(circle at 83% 54%,rgba(239,235,255,.62) 0 2px,transparent 3px),
+  radial-gradient(circle at 31% 68%,rgba(239,235,255,.55) 0 1.5px,transparent 2.8px),
+  radial-gradient(circle at 91% 87%,rgba(239,235,255,.65) 0 2px,transparent 3px),
+  radial-gradient(ellipse 70% 36% at 8% 52%,rgba(142,78,255,.07),transparent 72%),
+  radial-gradient(ellipse 62% 34% at 96% 84%,rgba(67,135,255,.07),transparent 74%)!important;
+ opacity:.9!important;
+}
+#homePage:after{
+ content:""!important;position:absolute!important;z-index:0!important;pointer-events:none!important;
+ inset:8% -42% 8% auto!important;width:96%!important;height:76%!important;
+ border:1.5px solid rgba(172,112,255,.20)!important;border-left-color:transparent!important;
+ border-bottom-color:transparent!important;border-radius:50%!important;
+ transform:rotate(-21deg)!important;
+ filter:blur(.8px) drop-shadow(0 0 7px rgba(153,82,255,.46)) drop-shadow(0 0 18px rgba(116,76,255,.22))!important;
+ opacity:.9!important;clip-path:none!important;background:none!important;
+}
 #homePage>*{position:relative;z-index:1}
-@media(prefers-reduced-motion:no-preference){#homePage:after{animation:spiretVisibleAmbient 18s ease-in-out infinite alternate!important}@keyframes spiretVisibleAmbient{from{transform:translate3d(-1.2%,0,0) rotate(-23deg)}to{transform:translate3d(1.4%,1.2%,0) rotate(-17deg)}}}
+@media(prefers-reduced-motion:no-preference){
+ #homePage:after{animation:spiretVisibleAmbient 18s ease-in-out infinite alternate!important}
+ @keyframes spiretVisibleAmbient{from{transform:translate3d(-1.2%,0,0) rotate(-23deg)}to{transform:translate3d(1.4%,1.2%,0) rotate(-17deg)}}
+}
 @media(prefers-reduced-motion:reduce){#homePage:after{animation:none!important}}
 </style>
 </head>
