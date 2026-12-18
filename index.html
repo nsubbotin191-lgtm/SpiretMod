@@ -1453,6 +1453,10 @@ body{
  background-size:cover!important;background-position:center!important;
 }
 .profile-hero .profile-avatar.new-year-frame:after{z-index:5}
+</style><style id="spiret-frame-toggle-preserve-avatar">
+/* Frame toggling is decoration only; preserve the uploaded avatar image. */
+.profile-hero .profile-avatar{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.profile-hero .profile-avatar.new-year-frame{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 </style></head>
 <body class="neon-glass">
 
@@ -4107,7 +4111,7 @@ document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretm
   }catch(error){console.error('[SpiretMod] frame collection load failed:',error);list.innerHTML='<div class="spire-empty">Не удалось загрузить коллекцию: '+escapeHtml(error.message||'ошибка')+'</div>';}
  };
  window.equipProfileFrame=async function(frameId){
-  try{const {data,error}=await supabaseClient.rpc('spire_equip_profile_frame',{p_frame_id:frameId});if(error)throw error;if(!data?.ok)throw new Error('Не удалось изменить рамку');applyNewYearProfileFrame(frameId==='new_year_2027'?frameId:'none');await updateProfile();await loadProfileFrames();toast(frameId==='none'?'Рамка снята и сохранена в коллекции':'Рамка NEW YEAR надета');}
+  try{const {data,error}=await supabaseClient.rpc('spire_equip_profile_frame',{p_frame_id:frameId});if(error)throw error;if(!data?.ok)throw new Error('Не удалось изменить рамку');applyNewYearProfileFrame(frameId==='new_year_2027'?frameId:'none');await loadProfileFrames();toast(frameId==='none'?'Рамка снята и сохранена в коллекции':'Рамка NEW YEAR надета');}
   catch(error){console.error('[SpiretMod] equip frame failed:',error);toast(error.message||'Не удалось изменить рамку');}
  };
 })();
