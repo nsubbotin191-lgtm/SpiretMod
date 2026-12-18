@@ -2413,6 +2413,35 @@ async function loadChannels(){
  if(error){box.textContent='Не удалось загрузить каналы';return;}
  box.innerHTML=(await Promise.all((data||[]).map(async c=>{let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}return '<div class="channel-row"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+(c.title==='SPIRET'?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>';}))).join('')||'<div class="chat-preview">Каналов пока нет.</div>';
 }
+
+async function showChannelComments(messageId){
+ if(!activeConversationId||!currentUser)return;
+ const message=currentMessages.find(m=>m.id===messageId);if(!message||!activeRoom?.is_channel)return;
+ const conversationId=activeConversationId;
+ showModal('<h3>Комментарии</h3><p class="chat-preview">Обсуждение публикации канала</p><div id="spiretCommentList" class="spiret-comment-list"><div class="spiret-comment-empty">Загружаем комментарии…</div></div><textarea id="spiretCommentInput" rows="3" maxlength="2000" placeholder="Написать комментарий…"></textarea><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="primary-btn" id="spiretCommentSend" onclick="submitChannelComment(\''+messageId+'\')">Отправить</button></div>');
+ await loadChannelComments(messageId,conversationId);
+}
+async function loadChannelComments(messageId,conversationId){
+ const box=$('spiretCommentList');if(!box)return;
+ const {data,error}=await supabaseClient.from('spiret_channel_comments').select('id,user_id,content,created_at').eq('message_id',messageId).eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(200);
+ if(error){box.innerHTML='<div class="spiret-comment-empty">Не удалось загрузить комментарии: '+escapeHtml(error.message)+'</div>';return;}
+ const rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))];let profiles=[];
+ if(ids.length){const p=await supabaseClient.from('profiles').select('id,display_name,username').in('id',ids);if(!p.error)profiles=p.data||[];}
+ const byId=Object.fromEntries(profiles.map(p=>[p.id,p]));
+ box.innerHTML=rows.length?rows.map(c=>{const p=byId[c.user_id]||{};return '<div class="spiret-comment"><div class="spiret-comment-head"><span>'+escapeHtml(p.display_name||p.username||'Пользователь')+'</span><span class="spiret-comment-time">'+new Date(c.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div><div class="spiret-comment-body">'+escapeHtml(c.content)+'</div></div>';}).join(''):'<div class="spiret-comment-empty">Пока нет комментариев. Будь первым 💜</div>';
+ box.scrollTop=box.scrollHeight;
+}
+async function submitChannelComment(messageId){
+ const input=$('spiretCommentInput'),button=$('spiretCommentSend'),content=(input?.value||'').trim();
+ if(!content){toast('Напиши комментарий');return;}
+ if(!activeConversationId||!currentUser)return;
+ const conversationId=activeConversationId;if(button){button.disabled=true;button.textContent='Отправляем…';}
+ const {error}=await supabaseClient.from('spiret_channel_comments').insert({message_id:messageId,conversation_id:conversationId,user_id:currentUser.id,content});
+ if(error){if(button){button.disabled=false;button.textContent='Отправить';}toast('Не удалось отправить комментарий: '+error.message);return;}
+ if(input)input.value='';await loadChannelComments(messageId,conversationId);
+ if(button){button.disabled=false;button.textContent='Отправить';}
+}
+
 let pendingMfaFactorId=null;
 async function completeMfaIfRequired(){
  const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -2524,8 +2553,24 @@ async function signOutEverywhere(){
  const {error}=await supabaseClient.auth.signOut({scope:'global'});if(error){toast('Не удалось завершить сеансы: '+error.message);return;}
  currentUser=null;closeModal();$('app').style.display='none';$('startupSplash').classList.add('leaving');$('auth').style.display='flex';toast('Все сеансы отозваны. Войди снова.');
 }
+let pendingPhotoFile=null,pendingPhotoPreviewUrl=null;
 function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
-function closeModal(){$('modalBackdrop').classList.remove('open');}
+function closeModal(){
+ $('modalBackdrop').classList.remove('open');
+ if(pendingPhotoPreviewUrl){URL.revokeObjectURL(pendingPhotoPreviewUrl);pendingPhotoPreviewUrl=null;}
+ pendingPhotoFile=null;
+}
+function openPhotoComposer(file){
+ if(!file||!activeConversationId||!currentUser)return;
+ pendingPhotoFile=file;pendingPhotoPreviewUrl=URL.createObjectURL(file);
+ showModal('<h3>Отправить фото</h3><img src="'+pendingPhotoPreviewUrl+'" alt="Предпросмотр фото" style="display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:16px;background:#090611;margin:12px 0"><label for="photoCaption">Подпись к фото</label><textarea id="photoCaption" rows="3" maxlength="2000" placeholder="Добавить текст к фото…"></textarea><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" id="sendPhotoWithCaptionBtn" onclick="sendPhotoWithCaption()">Отправить</button></div>');
+}
+async function sendPhotoWithCaption(){
+ const file=pendingPhotoFile;if(!file)return;
+ const caption=$('photoCaption')?.value||'';
+ const button=$('sendPhotoWithCaptionBtn');if(button){button.disabled=true;button.textContent='Отправляем…';}
+ closeModal();await sendAttachment(file,caption);
+}
 function setProfileColor(color){$('profileBackgroundColor').value=color;document.querySelectorAll('.profile-color').forEach(x=>x.style.outline='none');const selected=document.querySelector('[data-profile-color="'+color+'"]');if(selected)selected.style.outline='2px solid white';}
 function getSpiretProPrefs(){return readData('spiretmod_pro_'+(currentUser?.id||'guest'),{frame:'none'});}
 function showSpiretProSettings(){
@@ -2653,18 +2698,19 @@ async function uploadMedia(file,folder){
  if(error)throw error;
  return 'spiret-media:'+path;
 }
-async function sendAttachment(file){
+async function sendAttachment(file,caption=''){
  if(!file||!activeConversationId||!currentUser)return;
  try{
   toast('Загружаем вложение…');const url=await uploadMedia(file,'messages');
   const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'file';
-  const label=type==='image'?'📷 Фото':type==='video'?'🎬 Видео':'📎 '+file.name;
-  const payload={conversation_id:activeConversationId,sender_id:currentUser.id,content:label,attachment_url:url,attachment_type:type,attachment_name:file.name,attachment_size:file.size,attachment_mime:file.type||'application/octet-stream'};
+  const label=type==='video'?'🎬 Видео':'📎 '+file.name;
+  const payload={conversation_id:activeConversationId,sender_id:currentUser.id,content:type==='image'?String(caption||'').trim():label,attachment_url:url,attachment_type:type,attachment_name:file.name,attachment_size:file.size,attachment_mime:file.type||'application/octet-stream'};
   if(type==='image')payload.image_url=url;
   const {error}=await supabaseClient.from('messages').insert(payload);if(error)throw error;
-  await loadMessages();await loadConversations();toast('Вложение отправлено 💜');
+  await loadMessages();await loadConversations();toast(type==='image'?'Фото отправлено 💜':'Вложение отправлено 💜');
  }catch(e){toast('Не удалось отправить файл: '+e.message);}
 }
+
 function updateMessageReactionUI(messageId){
  const bubble=Array.from(document.querySelectorAll('.message[data-message-id]')).find(el=>el.dataset.messageId===messageId);
  const message=currentMessages.find(m=>m.id===messageId);
@@ -3308,6 +3354,7 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     }
    }
    const b=document.createElement('div');b.className='message'+(m.sender_id===currentUser.id?' mine':'');
+   if(m.image_url&&m.attachment_type==='image')b.classList.add('image-message');
    b.dataset.messageId=m.id;
    if(roomSnapshot?.is_channel){
     const author=document.createElement('div');author.style.cssText='font-size:11px;font-weight:700;margin-bottom:5px;color:#d9bdff';
@@ -3353,6 +3400,9 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
    }
    const more=document.createElement('button');more.type='button';more.className='message-more-btn';more.textContent='⋯';more.setAttribute('aria-label','Действия с сообщением');more.title='Изменить, удалить, закрепить и другие действия';more.style.cssText='border:0;background:rgba(20,12,34,.5);color:inherit;border-radius:9px;padding:2px 9px;font-size:18px;line-height:1;cursor:pointer;min-width:30px;min-height:25px';more.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showMessageActions(m.id);});meta.appendChild(more);
    b.appendChild(meta);
+   if(roomSnapshot?.is_channel){
+    const commentsButton=document.createElement('button');commentsButton.type='button';commentsButton.className='channel-comments-button';commentsButton.textContent='💬 Комментарии';commentsButton.addEventListener('click',()=>showChannelComments(m.id));b.appendChild(commentsButton);
+   }
    const picker=document.createElement('div');picker.className='react-picker';
    REACTION_EMOJIS.forEach(emoji=>{const x=document.createElement('button');x.type='button';x.textContent=emoji;x.onclick=async()=>{b.classList.remove('reactions-open');await toggleReaction(m.id,emoji);};picker.appendChild(x);});
    b.appendChild(picker);
@@ -3547,7 +3597,7 @@ document.addEventListener('click', function(event) {
 });
 $('createFab').addEventListener('click',openCreateMenu);
 $('photoPickBtn').addEventListener('click',()=>$('photoInput').click());
-$('photoInput').addEventListener('change',function(){const file=this.files[0];if(file)sendAttachment(file);this.value='';});
+$('photoInput').addEventListener('change',function(){const file=this.files[0];if(file){if(file.type.startsWith('image/'))openPhotoComposer(file);else sendAttachment(file);}this.value='';});
 $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
 $('authForm').addEventListener('submit', function(event) {
   event.preventDefault();
@@ -4998,6 +5048,22 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
   filter:drop-shadow(0 3px 8px rgba(145,190,255,.2));
 }
 #profilePage .profile-medal-card:active{transform:scale(.94)!important}
+</style>
+
+
+<style id="spiret-photo-and-channel-comments">
+#chatScreen .message.image-message{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;padding:0!important;overflow:visible!important}
+#chatScreen .message.image-message .message-content{display:block;margin:0 0 7px;color:var(--text)}
+#chatScreen .message.image-message .chat-photo{display:block;max-width:min(78vw,360px);max-height:min(52vh,520px);width:auto;height:auto;object-fit:contain;margin:0;border:0!important;outline:0!important;border-radius:15px;box-shadow:0 5px 22px rgba(0,0,0,.24)}
+#chatScreen .message.image-message .message-meta{padding:3px 4px 0}
+#chatScreen .channel-comments-button{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 11px;border:1px solid rgba(183,139,255,.25);border-radius:12px;background:rgba(143,91,224,.12);color:#d8c0ff;font:600 12px inherit}
+#chatScreen .channel-comments-button:active{transform:scale(.97)}
+.spiret-comment-list{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:48vh;overflow:auto}
+.spiret-comment{padding:11px 12px;border:1px solid rgba(190,155,255,.13);border-radius:13px;background:rgba(255,255,255,.035)}
+.spiret-comment-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;color:#cdb6f4;font-size:12px;font-weight:700}
+.spiret-comment-time{font-size:10px;color:#8f879d;font-weight:400;white-space:nowrap}
+.spiret-comment-body{font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.spiret-comment-empty{padding:18px;text-align:center;color:#a69ab8;font-size:13px}
 </style>
 
 </body>
