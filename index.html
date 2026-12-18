@@ -2053,7 +2053,7 @@ async function authSubmit(event) {
         password,
         options: {
           data: { display_name: name },
-          emailRedirectTo: 'https://nsubbotin191-lgtm.github.io/SpiretMod/'
+          emailRedirectTo: 'https://spiretmod.pages.dev/'
         }
       });
       if (error) throw error;
@@ -2770,7 +2770,7 @@ async function copyRoomInviteLink(){
  if(!activeRoom?.id)return;
  const {data:token,error}=await supabaseClient.rpc('create_spiret_invite_code',{p_conversation_id:activeRoom.id});
  if(error){toast('Не удалось создать ссылку: '+error.message);return;}
- const link=location.origin+location.pathname+'?invite='+token;
+ const link='https://spiretmod.pages.dev/?invite='+token;
  try{await navigator.clipboard.writeText(link);toast('Ссылка-приглашение скопирована 💜');}
  catch(e){showModal('<h3>Ссылка-приглашение</h3><p class="chat-preview">Скопируй и отправь её участникам:</p><input id="inviteLinkValue" readonly value="'+escapeHtml(link)+'" onclick="this.select()"><div class="modal-actions"><button class="primary-btn" onclick="$(\'inviteLinkValue\').select();document.execCommand(\'copy\');toast(\'Ссылка скопирована\')">Копировать</button><button class="secondary-btn" onclick="closeModal()">Готово</button></div>');}
 }
