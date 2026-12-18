@@ -4117,6 +4117,112 @@ document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretm
  };
 })();
 </script>
+
+<style id="spiret-violet-reference-redesign">
+/* Reference-inspired Violet Aura: dark plum gradients, glass surfaces and soft neon. */
+:root{
+ --bg:#080411;--panel:#160d29;--panel2:#211039;--purple:#9e42f5;--violet:#d09aff;
+ --text:#fbf6ff;--muted:#b7a5cb;--line:rgba(207,163,255,.22);
+}
+html,body{background:#080411!important}
+body{
+ background:
+  radial-gradient(ellipse at 18% 8%,rgba(113,35,194,.36),transparent 42%),
+  radial-gradient(ellipse at 86% 42%,rgba(83,25,150,.22),transparent 38%),
+  linear-gradient(145deg,#090411 0%,#160923 48%,#080510 100%)!important;
+}
+#app{background:transparent!important}
+#homePage .home-neon-header{padding:22px 20px 14px!important;background:transparent!important}
+#homePage .home-neon-header .brand{font-size:27px!important;letter-spacing:-1px;text-shadow:0 0 22px #a84cff55}
+#homePage .home-neon-header .brand span{color:#d39cff!important}
+#homePage .home-search-wrap{gap:10px!important}
+#homePage .home-search-wrap .search{
+ height:52px!important;border-radius:28px!important;padding-left:19px!important;
+ background:rgba(41,23,62,.72)!important;border:1px solid rgba(212,171,255,.38)!important;
+ box-shadow:inset 0 1px 0 #fff1,0 0 24px #8f3fe51c!important;
+}
+#homePage .home-scan-button{border-radius:50%!important;background:linear-gradient(145deg,#44206c,#21102f)!important;border:1px solid #c18cff66!important;box-shadow:0 0 20px #9d4cff25}
+#homePage .home-filter-row{gap:9px!important;padding:0 18px 17px!important}
+#homePage .home-filter{
+ min-height:42px!important;padding:0 16px!important;border-radius:24px!important;
+ background:rgba(31,19,48,.76)!important;border:1px solid rgba(203,161,255,.27)!important;
+ color:#d5c6e5!important;font-size:12px!important;box-shadow:inset 0 1px #ffffff0b!important;
+}
+#homePage .home-filter.active{
+ background:linear-gradient(115deg,#a52ff0,#7026c5)!important;border-color:#e0aaff!important;
+ color:#fff!important;box-shadow:0 0 22px #a638ff99,inset 0 1px #fff6!important;
+}
+#homePage .home-neon-chat-list{padding:0 17px 26px!important}
+#homePage .home-neon-chat-row{
+ margin:7px 0!important;padding:13px 10px!important;border-radius:20px!important;
+ background:linear-gradient(110deg,rgba(49,25,76,.56),rgba(17,10,29,.28))!important;
+ border:1px solid rgba(204,157,255,.10)!important;
+ box-shadow:inset 0 1px #ffffff08,0 8px 22px #0002!important;
+}
+#homePage .home-neon-chat-row:active{background:rgba(104,48,150,.28)!important}
+#homePage .home-neon-chat-row .avatar{
+ border:2px solid #c58bff!important;box-shadow:0 0 16px #a44cff75!important;
+}
+#homePage .home-neon-chat-row .chat-name{font-size:14px!important;color:#fff!important}
+#homePage .home-neon-chat-row .chat-preview{color:#c1b0d2!important}
+#homePage .home-neon-chat-row .chat-meta{color:#b4a1c8!important}
+.bottom-nav{
+ background:rgba(17,9,29,.88)!important;border-top:1px solid rgba(203,161,255,.22)!important;
+ box-shadow:0 -10px 35px #0007!important;backdrop-filter:blur(24px) saturate(145%)!important;
+}
+.nav-item.active{color:#e0baff!important}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 10px #bd65ff)!important}
+#chatScreen{
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(112,38,177,.34),transparent 42%),
+  radial-gradient(ellipse at 90% 60%,rgba(71,27,130,.18),transparent 40%),
+  #090512!important;
+}
+#chatScreen .chat-head{
+ background:rgba(24,12,39,.88)!important;border-bottom:1px solid rgba(210,169,255,.20)!important;
+ box-shadow:0 8px 25px #0004!important;backdrop-filter:blur(22px)!important;
+}
+#chatScreen .chat-head .icon-btn{
+ border-radius:15px!important;background:linear-gradient(145deg,#351b52,#1b102c)!important;
+ border:1px solid #bd8cff55!important;
+}
+#chatScreen .messages{
+ background:transparent!important;padding:20px 15px!important;
+}
+#chatScreen .message{
+ max-width:82%!important;padding:12px 15px!important;border-radius:19px 19px 19px 6px!important;
+ background:linear-gradient(145deg,rgba(53,31,78,.94),rgba(31,19,48,.96))!important;
+ border:1px solid rgba(213,176,255,.16)!important;color:#f8f1ff!important;
+ box-shadow:0 7px 20px #0003!important;
+}
+#chatScreen .message.mine{
+ background:linear-gradient(135deg,#6925a7,#963fce 58%,#b15be0)!important;
+ border:1px solid rgba(235,195,255,.28)!important;
+ border-radius:19px 19px 6px 19px!important;
+ box-shadow:0 6px 22px #8c35cf45!important;
+}
+#chatScreen .message-input{
+ background:rgba(20,11,34,.94)!important;border-top:1px solid rgba(206,165,255,.2)!important;
+ backdrop-filter:blur(20px)!important;
+}
+#chatScreen .message-input textarea{
+ background:rgba(48,28,69,.82)!important;border:1px solid rgba(211,169,255,.24)!important;
+ border-radius:24px!important;color:#fff!important;
+}
+#chatScreen .message-input .composer-icon-button{
+ background:linear-gradient(145deg,#3c205b,#211331)!important;border:1px solid #c08bff44!important;
+ border-radius:50%!important;
+}
+#chatScreen .message-input .composer-send-button{
+ background:linear-gradient(135deg,#a63bf0,#6925b9)!important;
+ box-shadow:0 0 20px #9c40e966!important;border-radius:50%!important;
+}
+@media(max-width:390px){
+ #homePage .home-filter{padding:0 12px!important;font-size:11px!important}
+ #homePage .home-neon-chat-row{padding:11px 8px!important}
+}
+</style>
+
 </body>
 </html>
 
