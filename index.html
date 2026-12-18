@@ -1398,6 +1398,29 @@ body{
 
 .message{touch-action:pan-y}.message.swipe-reply-flash{outline:2px solid rgba(190,135,255,.8);transform:translateX(-5px);transition:transform .18s,outline .18s}#spiretPinnedBanner{display:none;margin:7px 12px 0;padding:9px 12px;border:1px solid rgba(181,128,255,.4);border-radius:13px;background:rgba(95,55,145,.2);color:#ead9ff;font-size:12px;cursor:pointer}
 .composer-text-wrap{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:4px}.composer-text-wrap textarea{display:block;width:100%;min-width:0;flex:1 1 auto;box-sizing:border-box}.message-format-toolbar{display:flex;align-items:center;gap:5px;padding:0 2px;flex:0 0 auto;min-height:28px}.message-format-toolbar button{min-width:30px;height:28px;border:1px solid rgba(190,145,255,.28);border-radius:8px;background:rgba(116,75,160,.14);color:var(--text);font-size:13px}.message-format-toolbar button:active{background:rgba(170,115,245,.35)}.message-content strong{font-weight:800}.message-content em{font-style:italic}
+
+/* SpiretMod New Year 2027 event */
+.new-year-event{position:relative;overflow:hidden;margin:12px 16px 18px;padding:18px;border:1px solid #e8c77a66;border-radius:22px;background:radial-gradient(ellipse at 92% 8%,#e7bd5b30,transparent 38%),linear-gradient(135deg,#183d32 0%,#14251f 45%,#2b1724 100%);box-shadow:0 12px 34px #0005,0 0 28px #d8aa4a18}
+.new-year-event[hidden]{display:none}
+.new-year-event-glow{position:absolute;inset:-60%;pointer-events:none;background:conic-gradient(from 30deg,transparent,#e8c77a14,transparent,#c94b5940,transparent,#3caa7940,transparent);animation:newYearGlow 14s linear infinite}
+@keyframes newYearGlow{to{transform:rotate(360deg)}}
+.new-year-event>*:not(.new-year-event-glow){position:relative;z-index:1}
+.new-year-event-top{display:flex;justify-content:space-between;color:#e8cf91;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.new-year-event-title{font-size:25px;font-weight:850;letter-spacing:-.8px;margin:12px 0 6px;color:#fff4d8}
+.new-year-event-copy{font-size:12px;line-height:1.55;color:#e5ddcb;max-width:440px}
+.new-year-event-copy b{color:#ffe2a0}
+.new-year-countdown-label{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#d9c18d;margin-top:16px}
+.new-year-countdown{display:flex;align-items:center;gap:7px;margin:7px 0 15px;font-variant-numeric:tabular-nums}
+.new-year-countdown span{min-width:42px;padding:8px 5px;text-align:center;border-radius:10px;background:#ffffff12;border:1px solid #ffffff19;color:#fff1cf;font-size:19px;font-weight:800}
+.new-year-countdown i{font-style:normal;color:#e8c77a;font-weight:800}
+.new-year-event-actions{display:flex;align-items:center;gap:9px}
+.new-year-event-actions .primary-btn{flex:1;padding:13px 10px;font-size:12px;background:linear-gradient(110deg,#a97927,#d8b65c 55%,#a83f51);box-shadow:0 7px 22px #b487382e}
+.new-year-dismiss{width:34px;height:34px;border:1px solid #ffffff28;border-radius:11px;background:#ffffff0d;color:#fff;font-size:21px}
+.new-year-event-status{font-size:10px;color:#f1dba8;margin-top:9px;min-height:14px}
+.profile-avatar.new-year-frame:after{content:'';position:absolute;z-index:3;inset:-9px;border:4px solid transparent;border-radius:43px;background:linear-gradient(#0000,#0000) padding-box,conic-gradient(from var(--new-year-angle,0deg),#e8c76a,#fff2b0,#d34c5a,#f4d98a,#2eae78,#bcecff,#e8c76a) border-box;box-shadow:0 0 0 3px #ffffff18,0 0 24px #d9b45a88,0 0 42px #3aab7860;pointer-events:none;animation:newYearFrameShift 7s linear infinite}
+@keyframes newYearFrameShift{to{--new-year-angle:360deg;filter:hue-rotate(360deg)}}
+.profile-avatar.new-year-frame{overflow:visible}
+@media(max-width:380px){.new-year-event-title{font-size:22px}.new-year-countdown{gap:4px}.new-year-countdown span{min-width:36px;font-size:17px}}
 </style>
 <style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
 <style id="spiret-composer-mobile-fix">
@@ -1535,6 +1558,16 @@ body{
 <div id="app">
   <!-- ГЛАВНАЯ -->
   <section id="homePage" class="page active">
+    <div id="newYearEventBanner" class="new-year-event" hidden>
+      <div class="new-year-event-glow"></div>
+      <div class="new-year-event-top"><span>✦ SPIRETMOD · HOLIDAY EVENT</span><span>2027</span></div>
+      <div class="new-year-event-title">С Новым годом! 🎄</div>
+      <div class="new-year-event-copy">Тебя ждёт подарок: <b>+227 SPR</b> и эксклюзивная переливающаяся рамка профиля <b>NEW YEAR</b>.</div>
+      <div class="new-year-countdown-label">ДО НОВОГО 2027 ГОДА</div>
+      <div class="new-year-countdown" id="newYearCountdown"><span>—</span><i>:</i><span>—</span><i>:</i><span>—</span><i>:</i><span>—</span></div>
+      <div class="new-year-event-actions"><button class="primary-btn" id="newYearClaimButton" type="button" onclick="claimNewYearGift()">🎁 Забрать подарок · 227 SPR</button><button class="new-year-dismiss" type="button" onclick="dismissNewYearBanner()" aria-label="Скрыть баннер">×</button></div>
+      <div class="new-year-event-status" id="newYearEventStatus"></div>
+    </div>
     <header class="topbar home-neon-header">
       <div class="home-brand-wrap">
         <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v2.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
@@ -2625,7 +2658,7 @@ async function updateProfile(){
  if(!currentUser)return;
  let displayName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Spiret User';
  let avatarUrl=currentUser.user_metadata?.avatar_url||'',bannerUrl='',profileBackground='#24163a',username='',isPro=false,data=null;
- const fullSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color';
+ const fullSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro,pro_avatar_effect,pro_profile_frame,pro_name_color,seasonal_profile_frame';
  const coreSelect='display_name,username,avatar_url,banner_url,profile_background,is_pro';
  let profileResult;
  try {
@@ -2668,7 +2701,7 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundColor=profileBackground;
  $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
- applyProFrame();applySpiretProfilePreferences();
+ applyProFrame();applyNewYearProfileFrame(data?.seasonal_profile_frame);applySpiretProfilePreferences();
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
  applySpiretProProfileStyle();
 }
@@ -2786,7 +2819,7 @@ async function ensureSavedMessagesChat(){
 async function enterApp(){
  if(!currentUser)return;
  $('auth').style.display='none';$('startupSplash').style.display='none';$('app').style.display='block';$('bottomNav').style.display='flex';
- chatMessages=readData('spiretmod_messages',{});showPage('homePage');
+ chatMessages=readData('spiretmod_messages',{});showPage('homePage');initNewYearEvent();
  /* Show the shell immediately; create the cloud Saved Messages space before listing chats. */
  await new Promise(resolve=>requestAnimationFrame(resolve));
  const savedSetup=ensureSavedMessagesChat();
@@ -3570,6 +3603,61 @@ function getReceiptLabel(message){
   return receipts.length===1?'✓✓ Доставлено':'✓✓ Доставлено '+delivered;
  }
  return '✓ Отправлено';
+}
+
+
+/* New Year 2027: server-authoritative one-time gift + local live countdown. */
+let newYearCountdownTimer=null;
+function updateNewYearCountdown(){
+ const el=document.getElementById('newYearCountdown');if(!el)return;
+ const target=Date.UTC(2027,0,1,0,0,0),left=Math.max(0,target-Date.now());
+ const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),minutes=Math.floor(left%3600000/60000),seconds=Math.floor(left%60000/1000);
+ el.innerHTML=[days,hours,minutes,seconds].map(v=>'<span>'+String(v).padStart(2,'0')+'</span>').join('<i>:</i>');
+}
+function initNewYearEvent(){
+ const banner=document.getElementById('newYearEventBanner');if(!banner)return;
+ const key='spiretmod_new_year_2027_dismissed_'+(currentUser?.id||'guest');
+ const claimedKey='spiretmod_new_year_2027_claimed_'+(currentUser?.id||'guest');
+ const claimed=localStorage.getItem(claimedKey)==='1';
+ banner.hidden=claimed||localStorage.getItem(key)==='1';
+ updateNewYearCountdown();
+ if(newYearCountdownTimer)clearInterval(newYearCountdownTimer);
+ newYearCountdownTimer=setInterval(updateNewYearCountdown,1000);
+ const btn=document.getElementById('newYearClaimButton');
+ if(btn){btn.disabled=claimed;btn.textContent=claimed?'✓ Подарок уже получен':'🎁 Забрать подарок · 227 SPR';}
+ const status=document.getElementById('newYearEventStatus');
+ if(status&&claimed)status.textContent='Подарок уже у тебя — рамка NEW YEAR активирована в профиле!';
+}
+function dismissNewYearBanner(){
+ const key='spiretmod_new_year_2027_dismissed_'+(currentUser?.id||'guest');
+ try{localStorage.setItem(key,'1')}catch(e){}
+ const banner=document.getElementById('newYearEventBanner');if(banner)banner.hidden=true;
+}
+function applyNewYearProfileFrame(frame){
+ const avatar=document.getElementById('profileAvatar');if(!avatar)return;
+ avatar.classList.toggle('new-year-frame',frame==='new_year_2027');
+}
+async function claimNewYearGift(){
+ if(!currentUser){toast('Сначала войди в аккаунт');return;}
+ const btn=document.getElementById('newYearClaimButton'),status=document.getElementById('newYearEventStatus');
+ if(btn){btn.disabled=true;btn.textContent='Начисляем подарок…';}
+ try{
+  const {data,error}=await supabaseClient.rpc('spire_claim_new_year_gift');
+  if(error)throw error;
+  if(!data?.ok&&data?.code!=='already_claimed')throw new Error('Не удалось получить подарок. Попробуй ещё раз.');
+  const claimedKey='spiretmod_new_year_2027_claimed_'+currentUser.id;
+  try{localStorage.setItem(claimedKey,'1')}catch(e){}
+  applyNewYearProfileFrame('new_year_2027');
+  if(status)status.textContent=data.ok?'Подарок получен: +227 SPR и рамка NEW YEAR! 🎁':'Подарок уже был получен ранее. Рамка NEW YEAR активна!';
+  if(btn){btn.textContent='✓ Подарок получен';btn.disabled=true;}
+  toast(data.ok?'🎄 Начислено +227 SPR! Рамка NEW YEAR активирована.':'Новогодний подарок уже получен');
+  if(document.getElementById('spirePage')?.classList.contains('active'))loadSpirePage();
+ }catch(error){
+  console.error('[SpiretMod] New Year gift claim failed:',error);
+  if(status)status.textContent='Не удалось получить подарок. Проверь соединение и попробуй снова.';
+  if(btn){btn.disabled=false;btn.textContent='🎁 Повторить · 227 SPR';}
+  toast(error.message||'Ошибка получения подарка');
+ }
 }
 
 document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretmod_preferences_'+(currentUser?.id||''),{});if(p.theme)applySpiretTheme(p.theme);}catch(e){console.warn('[SpiretMod] preferences restore skipped:',e);}startApp().catch(e=>{console.error('[SpiretMod] boot failed:',e);const splash=$('startupSplash');const auth=$('auth');if(splash)splash.style.display='none';if(auth)auth.style.display='flex';setAuthStatus('Не удалось запустить приложение. Проверь подключение и попробуй войти ещё раз.',true);});},{once:true});
