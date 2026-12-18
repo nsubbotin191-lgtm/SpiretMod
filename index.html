@@ -1458,19 +1458,6 @@ body{
 .profile-hero .profile-avatar{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 .profile-hero .profile-avatar.new-year-frame{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 </style>
-<style id="spiret-music-player-styles">
-#spiretMusicPlayer{position:fixed;z-index:35;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(194,151,255,.28);border-radius:18px;background:rgba(20,12,34,.94);box-shadow:0 8px 30px #0007,0 0 22px #9b5bdf20;backdrop-filter:blur(18px);color:#f5edff;font:inherit}
-#spiretMusicPlayer .smp-disc{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#9b64db,#38234f);font-size:19px}
-#spiretMusicPlayer .smp-info{min-width:0;flex:1}
-#spiretMusicPlayer .smp-title{font-size:12px;font-weight:750;letter-spacing:.2px}
-#spiretMusicPlayer .smp-sub{font-size:10px;color:#b9a8cc;margin-top:3px}
-#spiretMusicPlayer button{border:0;color:#fff;background:rgba(164,112,220,.2);width:36px;height:36px;border-radius:12px;font-size:17px;display:grid;place-items:center}
-#spiretMusicPlayer button:active{transform:scale(.94)}
-#spiretMusicPlayer .smp-volume{width:66px;accent-color:#bd8bff}
-#spiretMusicPlayer .smp-state{font-size:9px;color:#c5a5ef;white-space:nowrap}
-@media(min-width:700px){#spiretMusicPlayer{left:auto;right:20px;bottom:24px;width:290px}}
-@media(max-width:360px){#spiretMusicPlayer{gap:7px;padding:8px}.smp-volume{width:48px!important}}
-</style>
 </head>
 <body class="neon-glass">
 
@@ -4130,49 +4117,6 @@ document.addEventListener('DOMContentLoaded', ()=>{try{const p=readData('spiretm
  };
 })();
 </script>
-<div id="spiretMusicPlayer" role="region" aria-label="Spiret Music">
-  <div class="smp-disc" aria-hidden="true">♫</div>
-  <div class="smp-info"><div class="smp-title">SPIRET MUSIC</div><div class="smp-sub" id="smpStatus">Нажми ▶, чтобы включить</div></div>
-  <span class="smp-state" id="smpState">OFF</span>
-  <input class="smp-volume" id="smpVolume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Громкость">
-  <button id="smpToggle" type="button" aria-label="Воспроизвести">▶</button>
-</div>
-<audio id="spiretBackgroundAudio" preload="none" loop playsinline>
-  <source src="./assets/spiret-background.mp3" type="audio/mpeg">
-</audio>
-<script id="spiret-music-player-script">
-(function(){
-  var audio=document.getElementById('spiretBackgroundAudio');
-  var toggle=document.getElementById('smpToggle');
-  var volume=document.getElementById('smpVolume');
-  var status=document.getElementById('smpStatus');
-  var state=document.getElementById('smpState');
-  if(!audio||!toggle||!volume)return;
-  try{var saved=localStorage.getItem('spiretMusicVolume');if(saved!==null)volume.value=saved;}catch(e){}
-  audio.volume=Number(volume.value);
-  function paint(playing){
-    toggle.textContent=playing?'Ⅱ':'▶';
-    toggle.setAttribute('aria-label',playing?'Пауза':'Воспроизвести');
-    state.textContent=playing?'ON':'OFF';
-    status.textContent=playing?'Сейчас играет':'Пауза';
-  }
-  toggle.addEventListener('click',function(){
-    if(!audio.paused){audio.pause();paint(false);return;}
-    audio.play().then(function(){paint(true);}).catch(function(){
-      status.textContent='Не удалось загрузить трек';
-      state.textContent='ERROR';
-    });
-  });
-  volume.addEventListener('input',function(){
-    audio.volume=Number(volume.value);
-    try{localStorage.setItem('spiretMusicVolume',volume.value);}catch(e){}
-  });
-  audio.addEventListener('play',function(){paint(true);});
-  audio.addEventListener('pause',function(){paint(false);});
-  audio.addEventListener('ended',function(){paint(false);});
-})();
-</script>
-
 </body>
 </html>
 
