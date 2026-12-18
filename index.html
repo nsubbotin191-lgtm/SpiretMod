@@ -2701,7 +2701,7 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundColor=profileBackground;
  $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
- applyProFrame();applyNewYearProfileFrame(data?.seasonal_profile_frame);applySpiretProfilePreferences();
+ applyProFrame();applyNewYearProfileFrame(data?.seasonal_profile_frame);if(data?.seasonal_profile_frame==='new_year_2027'){try{localStorage.setItem('spiretmod_new_year_2027_claimed_'+currentUser.id,'1')}catch(e){}const eventBanner=$('newYearEventBanner');if(eventBanner)eventBanner.hidden=true;}applySpiretProfilePreferences();
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
  applySpiretProProfileStyle();
 }
@@ -3610,7 +3610,7 @@ function getReceiptLabel(message){
 let newYearCountdownTimer=null;
 function updateNewYearCountdown(){
  const el=document.getElementById('newYearCountdown');if(!el)return;
- const target=Date.UTC(2027,0,1,0,0,0),left=Math.max(0,target-Date.now());
+ const target=new Date(2027,0,1,0,0,0).getTime(),left=Math.max(0,target-Date.now());
  const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),minutes=Math.floor(left%3600000/60000),seconds=Math.floor(left%60000/1000);
  el.innerHTML=[days,hours,minutes,seconds].map(v=>'<span>'+String(v).padStart(2,'0')+'</span>').join('<i>:</i>');
 }
