@@ -4705,6 +4705,37 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 <style id="spiret-saved-chat-pin">
 #homePage .chat-pin{color:#bd68ff;margin-left:5px;font-size:16px;text-shadow:0 0 9px #a04fff}
 </style>
+<style id="spiret-layout-overflow-hotfix">
+/* Fix inherited centered-dock transform that pushed the glass navigation off-screen. */
+#app .bottom-nav{
+ left:16px!important;right:16px!important;width:auto!important;max-width:560px!important;
+ margin:0 auto!important;transform:none!important;box-sizing:border-box!important;
+}
+#app .bottom-nav .nav-item{min-width:0!important;flex:1 1 0!important}
+#homePage{width:100%;max-width:100%;overflow-x:clip!important}
+#homePage .home-neon-header{
+ width:100%;min-width:0;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;padding-left:18px!important;padding-right:18px!important;
+}
+#homePage .home-brand-wrap{flex:1 1 auto!important;min-width:0!important;overflow:visible}
+#homePage .home-logo-line{min-width:0!important;gap:8px!important}
+#homePage .home-logo-mark{width:42px!important;height:42px!important;flex:0 0 42px!important}
+#homePage .home-neon-header .brand{font-size:clamp(19px,5.3vw,26px)!important;letter-spacing:-1px!important;white-space:nowrap!important}
+#homePage .home-header-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:clamp(2px,1.5vw,9px)!important}
+#homePage .home-header-icon{width:30px!important;min-width:30px!important;height:38px!important;font-size:23px!important;padding:0!important}
+#homePage .home-pro-button{min-width:68px!important;min-height:40px!important;padding:8px 10px!important;border-radius:20px!important}
+#homePage .home-pro-button span{font-size:12px!important;white-space:nowrap!important}
+#homePage .home-neon-header:after{left:18px!important;right:18px!important;max-width:calc(100% - 36px)!important}
+@media(min-width:700px){
+ #app .bottom-nav{width:min(82%,440px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+}
+@media(max-width:360px){
+ #homePage .home-logo-mark{width:35px!important;height:35px!important;flex-basis:35px!important}
+ #homePage .home-neon-header .brand{font-size:18px!important}
+ #homePage .home-header-icon{width:25px!important;min-width:25px!important;font-size:20px!important}
+ #homePage .home-pro-button{min-width:60px!important;padding:7px 8px!important}
+}
+</style>
 </body>
 </html>
 
