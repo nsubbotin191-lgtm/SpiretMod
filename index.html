@@ -1595,7 +1595,7 @@ body{
     </header>
 
 
-    \n    <div class="spiret-ios-title"><span>Чаты</span><button type="button" aria-label="Уведомления" onclick="toast('Уведомления SpiretMod')">♧</button></div>
+    <div class="spiret-ios-title"><span>Чаты</span></div>
     <div class="search-wrap home-search-wrap">
       <input class="search" id="searchInput" placeholder="⌕  Поиск по чатам">
       <button class="home-scan-button" type="button" aria-label="Поиск пользователей" onclick="showPage('contactsPage')">⌗</button>
@@ -4335,6 +4335,23 @@ body{background:linear-gradient(180deg,#f7f5ff 0%,#fff 42%,#faf9fc 100%)!importa
 }
 </style>
 
+<style id="spiret-ios-chat-polish">
+#homePage{isolation:isolate!important;overflow-x:hidden!important;background:linear-gradient(180deg,#f1edff 0,#f8f6ff 230px,#fff 430px)!important}
+#homePage:before,#homePage:after{content:none!important;display:none!important}
+#homePage .home-neon-header{display:none!important}
+#homePage .spiret-ios-title{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-height:84px!important;padding:28px 22px 13px!important;background:transparent!important;color:#211b2c!important;font-size:30px!important;font-weight:850!important;letter-spacing:-1px!important}
+#homePage .home-search-wrap{padding-top:2px!important}
+#homePage .home-filter-row{padding-top:3px!important;padding-bottom:15px!important}
+#homePage #chatList{margin:0 15px!important;padding:8px 12px 12px!important;border-radius:24px!important;background:#fff!important;border:1px solid #eeebf4!important;box-shadow:0 8px 26px rgba(48,30,83,.07)!important}
+#homePage #chatList .home-neon-chat-row:nth-child(-n+2){background:transparent!important}
+#homePage #chatList .home-neon-chat-row,#homePage #chatList .home-neon-chat-row:nth-child(n){min-height:82px!important;padding:11px 6px!important;border-radius:0!important;border-bottom:1px solid #efedf3!important}
+#homePage #chatList .home-neon-chat-row:last-child{border-bottom:0!important}
+#homePage #chatList .home-neon-avatar{width:50px!important;height:50px!important;flex-basis:50px!important}
+#homePage #chatList .home-neon-chat-row .chat-name{font-size:14px!important;font-weight:700!important}
+#homePage #chatList .home-neon-chat-row .chat-preview{font-size:11.5px!important;color:#777280!important}
+#homePage #chatList .home-neon-chat-row .chat-meta{font-size:10px!important;color:#918b98!important}
+#app .bottom-nav{background:rgba(112,80,237,.96)!important;border:0!important;box-shadow:0 8px 25px rgba(91,62,204,.25)!important}
+</style>
 </body>
 </html>
 
