@@ -1439,7 +1439,21 @@ body{
  }
 }
 </style>
-</head>
+<style id="spiret-avatar-holo-fix">
+/* Keep avatar pixels untouched: animate only the glow, never apply hue/filter to the photo. */
+.profile-hero .profile-avatar.pro-avatar-holo{
+ animation:spiretProHoloGlow 5s ease-in-out infinite!important;
+ filter:none!important;
+}
+@keyframes spiretProHoloGlow{
+ 0%,100%{box-shadow:0 0 0 3px #a66cff,0 0 22px #67d9ff,0 0 42px #f08bff}
+ 50%{box-shadow:0 0 0 3px #f08bff,0 0 22px #a66cff,0 0 42px #67d9ff}
+}
+.profile-hero .profile-avatar.new-year-frame{
+ background-size:cover!important;background-position:center!important;
+}
+.profile-hero .profile-avatar.new-year-frame:after{z-index:5}
+</style></head>
 <body class="neon-glass">
 
 <div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v2.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
