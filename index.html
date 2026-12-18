@@ -1494,6 +1494,39 @@ body{
 }
 @media(prefers-reduced-motion:reduce){#homePage:after{animation:none}}
 </style>
+<style id="spiret-ambient-background-v2">
+/* Graphite Pro: soft ambient backdrop, no star particles or angular shapes */
+#homePage{
+  background:radial-gradient(ellipse 75% 34% at 2% 20%,rgba(119,55,218,.22),transparent 72%),
+             radial-gradient(ellipse 70% 38% at 100% 62%,rgba(42,91,190,.18),transparent 72%),
+             radial-gradient(ellipse 80% 30% at 0% 100%,rgba(106,45,177,.13),transparent 75%),
+             #0b0b14!important;
+  isolation:isolate!important;
+}
+#homePage:before{
+ content:""!important;position:fixed!important;inset:0!important;z-index:-2!important;
+ pointer-events:none!important;opacity:1!important;
+ background:
+  radial-gradient(ellipse 55% 22% at 0% 27%,rgba(137,70,255,.18),transparent 74%),
+  radial-gradient(ellipse 48% 26% at 100% 73%,rgba(45,115,225,.15),transparent 74%),
+  radial-gradient(ellipse 42% 20% at 8% 94%,rgba(156,73,230,.11),transparent 76%)!important;
+}
+#homePage:after{
+ content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;
+ left:0!important;right:0!important;bottom:0!important;top:0!important;
+ height:auto!important;min-height:0!important;opacity:1!important;clip-path:none!important;
+ pointer-events:none!important;
+ background:
+  radial-gradient(ellipse 72% 45% at -18% 44%,transparent 62%,rgba(166,106,255,.15) 62.3%,transparent 63.1%),
+  radial-gradient(ellipse 70% 48% at 118% 70%,transparent 63%,rgba(69,151,255,.13) 63.3%,transparent 64.1%),
+  radial-gradient(ellipse 78% 42% at 50% 108%,transparent 66%,rgba(160,94,255,.08) 66.3%,transparent 67.1%)!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ #homePage:after{animation:spiretAmbientWaves 20s ease-in-out infinite alternate!important}
+ @keyframes spiretAmbientWaves{from{transform:translate3d(-.5%,0,0)}to{transform:translate3d(.5%,1%,0)}}
+}
+@media(prefers-reduced-motion:reduce){#homePage:after{animation:none!important}}
+</style>
 </head>
 <body class="neon-glass">
 
