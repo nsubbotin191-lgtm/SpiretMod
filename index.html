@@ -2411,7 +2411,7 @@ async function loadChannels(){
  const box=$('channelList'); if(!box)return;
  const {data,error}=await supabaseClient.rpc('get_spiret_channels');
  if(error){box.textContent='Не удалось загрузить каналы';return;}
- box.innerHTML=(await Promise.all((data||[]).map(async c=>{let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}return '<div class="channel-row"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+(c.title==='SPIRET'?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>';}))).join('')||'<div class="chat-preview">Каналов пока нет.</div>';
+ box.innerHTML=(await Promise.all((data||[]).map(async c=>{let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}return '<div class="channel-row"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>';}))).join('')||'<div class="chat-preview">Каналов пока нет.</div>';
 }
 
 async function showChannelComments(messageId){
@@ -3099,7 +3099,7 @@ async function loadConversations(){
    const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
-   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':(c.is_channel?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   const renderedHtml=html||empty;
@@ -3172,7 +3172,7 @@ async function openChat(conversationId,title){
  const displayTitle=isDirectPeer?chatDisplayName(conversationId,baseTitle):baseTitle;
  activePeerName=baseTitle;
  $('chatRenameBtn').style.display=isDirectPeer?'grid':'none';
- $('chatName').innerHTML=escapeHtml(displayTitle)+(room?.is_channel&&room?.title==='SPIRET'?' <span class="verified">✓</span>':'');
+ $('chatName').innerHTML=escapeHtml(displayTitle)+((room?.title==='SPIRET'||room?.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':'');
  $('chatStatus').textContent=room?.is_saved_messages?'Личное пространство':((room?.is_channel||room?.is_group)?'Загружаем…':'Подключаемся…');
  if(isDirectPeer){
   supabaseClient.rpc('get_my_chat_titles').then(({data,error})=>{
