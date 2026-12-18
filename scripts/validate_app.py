@@ -56,7 +56,7 @@ required = [
     'async function startApp()',
     'async function enterApp()',
     "supabaseClient.auth.getSession()",
-    "window.addEventListener('load'",
+    "document.addEventListener('DOMContentLoaded'",
 ]
 for token in required:
     if token not in source:
