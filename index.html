@@ -4640,6 +4640,40 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
  #homePage .home-neon-header:after,#homePage .home-pro-button{animation:none!important}
 }
 </style>
+<style id="spiret-liquid-glass-v2">
+/* Liquid-glass floating navigation */
+#app .bottom-nav{
+ position:fixed!important;z-index:90!important;left:16px!important;right:16px!important;
+ bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;
+ min-height:72px!important;padding:8px!important;gap:4px!important;
+ border:1px solid rgba(208,190,255,.28)!important;border-radius:27px!important;
+ background:linear-gradient(135deg,rgba(49,43,65,.66),rgba(20,21,31,.72))!important;
+ -webkit-backdrop-filter:blur(30px) saturate(185%)!important;backdrop-filter:blur(30px) saturate(185%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.19),inset 0 -1px 0 rgba(255,255,255,.06),0 12px 36px #0008,0 0 22px #8d5cff20!important;overflow:hidden!important;
+}
+#app .bottom-nav:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#c18bff22,transparent 35%,#65caff1c 70%,#c18bff22)}
+#app .bottom-nav .nav-item{
+ position:relative;z-index:1;flex:1;min-width:0;min-height:56px;padding:5px 2px!important;
+ border:1px solid transparent!important;border-radius:20px!important;color:#aaa5b7!important;background:transparent!important;
+ transition:color .3s ease,background .42s cubic-bezier(.2,.8,.2,1),border-color .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease!important;-webkit-tap-highlight-color:transparent;
+}
+#app .bottom-nav .nav-item .nav-icon{transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .3s ease!important}
+#app .bottom-nav .nav-item.active{color:#fff!important;border-color:#c49aff44!important;background:linear-gradient(135deg,#a66bfa66,#6945c844)!important;box-shadow:inset 0 1px 0 #ffffff35,0 0 22px #975bff35!important;animation:spiretGlassTab .42s cubic-bezier(.18,.85,.25,1.15)}
+#app .bottom-nav .nav-item.active .nav-icon{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 8px #c28cff)}
+#app .bottom-nav .nav-item:active{transform:scale(.94)}
+@keyframes spiretGlassTab{0%{transform:scale(.94)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+#app .page.active{animation:spiretPageIn .34s cubic-bezier(.2,.7,.25,1)}
+@keyframes spiretPageIn{from{opacity:.45;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+/* Animated violet-to-blue PRO badge */
+#homePage .home-pro-button{color:#fff!important;border:1px solid #c9a5ffb8!important;background:linear-gradient(110deg,#7139dc,#b34cff 38%,#398fe9 70%,#7139dc)!important;background-size:260% 260%!important;animation:spiretProAurora 4s ease-in-out infinite!important;box-shadow:0 0 13px #a24fff66,inset 0 1px 0 #ffffff55!important}
+#homePage .home-pro-button span{color:#fff!important}
+@keyframes spiretProAurora{0%,100%{background-position:0% 50%;box-shadow:0 0 13px #a24fff66,inset 0 1px 0 #ffffff55}50%{background-position:100% 50%;box-shadow:0 0 22px #42baff88,inset 0 1px 0 #ffffff77}}
+/* Flowing, slightly thicker accent line under SpiretMod logo */
+#homePage .home-neon-header{position:relative!important;padding-bottom:24px!important}
+#homePage .home-neon-header:after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:4px;border-radius:99px;background:linear-gradient(90deg,transparent 0%,#8d43ff 16%,#c15dff 34%,#55cfff 54%,#8a50ff 73%,transparent 100%);background-size:240% 100%;animation:spiretHeaderFlow 2.8s linear infinite;box-shadow:0 0 9px #a65cffaa,0 0 18px #53bfff55}
+@keyframes spiretHeaderFlow{from{background-position:100% 0}to{background-position:-140% 0}}
+@media(prefers-reduced-motion:reduce){#app .bottom-nav .nav-item,#app .bottom-nav .nav-item .nav-icon,#app .page.active,#homePage .home-pro-button,#homePage .home-neon-header:after{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
 
