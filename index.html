@@ -1573,6 +1573,17 @@ body{
 }
 @media(prefers-reduced-motion:reduce){#homePage:after{animation:none!important}}
 </style>
+
+<style id="spiret-ambient-svg-fix">
+#homePage{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+#homePage>.spiret-ambient-svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:0!important;pointer-events:none!important;overflow:visible!important}
+#homePage>*:not(.spiret-ambient-svg){position:relative;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ #homePage>.spiret-ambient-svg path{animation:spiretArcDrift 16s ease-in-out infinite alternate;transform-box:fill-box}
+ #homePage>.spiret-ambient-svg path:nth-of-type(2){animation-delay:-7s}
+}
+@keyframes spiretArcDrift{from{opacity:.55}to{opacity:1}}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -1692,6 +1703,22 @@ body{
 <div id="app">
   <!-- ГЛАВНАЯ -->
   <section id="homePage" class="page active">
+    <svg class="spiret-ambient-svg" aria-hidden="true" viewBox="0 0 390 1200" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="spiretArcPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c4dff" stop-opacity="0"/><stop offset=".38" stop-color="#a855f7" stop-opacity=".85"/><stop offset=".72" stop-color="#c084fc" stop-opacity=".72"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient>
+  <linearGradient id="spiretArcBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b5cf6" stop-opacity=".7"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+  <filter id="spiretArcGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <path d="M-65 330 C70 250 130 330 225 435 S340 560 455 500" fill="none" stroke="url(#spiretArcPurple)" stroke-width="2.1" filter="url(#spiretArcGlow)" opacity=".8"/>
+ <path d="M-85 1080 C40 980 110 850 190 770 S325 680 460 725" fill="none" stroke="url(#spiretArcBlue)" stroke-width="2.2" filter="url(#spiretArcGlow)" opacity=".85"/>
+ <path d="M-40 1160 C75 1070 145 970 225 900 S345 820 440 845" fill="none" stroke="url(#spiretArcPurple)" stroke-width="1.2" filter="url(#spiretArcGlow)" opacity=".48"/>
+ <g fill="#e9ddff">
+  <circle cx="74" cy="214" r="1.6" opacity=".58"/><circle cx="292" cy="245" r="1.2" opacity=".6"/>
+  <circle cx="184" cy="402" r="1.4" opacity=".52"/><circle cx="330" cy="520" r="2" opacity=".48"/>
+  <circle cx="48" cy="700" r="1.5" opacity=".42"/><circle cx="280" cy="880" r="1.7" opacity=".5"/>
+  <circle cx="96" cy="1040" r="1.4" opacity=".5"/><circle cx="350" cy="1125" r="1.8" opacity=".6"/>
+ </g>
+</svg>
     <div id="newYearEventBanner" class="new-year-event" hidden>
       <div class="new-year-event-glow"></div>
       <div class="new-year-event-top"><span>✦ SPIRETMOD · HOLIDAY EVENT</span><span>2027</span></div>
