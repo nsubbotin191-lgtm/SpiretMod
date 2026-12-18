@@ -1595,11 +1595,7 @@ body{
     </header>
 
 
-    <section class="spiret-people-hero" aria-label="Быстрый доступ к чатам">
-      <div class="spiret-people-title">Твои чаты<br><span>и люди Spiret</span></div>
-      <div class="spiret-quick-people" id="spiretQuickPeople" aria-label="Недавние диалоги"></div>
-    </section>
-\n    <div class="search-wrap home-search-wrap">
+    \n    <div class="search-wrap home-search-wrap">
       <input class="search" id="searchInput" placeholder="⌕  Поиск по чатам">
       <button class="home-scan-button" type="button" aria-label="Поиск пользователей" onclick="showPage('contactsPage')">⌗</button>
     </div>
@@ -4229,99 +4225,97 @@ body{
 </style>
 
 
-<style id="spiret-purr-inspired-home">
-#homePage .spiret-people-hero{
- position:relative;overflow:hidden;margin:12px 18px 16px;padding:21px 19px 16px;
- min-height:146px;border-radius:26px;
- background:
-  radial-gradient(ellipse at 82% 18%,rgba(92,197,255,.82),transparent 32%),
-  radial-gradient(ellipse at 56% 30%,rgba(198,45,255,.95),transparent 46%),
-  linear-gradient(125deg,#a523ed 0%,#742be3 52%,#3b5fca 100%);
- box-shadow:0 12px 34px rgba(112,38,195,.34),inset 0 1px rgba(255,255,255,.3);
+\n
+<style id="spiret-minimal-messages-redesign">
+:root{--msg-ink:#211b25;--msg-muted:#85818a;--msg-lilac:#b78aff}
+html,body{background:#c9a8f3!important}
+body{
+ background:linear-gradient(145deg,#c8a9f4 0%,#d8a4ed 52%,#b990e8 100%)!important;
+ color:var(--msg-ink)!important;
 }
-#homePage .spiret-people-hero:before{
- content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
- background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.45) 48%,transparent 70%);
+#app{background:transparent!important}
+#homePage{
+ position:relative!important;min-height:100dvh!important;
+ padding:0 0 calc(112px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(145deg,#c9aaf3,#d5a5ed 60%,#bb91e7)!important;
+ overflow-x:hidden;
 }
-#homePage .spiret-people-title{
- position:relative;z-index:1;font-size:23px;line-height:1.13;font-weight:850;
- letter-spacing:-.7px;color:#fff;text-shadow:0 2px 14px #34105b55;
+#homePage .home-neon-header{display:none!important}
+#homePage .spiret-people-hero{display:none!important}
+#homePage .home-search-wrap{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ padding:18px 17px 6px!important;background:transparent!important;
 }
-#homePage .spiret-people-title span{color:#f0dcff}
-#homePage .spiret-quick-people{
- position:relative;z-index:1;display:flex;align-items:center;gap:12px;
- overflow-x:auto;scrollbar-width:none;padding:15px 1px 2px;
+#homePage .home-search-wrap .search{
+ height:46px!important;flex:1!important;min-width:0!important;
+ border:0!important;border-radius:12px!important;
+ background:#f0eff2!important;color:#27232a!important;
+ box-shadow:none!important;padding:0 15px!important;font-size:14px!important;
 }
-#homePage .spiret-quick-people::-webkit-scrollbar{display:none}
-#homePage .spiret-quick-person{
- flex:0 0 43px;width:43px;height:43px;padding:2px;border-radius:50%;
- border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.22);
- box-shadow:0 3px 12px #29104755;cursor:pointer;overflow:hidden;
+#homePage .home-search-wrap .search::placeholder{color:#77727b!important}
+#homePage .home-scan-button{
+ width:42px!important;height:42px!important;flex:0 0 42px!important;
+ border:0!important;border-radius:10px!important;
+ background:transparent!important;color:#211b25!important;
+ box-shadow:none!important;font-size:25px!important;
 }
-#homePage .spiret-quick-person .avatar{
- width:100%!important;height:100%!important;min-width:0!important;
- border:0!important;box-shadow:none!important;border-radius:50%!important;
- font-size:14px!important;
+#homePage .home-filter-row{display:none!important}
+#homePage:after{
+ content:"Сообщения";display:block;margin:22px 18px 15px;
+ color:#211b25;font-size:27px;font-weight:850;letter-spacing:-.8px;
 }
-#homePage .spiret-quick-person img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #homePage #chatList{
- margin:0 18px 24px;padding:10px 12px 14px!important;
- border-radius:27px!important;background:#292431!important;
- border:1px solid rgba(255,255,255,.08)!important;
- box-shadow:0 12px 32px #0005,inset 0 1px #ffffff0a!important;
- overflow:hidden;
+ margin:0!important;padding:0 15px 25px!important;
+ background:#fff!important;border:0!important;border-radius:30px 30px 0 0!important;
+ box-shadow:0 -4px 18px #7044a51a!important;min-height:calc(100dvh - 176px);
 }
 #homePage #chatList .home-neon-chat-row,
 #homePage #chatList .home-neon-chat-row:nth-child(n){
- min-height:76px!important;margin:0!important;padding:12px 8px!important;
- border:0!important;border-bottom:1px solid rgba(255,255,255,.055)!important;
- border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ display:flex!important;align-items:center!important;gap:13px!important;
+ min-height:76px!important;margin:0!important;padding:11px 5px!important;
+ border:0!important;border-bottom:1px solid #f0edf1!important;
+ border-radius:0!important;background:#fff!important;box-shadow:none!important;
 }
-#homePage #chatList .home-neon-chat-row:last-child{border-bottom:0!important}
 #homePage #chatList .home-neon-chat-row:before,
 #homePage #chatList .home-neon-chat-row:after{display:none!important}
 #homePage #chatList .home-neon-avatar{
- width:47px!important;height:47px!important;flex:0 0 47px!important;
- border:0!important;box-shadow:none!important;background:#51465e!important;
+ width:48px!important;height:48px!important;flex:0 0 48px!important;
+ border:0!important;box-shadow:none!important;background:#eeeaf2!important;
+ color:#4d4358!important;
 }
-#homePage #chatList .home-neon-chat-row .chat-name{font-size:13px!important;font-weight:750!important}
-#homePage #chatList .home-neon-chat-row .chat-preview{font-size:11px!important;color:#b9b1c3!important}
-#homePage #chatList .home-neon-chat-row .chat-meta{font-size:9px!important;color:#91899b!important}
-#homePage .home-search-wrap{padding-bottom:12px!important}
-#homePage .home-filter-row{padding-bottom:13px!important}
-@media(max-width:390px){
- #homePage .spiret-people-hero{margin:10px 14px 14px;padding:18px 16px 14px;min-height:135px}
- #homePage .spiret-people-title{font-size:21px}
- #homePage #chatList{margin-left:14px;margin-right:14px;padding:8px 10px 12px!important}
+#homePage #chatList .home-neon-avatar img{border-radius:50%!important}
+#homePage #chatList .home-neon-chat-row .chat-info{min-width:0!important}
+#homePage #chatList .home-neon-chat-row .chat-name{
+ color:#211b25!important;font-size:14px!important;font-weight:650!important;margin:0 0 4px!important;
+}
+#homePage #chatList .home-neon-chat-row .chat-preview{
+ color:#77727b!important;font-size:12px!important;line-height:1.35!important;
+}
+#homePage #chatList .home-neon-chat-row .chat-meta{
+ color:#8d8790!important;font-size:10px!important;
+}
+#homePage #chatList .home-neon-chat-row.has-unread .chat-preview{color:#28232a!important;font-weight:650!important}
+#homePage #chatList .new-message-label{
+ background:#f29a64!important;color:#fff!important;box-shadow:none!important;
+}
+#app .bottom-nav{
+ background:rgba(255,255,255,.96)!important;border:1px solid #e8e1ee!important;
+ box-shadow:0 5px 25px #5b347b25!important;backdrop-filter:blur(20px)!important;
+}
+#app .nav-item{color:#827b88!important}
+#app .nav-item.active{color:#8e4ed0!important;background:#f3eaff!important;border-radius:18px!important}
+#app .nav-item.active .nav-icon{filter:none!important}
+#app .home-compose-fab{
+ background:linear-gradient(145deg,#a84bea,#7934c3)!important;
+ border:0!important;box-shadow:0 7px 22px #8d43c45c!important;
+}
+@media(min-width:700px){
+ #homePage{max-width:620px!important;margin:0 auto!important;min-height:100vh!important}
+ #homePage #chatList{min-height:calc(100vh - 176px)}
 }
 </style>
-<script id="spiret-quick-chat-avatars">
-(function(){
- function renderQuickPeople(){
-  const target=document.getElementById('spiretQuickPeople');
-  const list=document.getElementById('chatList');
-  if(!target||!list)return;
-  const rows=[...list.querySelectorAll('.home-neon-chat-row')].slice(0,8);
-  target.replaceChildren();
-  rows.forEach(row=>{
-   const button=document.createElement('button');
-   button.type='button';button.className='spiret-quick-person';
-   button.setAttribute('aria-label',row.getAttribute('data-chat-title')||'Открыть чат');
-   const avatar=row.querySelector('.avatar');
-   if(avatar){const copy=avatar.cloneNode(true);button.appendChild(copy);}
-   button.addEventListener('click',()=>row.click());
-   target.appendChild(button);
-  });
- }
- document.addEventListener('DOMContentLoaded',()=>{
-  const list=document.getElementById('chatList');
-  if(!list)return;
-  renderQuickPeople();
-  new MutationObserver(renderQuickPeople).observe(list,{childList:true,subtree:true});
- });
-})();
-</script>
-\n</body>
+
+</body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
