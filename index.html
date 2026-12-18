@@ -2373,8 +2373,8 @@ const SPIRET_STICKER_PACKS=[
  {id:'fun',name:'Реакции',items:['🔥','👏','👍','👎','🤝','💀','🗿','🤡','🐸','👀','🎉','💯']}
 ];
 function showProEmojiPack(){
- const packs=SPIRET_STICKER_PACKS.map(pack=>'<button class="secondary-btn" style="flex:1" onclick="renderSpiretStickerPack(\\''+pack.id+'\\')">'+pack.name+'</button>').join('');
- const proPack=window.currentProfileIsPro?'<button class="secondary-btn" style="flex:1" onclick="renderSpiretStickerPack(\\'pro\\')">✦ PRO</button>':'';
+ const packs=SPIRET_STICKER_PACKS.map(pack=>'<button class="secondary-btn" style="flex:1" onclick="renderSpiretStickerPack(\''+pack.id+'\')">'+pack.name+'</button>').join('');
+ const proPack=window.currentProfileIsPro?'<button class="secondary-btn" style="flex:1" onclick="renderSpiretStickerPack(\'pro\')">✦ PRO</button>':'';
  showModal('<h3>Стикеры Spiret</h3><p class="chat-preview">Выбери стикер — он добавится в поле сообщения.</p><div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0">'+packs+proPack+'</div><div id="spiretStickerGrid" class="pro-emoji-grid"></div><div style="display:flex;gap:8px"><button class="secondary-btn" style="flex:1" onclick="closeModal()">Закрыть</button><button class="secondary-btn" style="flex:1" onclick="openSpiretGifSearch()">GIF-поиск ↗</button></div>');
  renderSpiretStickerPack('mood');
 }
@@ -2382,7 +2382,7 @@ function renderSpiretStickerPack(id){
  const pack=id==='pro'?{items:SPIRET_MERRY_EMOJIS.map(x=>x[0])}:SPIRET_STICKER_PACKS.find(x=>x.id===id);
  const grid=$('spiretStickerGrid');if(!grid)return;
  if(id==='pro'&&!window.currentProfileIsPro){grid.innerHTML='<p class="chat-preview">Набор доступен в SPIRET PRO.</p>';return;}
- grid.innerHTML=pack.items.map(emoji=>'<button class="pro-emoji-pick" style="font-size:34px" onclick="insertProEmoji(\\''+emoji+'\\')">'+emoji+'</button>').join('');
+ grid.innerHTML=pack.items.map(emoji=>'<button class="pro-emoji-pick" style="font-size:34px" onclick="insertProEmoji(\''+emoji+'\')">'+emoji+'</button>').join('');
 }
 function openSpiretGifSearch(){toast('GIF-поиск подключим отдельно: для отправки GIF нужна интеграция с каталогом и поддержка GIF-вложений.');}
 function insertProEmoji(emoji){if(!window.currentProfileIsPro)return toast('Только для SPIRET PRO');const input=$('messageInput');if(!input)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+emoji+input.value.slice(end);input.focus();input.selectionStart=input.selectionEnd=start+emoji.length;input.dispatchEvent(new Event('input',{bubbles:true}));closeModal();}
@@ -2614,7 +2614,7 @@ function showAboutSettings(){
 
 function showSpiretPro(){
  const active=!!window.currentProfileIsPro;
- const content='<div class="pro-modal"><div class="pro-modal-star">✦</div><div class="pro-modal-kicker">SPIRET PRO 2.0</div><h2>SPIRET <span>PRO</span></h2><p class="pro-modal-lead">Больше индивидуальности. Больше выразительности. Твой мессенджер — твои правила.</p><div class="pro-feature-list"><div>✦ Анимированный премиум-статус рядом с именем</div><div>✦ Эффекты аватара, рамки и цвета имени</div><div>✦ Эксклюзивные наборы стикеров и эмодзи</div><div>✦ Персональные темы и оформление профиля</div><div>✦ Новые премиум-функции по мере выхода</div></div><button class="secondary-btn" style="width:100%;margin:12px 0" onclick="closeModal();showSpiretProSettings()">Настроить оформление PRO</button><div class="pro-plan"><div><b>Ежемесячная подписка</b><small>Оплата пока не подключена</small></div><strong>Цена скоро</strong></div><div class="pro-status '+(active?'active':'')+'">'+(active?'✦ Твоя подписка активна':'Подписка и оплата скоро появятся')+'</div><button class="primary-btn" type="button" onclick="toast(\\'Платёжная система SPIRET PRO пока подключается\\')">'+(active?'Ты уже в PRO':'Скоро оформить подписку')+'</button></div>';
+ const content='<div class="pro-modal"><div class="pro-modal-star">✦</div><div class="pro-modal-kicker">SPIRET PRO 2.0</div><h2>SPIRET <span>PRO</span></h2><p class="pro-modal-lead">Больше индивидуальности. Больше выразительности. Твой мессенджер — твои правила.</p><div class="pro-feature-list"><div>✦ Анимированный премиум-статус рядом с именем</div><div>✦ Эффекты аватара, рамки и цвета имени</div><div>✦ Эксклюзивные наборы стикеров и эмодзи</div><div>✦ Персональные темы и оформление профиля</div><div>✦ Новые премиум-функции по мере выхода</div></div><button class="secondary-btn" style="width:100%;margin:12px 0" onclick="closeModal();showSpiretProSettings()">Настроить оформление PRO</button><div class="pro-plan"><div><b>Ежемесячная подписка</b><small>Оплата пока не подключена</small></div><strong>Цена скоро</strong></div><div class="pro-status '+(active?'active':'')+'">'+(active?'✦ Твоя подписка активна':'Подписка и оплата скоро появятся')+'</div><button class="primary-btn" type="button" onclick="toast(\'Платёжная система SPIRET PRO пока подключается\')">'+(active?'Ты уже в PRO':'Скоро оформить подписку')+'</button></div>';
  showModal(content);
 }
 function showOneTestMedal(){
