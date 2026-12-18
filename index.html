@@ -4566,6 +4566,18 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
  #homePage #chatList .chat-row.home-neon-chat-row .home-neon-avatar{width:54px!important;height:54px!important;flex-basis:54px!important}
 }
 </style>
+<style id="spiret-graphite-no-chat-separators">
+/* Seamless chat rows: remove all inter-row divider lines. */
+#homePage #chatList.chat-list .chat-row.home-neon-chat-row,
+#homePage #chatList.chat-list .chat-row.home-neon-chat-row:nth-child(n),
+#homePage #chatList.home-neon-chat-list .chat-row.home-neon-chat-row{
+ border-bottom:0!important;
+ border-top:0!important;
+ box-shadow:none!important;
+ background-image:none!important;
+}
+#homePage #chatList .chat-row.home-neon-chat-row:last-child{border:0!important}
+</style>
 </body>
 </html>
 
