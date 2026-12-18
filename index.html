@@ -1458,6 +1458,42 @@ body{
 .profile-hero .profile-avatar{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 .profile-hero .profile-avatar.new-year-frame{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 </style>
+<style id="spiret-minimal-ambient-background">
+#homePage{
+  background-color:#0b0913!important;
+  background-image:
+    radial-gradient(ellipse 72% 25% at -8% 23%,rgba(119,49,220,.15),transparent 72%),
+    radial-gradient(ellipse 58% 28% at 108% 58%,rgba(30,93,190,.13),transparent 72%),
+    radial-gradient(ellipse 68% 32% at 4% 88%,rgba(100,43,177,.10),transparent 74%),
+    radial-gradient(ellipse 78% 34% at 106% 100%,rgba(47,77,166,.09),transparent 73%),
+    radial-gradient(ellipse 82% 28% at 50% 42%,rgba(90,45,145,.055),transparent 78%);
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+}
+#homePage:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  left:-34%;top:30%;
+  width:82%;height:34%;
+  border:1px solid rgba(163,104,255,.075);
+  border-right-color:transparent;border-bottom-color:transparent;
+  border-radius:50%;
+  transform:rotate(-18deg);
+  filter:blur(1px);
+}
+#homePage .topbar,#homePage .spiret-ios-title,#homePage .search-wrap,
+#homePage .home-filter-row,#homePage .chat-list,#homePage .fab,
+#homePage .home-compose-button,#homePage .bottom-nav{
+  position:relative;z-index:1;
+}
+@media(prefers-reduced-motion:no-preference){
+  #homePage:after{animation:spiretAmbientDrift 18s ease-in-out infinite alternate}
+  @keyframes spiretAmbientDrift{from{transform:translate3d(-1%,0,0) rotate(-18deg)}to{transform:translate3d(3%,2%,0) rotate(-14deg)}}
+}
+@media(prefers-reduced-motion:reduce){#homePage:after{animation:none}}
+</style>
 </head>
 <body class="neon-glass">
 
