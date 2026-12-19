@@ -1753,6 +1753,9 @@ body{
     <div class="chat-list home-neon-chat-list" id="chatList"><div class="chat-preview" style="padding:12px">Загружаем твои облачные чаты…</div></div>
   </section>
 
+  <!-- ЛЕНТА -->
+  <section id="feedPage" class="page"><header class="topbar"><div><div class="brand">Лента<span>.</span></div><div style="color:#a99bbd;font-size:12px">Интересное из каналов SpiretMod</div></div><button class="icon-btn" onclick="loadSpiretFeed()">↻</button></header><div class="feed-interest-strip"><button onclick="filterSpiretFeed('all',this)" class="feed-interest active">Для тебя</button><button onclick="filterSpiretFeed('Авто',this)" class="feed-interest">🚘 Авто</button><button onclick="filterSpiretFeed('Игры',this)" class="feed-interest">🎮 Игры</button><button onclick="filterSpiretFeed('Технологии',this)" class="feed-interest">💻 Технологии</button><button onclick="filterSpiretFeed('Музыка',this)" class="feed-interest">🎧 Музыка</button></div><div class="section-title">Рекомендации</div><div id="feedRecommendations" class="feed-recommendations">Подбираем каналы…</div><div class="section-title">Свежие публикации</div><div id="spiretFeedPosts" class="spiret-feed-posts">Загружаем ленту…</div></section>
+
   <!-- КОНТАКТЫ -->
   <section id="contactsPage" class="page">
     <header class="topbar">
@@ -1768,7 +1771,7 @@ body{
     <div class="chat-list" id="userResults"><div class="chat-preview" style="padding:12px">Введи имя или username, чтобы найти собеседника.</div></div>
     <div class="section-title">Мои чаты</div>
     <div class="chat-list" id="contactChatList"><div class="chat-preview" style="padding:12px">Загружаем чаты…</div></div>
-    <div class="section-title">Каналы</div><div class="chat-list" id="channelList"></div>
+
   </section>
 
   <!-- ПРОФИЛЬ -->
@@ -1860,12 +1863,8 @@ body{
     <button class="nav-item active" onclick="showPage('homePage',this)" aria-label="Чаты">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3h.0A8.5 8.5 0 0 1 21 11.5Z"/><path d="M8.5 10h8M8.5 14h5"/></svg></span><span>Чаты</span>
     </button>
-    <button class="nav-item" onclick="showPage('contactsPage',this)" aria-label="Контакты">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.5"/><path d="M17 11a3.5 3.5 0 1 0-1-6.85M22 20v-1.5a4 4 0 0 0-3-3.87"/></svg></span><span>Контакты</span>
-    </button>
-    <button class="nav-item" onclick="showPage('contactsPage',this);setTimeout(()=>document.getElementById('channelList')?.scrollIntoView({behavior:'smooth',block:'start'}),120)" aria-label="Каналы">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-7-7 18-3.5-7.5L3 11Z"/><path d="m10.5 14.5 5-5"/></svg></span><span>Каналы</span>
-    </button>
+    <button class="nav-item" onclick="showPage('feedPage',this);loadSpiretFeed()" aria-label="Лента"><span class="nav-icon">▤</span><span>Лента</span></button>
+    <button class="nav-item" onclick="showPage('contactsPage',this)" aria-label="Контакты"><span class="nav-icon">♙</span><span>Контакты</span></button>
     <button class="nav-item" onclick="showPage('profilePage',this)" aria-label="Профиль">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2Z"/></svg></span><span>Профиль</span>
     </button>
@@ -2096,13 +2095,14 @@ function showPage(pageId, button) {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (button) button.classList.add('active');
   else {
-    const pages = { homePage: 0, contactsPage: 1, profilePage: 3 };
+    const pages = { homePage: 0, feedPage: 1, contactsPage: 2, profilePage: 3 };
     const index = pages[pageId];
     if (index !== undefined) document.querySelectorAll('.nav-item')[index].classList.add('active');
   }
   if (pageId === 'settingsPage' || pageId === 'spirePage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (pageId === 'spirePage') loadSpirePage();
-  if (pageId === 'contactsPage') { if(typeof loadChannels==='function') loadChannels(); if(typeof loadFavoriteContacts==='function') loadFavoriteContacts(); }
+  if (pageId === 'feedPage') loadSpiretFeed();
+  if (pageId === 'contactsPage' && typeof loadFavoriteContacts==='function') loadFavoriteContacts();
   $('chatScreen').style.display = 'none';
 }
 let activeConversationId = null;
@@ -2407,12 +2407,13 @@ function preloadProfileImage(url){
   setTimeout(()=>finish(false),20000);
  });
 }
-async function loadChannels(){
- const box=$('channelList'); if(!box)return;
- const {data,error}=await supabaseClient.rpc('get_spiret_channels');
- if(error){box.textContent='Не удалось загрузить каналы';return;}
- box.innerHTML=(await Promise.all((data||[]).map(async c=>{let avatar='';try{avatar=await resolveMediaUrl(c.avatar_url);}catch(e){}return '<div class="channel-row"><div class="avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'">':escapeHtml(shortName(c.title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(c.title)+((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':'')+'</div><div class="chat-preview">'+Number(c.subscriber_count||0)+' подписчиков</div></div><button class="secondary-btn channel-open" data-id="'+c.id+'" data-title="'+escapeHtml(c.title)+'">Открыть</button></div>';}))).join('')||'<div class="chat-preview">Каналов пока нет.</div>';
-}
+let spiretFeedRows=[],spiretFeedCategory='all',spiretFeedBusy=false;
+function spiretFeedTopic(r){const t=((r.channel_title||'')+' '+(r.content||'')).toLowerCase();if(/авто|машин|bmw|мерседес|car/.test(t))return 'Авто';if(/игр|game|steam|playstation|xbox/.test(t))return 'Игры';if(/техно|смартфон|айфон|iphone|android|нейросет/.test(t))return 'Технологии';if(/музык|music|песн|альбом|трек/.test(t))return 'Музыка';return 'Другое';}
+function filterSpiretFeed(c,b){spiretFeedCategory=c;document.querySelectorAll('.feed-interest').forEach(x=>x.classList.toggle('active',x===b));renderSpiretFeed();}
+async function loadSpiretFeed(){if(!currentUser||spiretFeedBusy)return;spiretFeedBusy=true;try{const {data,error}=await supabaseClient.rpc('get_spiret_feed',{p_limit:60});if(error)throw error;spiretFeedRows=data||[];await renderSpiretFeed();}catch(e){console.warn('[SpiretMod] feed:',e);$('spiretFeedPosts').textContent='Не удалось загрузить ленту. Попробуй обновить.';}finally{spiretFeedBusy=false;}}
+async function renderSpiretFeed(){const posts=$('spiretFeedPosts'),recs=$('feedRecommendations');if(!posts||!recs)return;const map=new Map();spiretFeedRows.forEach(r=>{if(!map.has(r.conversation_id))map.set(r.conversation_id,r);});const pool=[...map.values()].filter(r=>spiretFeedCategory==='all'||spiretFeedTopic(r)===spiretFeedCategory);const suggestions=pool.filter(r=>!r.is_subscribed).slice(0,8);const rec=await Promise.all(suggestions.map(async r=>{let a='';try{a=await resolveMediaUrl(r.channel_avatar_url);}catch(e){}return '<div class="feed-recommend-card"><div class="feed-channel-avatar">'+(a?'<img src="'+escapeHtml(a)+'">':escapeHtml(shortName(r.channel_title)))+'</div><div class="feed-recommend-info"><b>'+escapeHtml(r.channel_title)+'</b><small>'+Number(r.subscriber_count||0)+' подписчиков</small></div><button class="feed-follow-btn" data-feed-follow="'+r.conversation_id+'" data-feed-title="'+escapeHtml(r.channel_title)+'">Подписаться</button></div>';}));recs.innerHTML=rec.join('')||'Пока нет рекомендаций.';const rows=spiretFeedRows.filter(r=>spiretFeedCategory==='all'||spiretFeedTopic(r)===spiretFeedCategory).slice(0,40);if(!rows.length){posts.textContent='Публикаций пока нет. Подпишись на интересные каналы — и новости появятся здесь 💜';return;}const html=await Promise.all(rows.map(async r=>{let a='',m='';try{a=await resolveMediaUrl(r.channel_avatar_url);}catch(e){}try{m=await resolveMediaUrl(r.image_url||r.attachment_url);}catch(e){}const d=new Date(r.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return '<article class="feed-post"><button class="feed-post-channel" data-feed-open="'+r.conversation_id+'" data-feed-title="'+escapeHtml(r.channel_title)+'"><span class="feed-channel-avatar">'+(a?'<img src="'+escapeHtml(a)+'">':escapeHtml(shortName(r.channel_title)))+'</span><span><b>'+escapeHtml(r.channel_title)+'</b><small>'+d+' · '+Number(r.subscriber_count||0)+' подписчиков</small></span></button><div class="feed-post-content">'+escapeHtml(r.content||'')+'</div>'+(m?'<img class="feed-post-media" src="'+escapeHtml(m)+'" loading="lazy">':'')+'<div class="feed-post-actions"><span>◇ '+spiretFeedTopic(r)+'</span><button data-feed-open="'+r.conversation_id+'" data-feed-title="'+escapeHtml(r.channel_title)+'">Открыть канал</button></div></article>';}));posts.innerHTML=html.join('');}
+document.addEventListener('click',function(e){const f=e.target.closest('[data-feed-follow]');if(f){(async()=>{f.disabled=true;const {error}=await supabaseClient.rpc('join_spiret_channel',{p_conversation_id:f.dataset.feedFollow});if(error){f.disabled=false;toast('Не удалось подписаться: '+error.message);return;}toast('Ты подписался на '+f.dataset.feedTitle+' 💜');await loadConversations();await loadSpiretFeed();})();return;}const o=e.target.closest('[data-feed-open]');if(o){(async()=>{const r=spiretFeedRows.find(x=>x.conversation_id===o.dataset.feedOpen);if(r&&!r.is_subscribed){const {error}=await supabaseClient.rpc('join_spiret_channel',{p_conversation_id:o.dataset.feedOpen});if(error){toast('Не удалось открыть канал: '+error.message);return;}await loadConversations();}await openChat(o.dataset.feedOpen,o.dataset.feedTitle||'Канал');})();}});
+
 
 async function showChannelComments(messageId){
  if(!activeConversationId||!currentUser)return;
@@ -3034,7 +3035,7 @@ async function enterApp(){
  /* Show the shell immediately; create the cloud Saved Messages space before listing chats. */
  await new Promise(resolve=>requestAnimationFrame(resolve));
  const savedSetup=ensureSavedMessagesChat();
- const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadChannels(),startSpiretPresence()]);
+ const tasks=await Promise.allSettled([updateProfile(),loadConversations(),loadSpiretFeed(),startSpiretPresence()]);
  tasks.filter(x=>x.status==='rejected').forEach(x=>console.warn('[SpiretMod] background startup task failed:',x.reason));
  savedSetup.then(()=>loadConversations()).catch(e=>console.warn('[SpiretMod] Saved Messages setup:',e));
  try{await handlePendingRoomInvite();}catch(error){console.warn('[SpiretMod] invite startup skipped:',error);toast('Не удалось обработать приглашение, но вход сохранён.');}
@@ -5068,7 +5069,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #homePage #chatList .home-neon-chat-row.home-filter-hidden{display:none!important}
 </style>
 
-</body>
+<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style></body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
