@@ -7,7 +7,7 @@ async function showE2EESettings(){
  try{
   const {data,error}=await supabaseClient.from('spiret_e2ee_key_backups').select('user_id,updated_at').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
-  const box=$('e2eeVaultStatus');if(box)box.innerHTML=data?'Резервная копия ключей уже создана. Обновлена: '+e2eeEsc(new Date(data.updated_at).toLocaleString())+'.':'Резервная копия ещё не создана.';
+  const box=$('e2eeVaultStatus');if(box)box.innerHTML=data?'Резервная копия ключей уже создана. Обновлена: '+e2eeEsc(new Date(data.updated_at).toLocaleString())+'. <button class="secondary-btn" style="margin-top:10px" onclick="showE2EERestore()">Восстановить ключ на этом устройстве</button>':'Резервная копия ещё не создана.';
  }catch(error){const box=$('e2eeVaultStatus');if(box)box.textContent='Не удалось проверить резервную копию. '+(error.message||'');}
 }
 function showE2EESetup(){
