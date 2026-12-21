@@ -23,6 +23,8 @@ if (!relayUrl) {
   throw new Error(`Environment variable ${variable} is empty.`);
 }
 
+const expectedPlaintext = 'SpiretMod E2EE protocol spike: real encrypted round trip';
+
 // Each identity has a completely separate local protocol store.
 // inMemoryStore is intentionally test-only: all identity/session/ratchet
 // state is lost when this process exits.
@@ -52,6 +54,15 @@ const delivered = new Promise<void>((resolve, reject) => {
 });
 
 bob.registerHook('onMessageDecrypted', async (message) => {
+  if (message.senderId !== alice.userId) {
+    rejectDelivery?.(new Error(`Unexpected sender: ${message.senderId}`));
+    return;
+  }
+  if (message.content !== expectedPlaintext) {
+    rejectDelivery?.(new Error('Decrypted plaintext does not match the test message.'));
+    return;
+  }
+
   console.log('DECRYPTED MESSAGE RECEIVED');
   console.log(`sender: ${message.senderId}`);
   console.log(`plaintext: ${message.content}`);
@@ -64,25 +75,27 @@ try {
   console.log('Alice user ID:', alice.userId);
   console.log('Bob user ID:', bob.userId);
 
-  const sent = await alice.send(bob.userId, 'SpiretMod E2EE protocol spike: real encrypted round trip');
-  console.log('Send result (metadata only):', sent);
-
+  // Subscribe before sending so the test cannot miss the incoming event.
   bob.startRelaySubscription();
 
+  const exchange = (async () => {
+    const sent = await alice.send(bob.userId, expectedPlaintext);
+    // SDK SendResult contains delivery metadata, not message plaintext.
+    console.log('Send result (metadata only):', sent);
+    await delivered;
+  })();
+
   await Promise.race([
-    delivered,
+    exchange,
     new Promise<never>((_, reject) => {
       timer = setTimeout(
-        () => reject(new Error('No decrypted message arrived within 30 seconds. Check Sandbox setup and relay health.')),
+        () => reject(new Error('Encrypted round trip timed out after 30 seconds. Run oe doctor --env sandbox and inspect the Sandbox project.')),
         30_000,
       );
     }),
   ]);
 
-  console.log('PASS: Bob received and decrypted Alice\'s message.');
-} catch (error) {
-  rejectDelivery?.(error instanceof Error ? error : new Error(String(error)));
-  throw error;
+  console.log('PASS: Bob received the expected plaintext from Alice after protocol decryption.');
 } finally {
   if (timer) clearTimeout(timer);
   await Promise.allSettled([bob.stop(), alice.stop()]);
