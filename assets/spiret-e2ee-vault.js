@@ -21,7 +21,7 @@
       });
       const script = existing || document.createElement('script');
       if (!existing) {
-        script.src = 'https://cdn.jsdelivr.net/gh/jedisct1/libsodium.js@0.8.4/dist/browsers-sumo/sodium.js';
+        script.src = 'assets/vendor/libsodium-sumo-0.8.4.js';
         script.async = true;
         script.dataset.spiretSodium = '1';
         script.onerror = () => reject(new Error('Не удалось загрузить криптобиблиотеку.'));
