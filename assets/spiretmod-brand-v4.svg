@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="plane" x1="120" y1="110" x2="360" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".58" stop-color="#f0e8ff"/><stop offset="1" stop-color="#c9a4ff"/></linearGradient>
+ <linearGradient id="fold" x1="190" y1="190" x2="350" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#c58aff"/><stop offset="1" stop-color="#7135d5"/></linearGradient>
+ <linearGradient id="orbit" x1="70" y1="370" x2="440" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#9b62f4"/><stop offset=".52" stop-color="#c08aff"/><stop offset="1" stop-color="#8048dc"/></linearGradient>
+</defs>
+<!-- simple orbit, intentionally no glow -->
+<path d="M92 342 C135 414 285 402 397 298 C426 271 431 239 411 216" fill="none" stroke="url(#orbit)" stroke-width="15" stroke-linecap="round"/>
+<!-- paper airplane -->
+<path d="M82 220 L389 132 Q412 125 401 151 L292 370 Q280 394 259 376 L205 327 L159 356 Q145 365 143 345 L137 274 L92 245 Q73 233 82 220Z" fill="url(#plane)"/>
+<path d="M137 274 L401 151 L292 370 Q280 394 259 376 L205 327Z" fill="url(#fold)"/>
+<path d="M137 274 L401 151 L205 327Z" fill="#fff" opacity=".22"/>
+<path d="M205 327 L292 370" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="3" stroke-linecap="round"/>
+<!-- small sparkle -->
+<path d="M411 65 C417 89 425 97 449 103 C425 109 417 117 411 141 C405 117 397 109 373 103 C397 97 405 89 411 65Z" fill="#fff" stroke="#a875ed" stroke-width="3" stroke-linejoin="round"/>
+</svg>
