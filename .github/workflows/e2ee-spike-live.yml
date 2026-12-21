@@ -1,0 +1,36 @@
+name: E2EE live Sandbox round trip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox-roundtrip:
+    name: Real Alice-to-Bob encrypted message exchange
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: e2ee-spike/open-e2ee-sdk
+    env:
+      OPEN_E2EE_SIGNAL_RELAY_URL: ${{ secrets.OPEN_E2EE_SIGNAL_RELAY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+          cache: npm
+          cache-dependency-path: e2ee-spike/open-e2ee-sdk/package.json
+      - name: Require Sandbox relay configuration
+        shell: bash
+        run: |
+          if [ -z "$OPEN_E2EE_SIGNAL_RELAY_URL" ]; then
+            echo "::error::Add OPEN_E2EE_SIGNAL_RELAY_URL in Settings > Secrets and variables > Actions, then run this workflow again."
+            exit 1
+          fi
+      - name: Install pinned SDK
+        run: npm install --no-audit --no-fund
+      - name: Run real encrypted round trip
+        run: node quickstart.mts
