@@ -5140,30 +5140,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #modalCard .modal-actions{align-items:stretch}
 #modalCard .modal-actions button{white-space:normal;line-height:1.25}
 </style>
-<style id="spiret-mobile-modal-keyboard-stability">
-/* Keep the dialog anchored; keyboard changes only reduce its scrollable height. */
-#modalBackdrop{
- position:fixed!important;inset:0!important;
- display:none;align-items:flex-start!important;justify-content:center!important;
- box-sizing:border-box!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;
- overflow:hidden!important;overscroll-behavior:contain;
-}
-#modalBackdrop.open{display:flex!important}
-#modalBackdrop .modal-card{
- flex:0 1 auto!important;width:100%!important;max-width:490px!important;
- max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
- min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;margin:0 auto!important;
- transform:none!important;scrollbar-gutter:stable;
-}
-#modalBackdrop .modal-card input,#modalBackdrop .modal-card textarea{
- scroll-margin-block:12px;box-sizing:border-box;
-}
-@media(max-width:600px){
- #modalBackdrop{padding-left:10px!important;padding-right:10px!important}
- #modalBackdrop .modal-card{border-radius:22px!important;padding:18px!important}
-}
-</style>
+
 </body>
 </html>
 
