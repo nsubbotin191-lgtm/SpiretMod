@@ -2,6 +2,11 @@ name: E2EE live Sandbox round trip
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "spike/open-e2ee-sdk-15.2.0"
+    paths:
+      - ".github/workflows/e2ee-spike-live.yml"
 
 permissions:
   contents: read
