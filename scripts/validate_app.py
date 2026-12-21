@@ -50,6 +50,24 @@ with tempfile.TemporaryDirectory() as tmp:
             print(result.stderr)
             raise SystemExit(result.returncode)
 
+# Also syntax-check the standalone E2EE browser modules. They are loaded as
+# deferred scripts and are not covered by the inline-script parser above.
+external_js = [
+    "assets/spiret-e2ee-vault.js",
+    "assets/spiret-e2ee-settings.js",
+    "assets/spiret-e2ee-policy.js",
+    "assets/spiret-e2ee-device-store.js",
+]
+for relative in external_js:
+    path = ROOT / relative
+    if not path.is_file():
+        raise SystemExit(f"FAIL: required JavaScript module missing: {relative}")
+    result = subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
+    if result.returncode:
+        print(f"FAIL: JavaScript module {relative} has a syntax error")
+        print(result.stderr)
+        raise SystemExit(result.returncode)
+
 required = [
     'id="startupSplash"',
     'id="auth"',
