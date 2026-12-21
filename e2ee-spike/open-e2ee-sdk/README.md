@@ -42,6 +42,19 @@ The CLI writes the Sandbox connection URL to `.env.local`. This file is ignored 
 
 If the CLI did not create `.env.local`, copy `.env.example` to `.env.local` and set `OPEN_E2EE_SIGNAL_RELAY_URL` to the Sandbox URL.
 
+## Run the exchange from GitHub Actions (phone-friendly)
+
+You can run the real Sandbox test without installing Node.js on your phone:
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
+2. Select **New repository secret**.
+3. Set the name to `OPEN_E2EE_SIGNAL_RELAY_URL` and paste the Sandbox Relay URL from your OpenE2EE project. Do not paste it into an issue, pull request, or chat.
+4. Open **Actions → E2EE live Sandbox round trip → Run workflow** and start it on this branch.
+
+The workflow installs the exact SDK version pinned in `package.json`, creates two fresh temporary test identities, and checks that Bob decrypts Alice's message. The URL is supplied to the runner as a GitHub Actions secret and is not printed in logs. No production SpiretMod messages or Supabase data are touched.
+
+If the workflow reports that the secret is missing, add it under the exact name above and rerun the workflow. A successful result validates only the isolated 1:1 Sandbox round trip; it does not mean E2EE is integrated into the production app.
+
 ## Run the exchange
 
 ```sh
