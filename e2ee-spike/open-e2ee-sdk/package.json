@@ -1,0 +1,17 @@
+{
+  "name": "spiretmod-e2ee-protocol-spike",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated protocol evaluation workspace for SpiretMod; not used by the production app.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test:roundtrip": "node --env-file=.env.local quickstart.mts",
+    "check": "node --check quickstart.mts"
+  },
+  "dependencies": {
+    "@open-e2ee/signal-protocol-sdk": "15.2.0"
+  }
+}
