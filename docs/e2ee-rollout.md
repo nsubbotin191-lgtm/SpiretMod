@@ -55,6 +55,10 @@ Supabase still sees conversation membership, sender, timestamps, message size, a
 6. Add history migration UX, device recovery, revocation, and key-change verification.
 7. Run security review and Android WebView/RuStore testing before calling the feature production-ready.
 
+## Protocol candidate evaluation
+
+`docs/adr-002-open-e2ee-sdk-spike.md` records the current evaluation of `@open-e2ee/signal-protocol-sdk@15.2.0`. It is approved only for an isolated development spike, not production adoption. The SDK's browser store has a same-origin JavaScript threat boundary and the package has no independent security audit. Its custom relay contract is broader than the current SpiretMod device/prekey/message schema; do not wire it to Supabase until every required method and authorization invariant is designed and tested.
+
 ## Current implementation boundary
 
 `assets/spiret-e2ee-policy.js` classifies conversations and messages. `assets/spiret-e2ee-device-store.js` manages public device/prekey records only. `assets/spiret-e2ee-envelope.js` defines the storage boundary: public channels retain plaintext, private conversations fail closed unless a protocol adapter encrypts the message, and encrypted rows store an empty `content` field plus a validated versioned payload. Its adapter is intentionally not a cryptographic implementation; the production send path is not yet switched over.
