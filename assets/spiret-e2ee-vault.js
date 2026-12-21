@@ -82,6 +82,7 @@
       if (saved.error) throw saved.error;
       unlockedPrivateKey = new Uint8Array(pair.privateKey);
       unlockedPublicKey = new Uint8Array(pair.publicKey);
+      s.memzero(pair.privateKey);
       return { publicKey: row.public_key, created: true };
     } catch (error) {
       s.memzero(pair.privateKey);
