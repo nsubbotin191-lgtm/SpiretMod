@@ -5141,51 +5141,29 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #modalCard .modal-actions button{white-space:normal;line-height:1.25}
 </style>
 <style id="spiret-mobile-modal-keyboard-stability">
-/* The visual viewport, not layout viewport, defines the usable area above the mobile keyboard. */
-:root{--spiret-vv-height:100vh;--spiret-vv-top:0px}
+/* Keep the dialog anchored; keyboard changes only reduce its scrollable height. */
 #modalBackdrop{
- position:fixed!important;left:0!important;right:0!important;top:var(--spiret-vv-top)!important;
- height:var(--spiret-vv-height)!important;bottom:auto!important;
- display:none;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;padding:12px!important;
+ position:fixed!important;inset:0!important;
+ display:none;align-items:flex-start!important;justify-content:center!important;
+ box-sizing:border-box!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;
  overflow:hidden!important;overscroll-behavior:contain;
 }
 #modalBackdrop.open{display:flex!important}
 #modalBackdrop .modal-card{
  flex:0 1 auto!important;width:100%!important;max-width:490px!important;
- max-height:calc(var(--spiret-vv-height) - 24px)!important;
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
  min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;margin:auto!important;transform:none!important;
+ -webkit-overflow-scrolling:touch;margin:0 auto!important;
+ transform:none!important;scrollbar-gutter:stable;
 }
-#modalBackdrop .modal-card input,#modalBackdrop .modal-card textarea{scroll-margin-block:14px;box-sizing:border-box}
+#modalBackdrop .modal-card input,#modalBackdrop .modal-card textarea{
+ scroll-margin-block:12px;box-sizing:border-box;
+}
 @media(max-width:600px){
- #modalBackdrop{padding:10px!important}
+ #modalBackdrop{padding-left:10px!important;padding-right:10px!important}
  #modalBackdrop .modal-card{border-radius:22px!important;padding:18px!important}
 }
 </style>
-<script id="spiret-visual-viewport-sync">
-(function(){
- const root=document.documentElement;
- let raf=0;
- function sync(){
-  cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(function(){
-   const vv=window.visualViewport;
-   const height=vv?vv.height:window.innerHeight;
-   const top=vv?vv.offsetTop:0;
-   root.style.setProperty('--spiret-vv-height',Math.max(240,Math.round(height))+'px');
-   root.style.setProperty('--spiret-vv-top',Math.max(0,Math.round(top))+'px');
-  });
- }
- sync();
- window.addEventListener('resize',sync,{passive:true});
- window.addEventListener('orientationchange',sync,{passive:true});
- if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',sync,{passive:true});
-  window.visualViewport.addEventListener('scroll',sync,{passive:true});
- }
-})();
-</script>
 </body>
 </html>
 
