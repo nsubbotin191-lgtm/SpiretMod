@@ -2088,42 +2088,35 @@ async function authSubmit(event) {
 }
 /* Profile startup is handled by the single async implementation below. */
 let spiretLastPageIndex = 0;
-let spiretPageExitTimer = null;
 function showPage(pageId, button) {
   const page = $(pageId);
   if (!page) return;
   const pageOrder = { homePage: 0, feedPage: 1, contactsPage: 2, profilePage: 3 };
   const nextIndex = pageOrder[pageId] ?? spiretLastPageIndex;
   const currentPage = document.querySelector('.page.active');
-  const isTabTransition = currentPage && currentPage !== page &&
+  const movingBetweenTabs = currentPage && currentPage !== page &&
     pageOrder[currentPage.id] !== undefined && pageOrder[pageId] !== undefined;
   const forward = nextIndex >= spiretLastPageIndex;
 
-  if (spiretPageExitTimer) { clearTimeout(spiretPageExitTimer); spiretPageExitTimer = null; }
-  document.querySelectorAll('.page.spiret-page-exit').forEach(el => {
-    el.classList.remove('spiret-page-exit','spiret-exit-left','spiret-exit-right');
+  // Не держим две полноразмерные страницы одновременно: это вызывало
+  // наложения, скачки высоты и чёрные области на мобильных устройствах.
+  document.querySelectorAll('.page').forEach(el => {
+    el.classList.remove('active','spiret-page-enter','spiret-from-left','spiret-from-right',
+      'spiret-page-exit','spiret-exit-left','spiret-exit-right');
   });
-
-  if (isTabTransition) {
-    currentPage.classList.remove('active','spiret-page-enter','spiret-from-left','spiret-from-right');
-    currentPage.classList.add('spiret-page-exit', forward ? 'spiret-exit-left' : 'spiret-exit-right');
-    page.classList.remove('spiret-page-exit','spiret-exit-left','spiret-exit-right','spiret-page-enter');
-    page.classList.add('active','spiret-page-enter', forward ? 'spiret-from-right' : 'spiret-from-left');
-    spiretPageExitTimer = setTimeout(() => {
-      currentPage.classList.remove('spiret-page-exit','spiret-exit-left','spiret-exit-right');
+  page.classList.add('active');
+  if (movingBetweenTabs) {
+    page.classList.add('spiret-page-enter', forward ? 'spiret-from-right' : 'spiret-from-left');
+    page.addEventListener('animationend', () => {
       page.classList.remove('spiret-page-enter','spiret-from-left','spiret-from-right');
-      spiretPageExitTimer = null;
-    }, 390);
-  } else {
-    document.querySelectorAll('.page').forEach(el => el.classList.remove('active','spiret-page-enter','spiret-from-left','spiret-from-right','spiret-page-exit','spiret-exit-left','spiret-exit-right'));
-    page.classList.add('active');
+    }, { once:true });
   }
   spiretLastPageIndex = nextIndex;
+
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (button) button.classList.add('active');
   else {
-    const pages = { homePage: 0, feedPage: 1, contactsPage: 2, profilePage: 3 };
-    const index = pages[pageId];
+    const index = pageOrder[pageId];
     if (index !== undefined) document.querySelectorAll('.nav-item')[index]?.classList.add('active');
   }
   if (pageId === 'settingsPage' || pageId === 'spirePage') document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -5096,7 +5089,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #homePage #chatList .home-neon-chat-row.home-filter-hidden{display:none!important}
 </style>
 
-<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions">.page.spiret-page-enter{animation:spiretPageSlide .34s cubic-bezier(.22,.75,.25,1) both;will-change:transform,opacity,filter}@keyframes spiretPageSlide{from{opacity:0;transform:translate3d(var(--spiret-slide-x),0,0) scale(.992);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}.page.spiret-from-right{--spiret-slide-x:22px}.page.spiret-from-left{--spiret-slide-x:-22px}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style><style id="spiret-smooth-page-transitions-v2">#app{position:relative;overflow-x:hidden}.page.spiret-page-enter{position:relative;z-index:2;animation:spiretScreenIn .36s cubic-bezier(.22,.72,.18,1) both;will-change:transform,opacity}.page.spiret-from-right{--spiret-enter-x:100%}.page.spiret-from-left{--spiret-enter-x:-100%}.page.spiret-page-exit{display:block!important;position:absolute!important;inset:0 auto auto 0;width:100%;z-index:1;pointer-events:none;will-change:transform,opacity;animation:spiretScreenOut .36s cubic-bezier(.22,.72,.18,1) both}.page.spiret-exit-left{--spiret-exit-x:-24%}.page.spiret-exit-right{--spiret-exit-x:24%}@keyframes spiretScreenIn{from{transform:translate3d(var(--spiret-enter-x),0,0);opacity:.72}to{transform:translate3d(0,0,0);opacity:1}}@keyframes spiretScreenOut{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(var(--spiret-exit-x),0,0);opacity:.45}}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter,.page.spiret-page-exit{animation:none!important}}</style></body>
+<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions">.page.spiret-page-enter{animation:spiretPageSlide .34s cubic-bezier(.22,.75,.25,1) both;will-change:transform,opacity,filter}@keyframes spiretPageSlide{from{opacity:0;transform:translate3d(var(--spiret-slide-x),0,0) scale(.992);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}.page.spiret-from-right{--spiret-slide-x:22px}.page.spiret-from-left{--spiret-slide-x:-22px}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style><style id="spiret-smooth-page-transitions-v2">#app{position:relative;overflow-x:hidden}.page.spiret-page-enter{position:relative;z-index:2;animation:spiretScreenIn .36s cubic-bezier(.22,.72,.18,1) both;will-change:transform,opacity}.page.spiret-from-right{--spiret-enter-x:100%}.page.spiret-from-left{--spiret-enter-x:-100%}.page.spiret-page-exit{display:block!important;position:absolute!important;inset:0 auto auto 0;width:100%;z-index:1;pointer-events:none;will-change:transform,opacity;animation:spiretScreenOut .36s cubic-bezier(.22,.72,.18,1) both}.page.spiret-exit-left{--spiret-exit-x:-24%}.page.spiret-exit-right{--spiret-exit-x:24%}@keyframes spiretScreenIn{from{transform:translate3d(var(--spiret-enter-x),0,0);opacity:.72}to{transform:translate3d(0,0,0);opacity:1}}@keyframes spiretScreenOut{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(var(--spiret-exit-x),0,0);opacity:.45}}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter,.page.spiret-page-exit{animation:none!important}}</style><style id="spiret-smooth-page-transitions-v3">.page.spiret-page-enter{animation:spiretTabIn .24s cubic-bezier(.2,.7,.25,1) both;transform:translateZ(0);backface-visibility:hidden}.page.spiret-from-right{--spiret-enter-x:18px}.page.spiret-from-left{--spiret-enter-x:-18px}@keyframes spiretTabIn{from{opacity:.88;transform:translate3d(var(--spiret-enter-x),0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style></body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
