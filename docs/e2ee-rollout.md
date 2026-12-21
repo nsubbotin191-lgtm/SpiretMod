@@ -14,7 +14,7 @@ Migration `202612220001_spiretmod_e2ee_device_registry_and_message_envelopes.sql
 - `spiret_e2ee_one_time_prekeys`: public single-use prekeys, privately visible to the owner and claimed atomically by peers through a narrowly granted RPC.
 - `messages.encryption_version` and `messages.encrypted_payload`: a versioned ciphertext envelope while preserving legacy rows.
 
-RLS limits device bundle reads to the owner and users sharing a non-channel conversation. One-time prekeys are not directly readable by peers. The claim RPC checks shared conversation membership and atomically consumes one available prekey. Device identity keys are immutable; revocation is irreversible.
+RLS limits device bundle reads to the owner and users sharing a non-channel conversation. One-time prekeys are not directly readable by peers. The exposed claim RPC is invoker-only; its narrowly scoped helper in the non-exposed private schema checks shared conversation membership and atomically consumes one available prekey. Device identity keys are immutable; revocation is irreversible.
 
 ## Security protocol gate
 
