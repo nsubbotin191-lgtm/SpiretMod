@@ -26,3 +26,5 @@ jobs:
         run: python3 scripts/validate_app.py
       - name: Test E2EE conversation policy
         run: node scripts/test_e2ee_policy.js
+      - name: Test fail-closed E2EE envelope boundary
+        run: node scripts/test_e2ee_envelope.js
