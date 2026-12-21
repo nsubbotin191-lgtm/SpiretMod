@@ -13,19 +13,21 @@
   function sodiumReady() {
     if (sodiumPromise) return sodiumPromise;
     sodiumPromise = new Promise((resolve, reject) => {
+      if (window.sodium && typeof window.sodium.crypto_box_keypair === 'function') return resolve(window.sodium);
       const existing = document.querySelector('script[data-spiret-sodium]');
-      const finish = () => {
-        if (!window.sodium) return reject(new Error('Криптобиблиотека не загрузилась.'));
-        window.sodium.ready.then(() => resolve(window.sodium), reject);
-      };
-      if (window.sodium?.ready) return finish();
+      const previous = window.sodium && typeof window.sodium === 'object' ? window.sodium : {};
+      window.sodium = Object.assign(previous, {
+        onload: function (sodium) { resolve(sodium || window.sodium); }
+      });
       const script = existing || document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/libsodium-wrappers-sumo@0.8.4/dist/browsers-sumo/sodium.js';
-      script.async = true;
-      script.dataset.spiretSodium = '1';
-      script.onload = finish;
-      script.onerror = () => reject(new Error('Не удалось загрузить криптобиблиотеку.'));
-      if (!existing) document.head.appendChild(script);
+      if (!existing) {
+        script.src = 'https://cdn.jsdelivr.net/npm/libsodium-wrappers-sumo@0.8.4/dist/browsers-sumo/sodium.js';
+        script.async = true;
+        script.dataset.spiretSodium = '1';
+        script.onerror = () => reject(new Error('Не удалось загрузить криптобиблиотеку.'));
+        document.head.appendChild(script);
+      }
+      if (existing && window.sodium?.ready) window.sodium.ready.then(resolve, reject);
     });
     return sodiumPromise;
   }
