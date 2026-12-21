@@ -57,4 +57,4 @@ Supabase still sees conversation membership, sender, timestamps, message size, a
 
 ## Current implementation boundary
 
-`assets/spiret-e2ee-policy.js` classifies conversations and messages. `assets/spiret-e2ee-device-store.js` manages public device/prekey records only. Neither implements message encryption or decryption. This boundary is deliberate: a partial static-key implementation must not be mistaken for secure E2EE.
+`assets/spiret-e2ee-policy.js` classifies conversations and messages. `assets/spiret-e2ee-device-store.js` manages public device/prekey records only. `assets/spiret-e2ee-envelope.js` defines the storage boundary: public channels retain plaintext, private conversations fail closed unless a protocol adapter encrypts the message, and encrypted rows store an empty `content` field plus a validated versioned payload. Its adapter is intentionally not a cryptographic implementation; the production send path is not yet switched over.
