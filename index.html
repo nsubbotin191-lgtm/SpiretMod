@@ -2087,11 +2087,20 @@ async function authSubmit(event) {
   }
 }
 /* Profile startup is handled by the single async implementation below. */
+let spiretLastPageIndex = 0;
 function showPage(pageId, button) {
-  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
   const page = $(pageId);
   if (!page) return;
-  page.classList.add('active');
+  const pageOrder = { homePage: 0, feedPage: 1, contactsPage: 2, profilePage: 3 };
+  const nextIndex = pageOrder[pageId] ?? spiretLastPageIndex;
+  const direction = nextIndex >= spiretLastPageIndex ? 'from-right' : 'from-left';
+  const currentPage = document.querySelector('.page.active');
+  if (currentPage !== page) {
+    document.querySelectorAll('.page').forEach(item => item.classList.remove('active','spiret-page-enter','spiret-from-left','spiret-from-right'));
+    page.classList.add('active','spiret-page-enter',direction === 'from-right' ? 'spiret-from-right' : 'spiret-from-left');
+    page.addEventListener('animationend', () => page.classList.remove('spiret-page-enter','spiret-from-left','spiret-from-right'), { once:true });
+  }
+  spiretLastPageIndex = nextIndex;
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (button) button.classList.add('active');
   else {
@@ -5069,7 +5078,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #homePage #chatList .home-neon-chat-row.home-filter-hidden{display:none!important}
 </style>
 
-<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style></body>
+<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions">.page.spiret-page-enter{animation:spiretPageSlide .34s cubic-bezier(.22,.75,.25,1) both;will-change:transform,opacity,filter}@keyframes spiretPageSlide{from{opacity:0;transform:translate3d(var(--spiret-slide-x),0,0) scale(.992);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}.page.spiret-from-right{--spiret-slide-x:22px}.page.spiret-from-left{--spiret-slide-x:-22px}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style></body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
