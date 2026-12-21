@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.open-e2ee/
+*.db
+*.db-shm
+*.db-wal
