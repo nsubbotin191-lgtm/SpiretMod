@@ -2187,29 +2187,27 @@ async function loadConversations() {
   const ids = (data || []).map(x => x.conversation_id);
   let rows = [];
   let peerNames = {};
+  let chatAvatarById={};
   if (ids.length) {
-    try {
-      const messageResult = await retrySupabaseRead(
-        () => supabaseClient.from('messages')
-          .select('conversation_id, content, created_at, sender_id').in('conversation_id', ids)
-          .order('created_at', {ascending:false}).limit(5000),
-        'последние сообщения чатов', 3
-      );
-      rows = messageResult.data || [];
-    } catch (messageError) {
-      console.warn('[SpiretMod] chat previews unavailable:', messageError);
-    }
-    let titles = [];
-    try {
-      const titleResult = await retrySupabaseRead(
-        () => supabaseClient.rpc('get_my_chat_titles'),
-        'названия чатов', 3
-      );
-      titles = titleResult.data || [];
-    } catch (titlesError) {
-      console.warn('[SpiretMod] chat titles unavailable:', titlesError);
-    }
-    (titles || []).forEach(item => { peerNames[item.conversation_id] = item.chat_title; });
+    const [messageTask,titleTask,memberTask] = await Promise.allSettled([
+      retrySupabaseRead(()=>supabaseClient.from('messages').select('conversation_id, content, created_at, sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(5000),'последние сообщения чатов',3),
+      retrySupabaseRead(()=>supabaseClient.rpc('get_my_chat_titles'),'названия чатов',3),
+      retrySupabaseRead(()=>supabaseClient.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids).neq('user_id',viewerId),'участники чатов',2)
+    ]);
+    if(messageTask.status==='fulfilled')rows=messageTask.value.data||[];
+    else console.warn('[SpiretMod] chat previews unavailable:',messageTask.reason);
+    if(titleTask.status==='fulfilled')(titleTask.value.data||[]).forEach(item=>{peerNames[item.conversation_id]=item.chat_title;});
+    else console.warn('[SpiretMod] chat titles unavailable:',titleTask.reason);
+    if(memberTask.status==='fulfilled'){
+      const peers=memberTask.value.data||[],peerIds=[...new Set(peers.map(x=>x.user_id).filter(Boolean))];
+      if(peerIds.length){
+        try{
+          const pr=await retrySupabaseRead(()=>supabaseClient.from('profiles').select('id,avatar_url').in('id',peerIds),'аватары чатов',2);
+          const avatarEntries=await resolveMediaUrls((pr.data||[]).map(x=>x.avatar_url));
+          (pr.data||[]).forEach(p=>{if(p.avatar_url)peers.filter(x=>x.user_id===p.id).forEach(x=>chatAvatarById[x.conversation_id]=avatarEntries.get(p.avatar_url)||p.avatar_url);});
+        }catch(e){console.warn('[SpiretMod] chat avatars unavailable:',e);}
+      }
+    }else console.warn('[SpiretMod] chat members unavailable:',memberTask.reason);
   }
   if(!conversationRealtimeChannel || conversationRealtimeChannel.state==='closed'){
     conversationRealtimeChannel=supabaseClient.channel('conversation-list-'+viewerId)
@@ -2253,7 +2251,7 @@ async function loadConversations() {
     const preview = m ? m.content : 'Начни общение 💜';
     const incomingLatest=!!(m && m.sender_id && m.sender_id!==viewerId && activeConversationId!==chat.id);
     const count=incomingLatest?Math.max(1,unread[chat.id]||0):0;
-    return '<div class="chat-row chat-open'+(count?' has-unread':'')+'" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+escapeHtml(shortName(title))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(chat.is_saved_messages?' <span class="chat-pin">★</span>':'')+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+    const chatAvatar=chatAvatarById[chat.id]; return '<div class="chat-row chat-open'+(count?' has-unread':'')+'" data-chat-id="'+escapeHtml(chat.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar">'+(chatAvatar?'<img src="'+escapeHtml(chatAvatar)+'" alt="" loading="lazy" decoding="async">':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(chat.is_saved_messages?' <span class="chat-pin">★</span>':'')+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m ? new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty = '<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   $('chatList').innerHTML = html || empty;
@@ -2924,8 +2922,11 @@ async function updateProfile(){
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
  let signedAvatar='',signedBanner='';
- try{signedAvatar=await resolveMediaUrl(avatarUrl);}catch(e){console.warn('[SpiretMod] avatar URL:',e);}
- try{signedBanner=await resolveMediaUrl(bannerUrl);}catch(e){console.warn('[SpiretMod] banner URL:',e);}
+ try{
+  const media=await resolveMediaUrls([avatarUrl,bannerUrl]);
+  signedAvatar=media.get(avatarUrl)||'';
+  signedBanner=media.get(bannerUrl)||'';
+ }catch(e){console.warn('[SpiretMod] profile media URLs:',e);}
  // Do not gate CSS image rendering on the Image() preload probe: Android WebView
  // can report a false negative even when the signed URL is displayable as a CSS background.
  $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
@@ -5090,7 +5091,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #homePage #chatList .home-neon-chat-row.home-filter-hidden{display:none!important}
 </style>
 
-<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions-final">.page.spiret-page-enter{animation:spiretTabIn .28s cubic-bezier(.22,.68,.2,1) both;backface-visibility:hidden}.page.spiret-from-right{--spiret-enter-x:26px}.page.spiret-from-left{--spiret-enter-x:-26px}@keyframes spiretTabIn{from{opacity:.94;transform:translate3d(var(--spiret-enter-x),0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style></body>
+<style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions-final">.page.spiret-page-enter{animation:spiretTabIn .28s cubic-bezier(.22,.68,.2,1) both;backface-visibility:hidden}.page.spiret-from-right{--spiret-enter-x:26px}.page.spiret-from-left{--spiret-enter-x:-26px}@keyframes spiretTabIn{from{opacity:.94;transform:translate3d(var(--spiret-enter-x),0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@media(prefers-reduced-motion:reduce){.page.spiret-page-enter{animation:none!important}}</style><style id="spiret-fast-media-loading">.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.profile-avatar img{width:100%;height:100%;object-fit:cover}#profileAvatar,#profileBanner{background-repeat:no-repeat;background-size:cover;background-position:center}img[loading="lazy"]{content-visibility:auto}</style></body>
 </html>
 
 <!-- Cloudflare Pages deployment trigger: root wildcard -->
