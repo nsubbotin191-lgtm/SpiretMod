@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#062b83"/><stop offset=".48" stop-color="#17105f"/><stop offset="1" stop-color="#6500b9"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00eaff"/><stop offset=".48" stop-color="#635dff"/><stop offset="1" stop-color="#f000ff"/></linearGradient>
+ <linearGradient id="plane" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e7eaff"/><stop offset="1" stop-color="#d7aaff"/></linearGradient>
+ <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00dfff"/><stop offset=".52" stop-color="#5a46ff"/><stop offset="1" stop-color="#f09bff"/></linearGradient>
+ <linearGradient id="orbit" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#00efff"/><stop offset=".48" stop-color="#5964ff"/><stop offset="1" stop-color="#f000ff"/></linearGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="#03040d"/>
+<rect x="48" y="48" width="416" height="416" rx="91" fill="url(#tile)" stroke="url(#edge)" stroke-width="8" filter="url(#glow)"/>
+<path d="M75 143 Q256 36 437 111" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+<path d="M89 369 Q247 451 421 358" fill="none" stroke="#8c6bff" stroke-opacity=".18" stroke-width="24" filter="url(#soft)"/>
+<!-- luminous orbital trail -->
+<path d="M94 333 C131 405 263 400 389 303 C429 272 433 240 411 221" fill="none" stroke="url(#orbit)" stroke-width="19" stroke-linecap="round" opacity=".95" filter="url(#glow)"/>
+<path d="M94 333 C131 405 263 400 389 303 C429 272 433 240 411 221" fill="none" stroke="#f4eaff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<!-- paper airplane -->
+<path d="M91 223 L394 145 Q413 140 404 161 L300 365 Q288 388 267 372 L213 326 L165 357 Q151 365 149 346 L143 276 L96 244 Q78 232 91 223Z" fill="#6c37ff" opacity=".55" filter="url(#soft)"/>
+<path d="M87 218 L390 142 Q410 137 400 159 L296 360 Q285 382 264 366 L210 321 L164 352 Q150 360 148 341 L142 272 L93 241 Q76 229 87 218Z" fill="url(#plane)" stroke="#fff" stroke-opacity=".82" stroke-width="3" filter="url(#glow)"/>
+<path d="M142 272 L400 159 L264 366 Q285 382 296 360 L210 321 L164 352 Q150 360 148 341Z" fill="url(#fold)" opacity=".98"/>
+<path d="M142 272 L400 159 L210 321Z" fill="#fff" opacity=".22"/>
+<path d="M210 321 L296 360" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+<!-- sparkle -->
+<path d="M390 91 C397 118 405 126 432 133 C405 140 397 148 390 175 C383 148 375 140 348 133 C375 126 383 118 390 91Z" fill="#fff" filter="url(#glow)"/>
+</svg>
