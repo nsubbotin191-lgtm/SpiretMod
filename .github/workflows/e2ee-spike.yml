@@ -1,0 +1,31 @@
+name: E2EE protocol spike checks
+
+on:
+  pull_request:
+    paths:
+      - "e2ee-spike/open-e2ee-sdk/**"
+      - ".github/workflows/e2ee-spike.yml"
+  push:
+    branches:
+      - "spike/open-e2ee-sdk-15.2.0"
+    paths:
+      - "e2ee-spike/open-e2ee-sdk/**"
+      - ".github/workflows/e2ee-spike.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Node 22.18 syntax validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2ee-spike/open-e2ee-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Validate quickstart syntax
+        run: npm run check
