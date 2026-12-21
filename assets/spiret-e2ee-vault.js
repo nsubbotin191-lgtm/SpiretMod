@@ -53,10 +53,10 @@
 
   async function createBackup(password) {
     requirePassword(password);
-    if (!window.supabaseClient || !window.currentUser?.id) throw new Error('Сначала войди в аккаунт SpiretMod.');
+    if (typeof supabaseClient === 'undefined' || typeof currentUser === 'undefined' || !currentUser?.id) throw new Error('Сначала войди в аккаунт SpiretMod.');
     const s = await sodiumReady();
-    const userId = window.currentUser.id;
-    const existing = await window.supabaseClient.from(TABLE).select('user_id').eq('user_id', userId).maybeSingle();
+    const userId = currentUser.id;
+    const existing = await supabaseClient.from(TABLE).select('user_id').eq('user_id', userId).maybeSingle();
     if (existing.error) throw existing.error;
     if (existing.data) throw new Error('Резервная копия уже существует. Сначала используй восстановление или отдельную процедуру смены ключа.');
 
