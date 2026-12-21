@@ -9,7 +9,7 @@
 
 ## Device and key registry
 
-Migration `202612220001_spiretmod_e2ee_device_registry_and_message_envelopes.sql` adds:
+Migrations `202612220001_spiretmod_e2ee_device_registry_and_message_envelopes.sql`, `202612220002_spiretmod_e2ee_prekey_rpc_invoker_wrapper.sql`, and `202612220003_spiretmod_e2ee_envelope_constraint_null_safety.sql` add:
 - `spiret_e2ee_devices`: public per-device identity and signed-prekey material only; private keys are never stored in Supabase.
 - `spiret_e2ee_one_time_prekeys`: public single-use prekeys, privately visible to the owner and claimed atomically by peers through a narrowly granted RPC.
 - `messages.encryption_version` and `messages.encrypted_payload`: a versioned ciphertext envelope while preserving legacy rows.
