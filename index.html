@@ -2370,6 +2370,7 @@ async function sendMessage() {
   input.value = ''; await loadMessages(); await loadConversations();
 }
 async function logout() {
+  if(window.SpiretE2EEVault)await window.SpiretE2EEVault.lock().catch(()=>{});
   if(conversationRealtimeChannel){supabaseClient.removeChannel(conversationRealtimeChannel);conversationRealtimeChannel=null;}
   await stopSpiretPresence();
   const { error } = await supabaseClient.auth.signOut();
@@ -3690,6 +3691,7 @@ async function startApp() {
   clearTimeout(splashDelay);
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_OUT') {
+      if(window.SpiretE2EEVault)await window.SpiretE2EEVault.lock().catch(()=>{});
       await stopSpiretPresence();
       currentUser = null;
       $('app').style.display = 'none';
