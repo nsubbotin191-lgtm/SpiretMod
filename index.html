@@ -2105,6 +2105,17 @@ function showPage(pageId, button) {
       'spiret-page-exit','spiret-exit-left','spiret-exit-right');
   });
   page.classList.add('active');
+  if (movingBetweenTabs && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Opacity-only entrance: no movement, scaling, blur, or layout changes.
+    page.classList.remove('spiret-tab-fade');
+    void page.offsetWidth;
+    page.classList.add('spiret-tab-fade');
+    page.addEventListener('animationend', (event) => {
+      if (event.target === page && event.animationName === 'spiretTabOpacity') {
+        page.classList.remove('spiret-tab-fade');
+      }
+    }, { once:true });
+  }
   spiretLastPageIndex = nextIndex;
 
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -5085,13 +5096,19 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 </style>
 
 <style id="spiret-feed-ui">.feed-interest-strip{display:flex;gap:8px;overflow-x:auto;padding:5px 16px 18px}.feed-interest{flex:0 0 auto;padding:9px 13px;border:1px solid #cfadff2b;border-radius:18px;background:#ffffff0b;color:#c8bdd8}.feed-interest.active{background:#8f4de044;color:#eadbff}.feed-recommendations{display:flex;gap:10px;overflow-x:auto;padding:0 14px 18px}.feed-recommend-card{flex:0 0 260px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #c8a5ff29;border-radius:17px;background:#211630}.feed-channel-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6840a0}.feed-channel-avatar img{width:100%;height:100%;object-fit:cover}.feed-recommend-info{flex:1;min-width:0;display:grid;gap:4px}.feed-recommend-info b{font-size:12px}.feed-recommend-info small,.feed-post-channel small{font-size:10px;color:#a99bbd}.feed-follow-btn,.feed-post-actions button{border:0;border-radius:11px;padding:8px;background:#8f4de044;color:#e5d4ff;font-size:11px}.spiret-feed-posts{display:flex;flex-direction:column;gap:12px;padding:0 12px 20px}.feed-post{overflow:hidden;border:1px solid #cfadff26;border-radius:19px;background:#171020}.feed-post-channel{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;background:none;color:inherit;text-align:left}.feed-post-channel span:nth-child(2){display:grid;gap:4px}.feed-post-content{padding:0 14px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.feed-post-media{width:100%;max-height:400px;object-fit:cover}.feed-post-actions{display:flex;justify-content:space-between;padding:10px 13px;color:#b9a2d5;font-size:11px}.feed-subtitle{color:#a99bbd;font-size:12px;margin-top:5px}</style><style id="spiret-smooth-page-transitions-final">
-/* Navigation stability: no page motion, dock motion, backdrop repaint animations, or active-item scaling. */
+/* Keep navigation stable; only fade the newly selected page in. */
 #app .page,
-#app .page.active,
-#app .page.active.spiret-page-enter{
+#app .page.active{
   animation:none!important;transition:none!important;
-  transform:none!important;filter:none!important;opacity:1!important;
+  transform:none!important;filter:none!important;
   will-change:auto!important;
+}
+#app .page.active.spiret-tab-fade{
+  animation:spiretTabOpacity .2s ease-out both!important;
+}
+@keyframes spiretTabOpacity{
+  from{opacity:.55}
+  to{opacity:1}
 }
 #app .bottom-nav,
 #app .bottom-nav:before,
@@ -5101,12 +5118,11 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #app .bottom-nav .nav-icon,
 #app .bottom-nav .nav-item.active .nav-icon{
   animation:none!important;transition:none!important;
-  transform:none!important;filter:none!important;
-  will-change:auto!important;
+  transform:none!important;filter:none!important;will-change:auto!important;
 }
-#app .bottom-nav{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
+#app .bottom-nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){
+  #app .page.active.spiret-tab-fade{animation:none!important}
 }
 </style>
 </body>
