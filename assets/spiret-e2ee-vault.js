@@ -21,7 +21,7 @@
       });
       const script = existing || document.createElement('script');
       if (!existing) {
-        script.src = 'https://cdn.jsdelivr.net/npm/libsodium-wrappers-sumo@0.8.4/dist/browsers-sumo/sodium.js';
+        script.src = 'https://cdn.jsdelivr.net/gh/jedisct1/libsodium.js@0.8.4/dist/browsers-sumo/sodium.js';
         script.async = true;
         script.dataset.spiretSodium = '1';
         script.onerror = () => reject(new Error('Не удалось загрузить криптобиблиотеку.'));
@@ -80,7 +80,7 @@
         ciphertext: toB64(s, ciphertext), public_key: toB64(s, pair.publicKey),
         updated_at: new Date().toISOString()
       };
-      const saved = await window.supabaseClient.from(TABLE).insert(row);
+      const saved = await supabaseClient.from(TABLE).insert(row);
       if (saved.error) throw saved.error;
       unlockedPrivateKey = new Uint8Array(pair.privateKey);
       unlockedPublicKey = new Uint8Array(pair.publicKey);
@@ -98,10 +98,10 @@
 
   async function restoreBackup(password) {
     requirePassword(password);
-    if (!window.supabaseClient || !window.currentUser?.id) throw new Error('Сначала войди в аккаунт SpiretMod.');
+    if (typeof supabaseClient === 'undefined' || typeof currentUser === 'undefined' || !currentUser?.id) throw new Error('Сначала войди в аккаунт SpiretMod.');
     const s = await sodiumReady();
-    const userId = window.currentUser.id;
-    const result = await window.supabaseClient.from(TABLE)
+    const userId = currentUser.id;
+    const result = await supabaseClient.from(TABLE)
       .select('version,kdf,kdf_opslimit,kdf_memlimit,salt,nonce,ciphertext,public_key')
       .eq('user_id', userId).maybeSingle();
     if (result.error) throw result.error;
