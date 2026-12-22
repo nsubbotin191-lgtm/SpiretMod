@@ -5258,6 +5258,77 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 }
 </style>
 
+
+<!-- SpiretMod Telegram-style flat chat rows v4 -->
+<style id="spiret-telegram-chat-rows-v4">
+/* Telegram-inspired conversation list: flat rows, no floating cards. */
+#app #homePage #chatList.chat-list{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ padding:0 12px 22px!important;background:transparent!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row,
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:nth-child(n),
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row.saved-messages-row{
+ display:flex!important;position:relative!important;box-sizing:border-box!important;
+ width:100%!important;min-height:84px!important;margin:0!important;padding:10px 9px!important;
+ gap:13px!important;align-items:center!important;overflow:hidden!important;
+ border:0!important;border-bottom:1px solid rgba(185,170,210,.075)!important;
+ border-radius:0!important;background:transparent!important;background-image:none!important;
+ box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:active{
+ background:rgba(150,105,205,.10)!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:before{display:none!important}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar{
+ box-sizing:border-box!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
+ border:0!important;border-radius:50%!important;background:#292333!important;
+ box-shadow:none!important;overflow:hidden!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .chat-info{
+ flex:1 1 auto!important;min-width:0!important;align-self:center!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-name{
+ margin:0 0 5px!important;color:#f5f3f8!important;font-size:16px!important;
+ line-height:1.25!important;font-weight:650!important;letter-spacing:0!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-preview{
+ display:block!important;max-width:100%!important;margin:0!important;
+ color:#aaa6b1!important;font-size:13px!important;line-height:1.35!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .chat-meta{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+ align-items:flex-end!important;align-self:stretch!important;justify-content:flex-start!important;
+ gap:7px!important;padding:3px 1px 0!important;color:#92909a!important;
+ font-size:11px!important;line-height:1.2!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .unread{
+ display:grid!important;place-items:center!important;min-width:21px!important;height:21px!important;
+ padding:0 6px!important;border-radius:999px!important;background:#8b43e8!important;
+ color:white!important;font-size:11px!important;font-weight:700!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .saved-messages-mark{
+ color:#b77aff!important;
+}
+@media(max-width:390px){
+ #app #homePage #chatList.chat-list{padding-left:9px!important;padding-right:9px!important}
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row,
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:nth-child(n),
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row.saved-messages-row{
+  min-height:78px!important;padding:9px 7px!important;gap:11px!important;
+ }
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar{
+  flex-basis:54px!important;width:54px!important;height:54px!important;
+ }
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-name{font-size:15px!important}
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-preview{font-size:12px!important}
+}
+</style>
+
 </body>
 </html>
 
