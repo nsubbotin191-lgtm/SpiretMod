@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SpiretMod E2EE Storage Lab",
+    "slug": "spiretmod-e2ee-storage-lab",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.spiretmod.e2eestorage",
+      "allowBackup": false,
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      ["expo-sqlite", { "useSQLCipher": true }],
+      "expo-secure-store"
+    ]
+  }
+}
