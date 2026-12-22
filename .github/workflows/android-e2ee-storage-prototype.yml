@@ -68,7 +68,7 @@ jobs:
           marker = 'react {'
           if marker not in source:
               raise SystemExit('React Gradle configuration block not found')
-          source = source.replace(marker, marker + '\\n    debuggableVariants = []', 1)
+          source = source.replace(marker, marker + chr(10) + '    debuggableVariants = []', 1)
           path.write_text(source)
           if 'debuggableVariants = []' not in source:
               raise SystemExit('Could not enable JS bundling for debug variant')
