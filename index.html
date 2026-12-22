@@ -2252,7 +2252,20 @@ async function loadConversations() {
   $('chatList').innerHTML = html || empty;
   $('contactChatList').innerHTML = html || empty;
 
-  // Fetch peer avatars in the background; never hold the first chat-list paint for images.
+  // Paint known channel/group avatars immediately, then fetch personal avatars in the background.
+  const applyChatAvatars=async(nodes)=>{
+    const pending=nodes.filter(el=>el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
+    if(!pending.length)return;
+    const urls=await resolveMediaUrls(pending.map(el=>el.getAttribute('data-avatar-source')));
+    pending.forEach(el=>{
+      const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
+      if(!url||el.querySelector('img'))return;
+      const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+      img.onerror=()=>{img.remove();};img.src=url;el.replaceChildren(img);
+    });
+  };
+  applyChatAvatars([...document.querySelectorAll('#chatList .avatar[data-avatar-source],#contactChatList .avatar[data-avatar-source]')])
+    .catch(e=>console.warn('[SpiretMod] direct chat avatars unavailable:',e));
   if(ids.length){
     (async()=>{
       try{
@@ -2265,15 +2278,8 @@ async function loadConversations() {
           const el=document.querySelector('#chatList [data-chat-id="'+CSS.escape(x.conversation_id)+'"] .avatar[data-avatar-source]');
           if(el&&!el.getAttribute('data-avatar-source')&&byUser.has(x.user_id))el.setAttribute('data-avatar-source',byUser.get(x.user_id));
         });
-        const nodes=[...document.querySelectorAll('#chatList .avatar[data-avatar-source],#contactChatList .avatar[data-avatar-source]')];
-        const urls=await resolveMediaUrls(nodes.map(el=>el.getAttribute('data-avatar-source')).filter(Boolean));
-        nodes.forEach(el=>{
-          const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
-          if(!url||el.querySelector('img'))return;
-          const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-          img.onerror=()=>{img.remove();};img.src=url;el.replaceChildren(img);
-        });
-      }catch(e){console.warn('[SpiretMod] background chat avatars unavailable:',e);}
+        await applyChatAvatars([...document.querySelectorAll('#chatList .avatar[data-avatar-source],#contactChatList .avatar[data-avatar-source]')]);
+      }catch(e){console.warn('[SpiretMod] background peer avatars unavailable:',e);}
     })();
   }
 }
