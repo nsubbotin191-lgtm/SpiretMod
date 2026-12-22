@@ -26,17 +26,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: android-capacitor-host/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install pinned dependencies
-        run: npm install --package-lock-only && npm ci
+        run: npm install --no-audit --no-fund
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor
