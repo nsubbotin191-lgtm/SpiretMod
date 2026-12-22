@@ -3178,17 +3178,23 @@ async function loadConversations(){
   const peersTask=directIds.length?(async()=>{
    const memberResult=await retrySupabaseRead(()=>supabaseClient.from('conversation_members').select('conversation_id,user_id').in('conversation_id',directIds).neq('user_id',viewerId),'участники личных чатов');
    const peers=memberResult.data||[],peerIds=[...new Set(peers.map(x=>x.user_id).filter(Boolean))];
-   if(!peerIds.length)return {};
-   const profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select('id,avatar_url').in('id',peerIds),'аватары собеседников');
-   const avatars=new Map((profileResult.data||[]).map(x=>[x.id,x.avatar_url]));
-   const result={};peers.forEach(x=>{if(avatars.get(x.user_id))result[x.conversation_id]=avatars.get(x.user_id);});
-   return result;
-  })().catch(error=>{console.warn('[SpiretMod] peer avatars:',error);return {}; }):Promise.resolve({});
-  const [titlesResult,messagesResult,peerAvatarByChat]=await Promise.all([titlesTask,messagesTask,peersTask]);
+   if(!peerIds.length)return {avatars:{},names:{}};
+   const profileResult=await retrySupabaseRead(()=>supabaseClient.from('profiles').select('id,display_name,username,avatar_url').in('id',peerIds),'профили собеседников');
+   const profiles=new Map((profileResult.data||[]).map(x=>[x.id,x]));
+   const avatars={},names={};
+   peers.forEach(x=>{
+    const p=profiles.get(x.user_id);if(!p)return;
+    if(p.avatar_url)avatars[x.conversation_id]=p.avatar_url;
+    if(p.display_name||p.username)names[x.conversation_id]=p.display_name||('@'+p.username);
+   });
+   return {avatars,names};
+  })().catch(error=>{console.warn('[SpiretMod] peer profiles:',error);return {avatars:{},names:{}};}):Promise.resolve({avatars:{},names:{}});
+  const [titlesResult,messagesResult,peerProfiles]=await Promise.all([titlesTask,messagesTask,peersTask]);
   if(!valid())return;
-  const peerNames={};
-  if(titlesResult.error)console.warn('[SpiretMod] chat titles:',titlesResult.error);
-  else(titlesResult.data||[]).forEach(x=>peerNames[x.conversation_id]=x.chat_title);
+  const peerAvatarByChat=peerProfiles.avatars||{};
+  const peerNames={...(peerProfiles.names||{})};
+  if(titlesResult.error)console.warn('[SpiretMod] chat titles RPC unavailable; using profile fallback:',titlesResult.error);
+  else(titlesResult.data||[]).forEach(x=>{if(x.chat_title)peerNames[x.conversation_id]=x.chat_title;});
   const rows=messagesResult.data||[];
   if(messagesResult.error)console.warn('[SpiretMod] chat previews:',messagesResult.error);
   const latest={},unread={},readMap=getConversationReadMap();
