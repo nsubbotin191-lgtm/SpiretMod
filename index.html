@@ -5141,6 +5141,46 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #modalCard .modal-actions button{white-space:normal;line-height:1.25}
 </style>
 
+
+<style id="spiret-chat-list-premium-cards-v1">
+/* Visual-only Premium Cards treatment for the home chat list. */
+#homePage .home-neon-chat-list{display:flex!important;flex-direction:column!important;gap:10px!important;padding:4px 18px 26px!important;background:transparent!important}
+#homePage #chatList .home-neon-chat-row,#homePage #chatList .home-neon-chat-row:nth-child(n){
+ position:relative!important;display:flex!important;align-items:center!important;gap:13px!important;min-height:88px!important;
+ margin:0!important;padding:12px 13px!important;overflow:hidden!important;border:1px solid rgba(185,145,235,.13)!important;
+ border-radius:24px!important;background:linear-gradient(112deg,rgba(29,22,44,.96),rgba(17,13,29,.97))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 20px rgba(0,0,0,.20)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;
+ transition:border-color .18s ease,background .18s ease,box-shadow .18s ease!important
+}
+#homePage #chatList .home-neon-chat-row:active{background:linear-gradient(112deg,rgba(53,34,78,.98),rgba(23,16,39,.98))!important;border-color:rgba(177,115,255,.42)!important}
+#homePage #chatList .home-neon-chat-row.saved-messages-row{border-color:rgba(164,91,255,.34)!important;background:linear-gradient(112deg,rgba(39,25,62,.98),rgba(19,14,32,.98))!important}
+#homePage #chatList .home-neon-chat-row.saved-messages-row:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:4px;border-radius:0 6px 6px 0;background:linear-gradient(180deg,#c16aff,#7944ed);box-shadow:0 0 13px rgba(164,91,255,.55)}
+#homePage #chatList .home-neon-chat-row.has-unread{border-color:rgba(164,91,255,.30)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 17px rgba(137,74,224,.09),0 7px 20px rgba(0,0,0,.2)!important}
+#homePage #chatList .home-neon-chat-row .home-neon-avatar,#homePage #chatList .home-neon-chat-row .avatar{
+ position:relative!important;width:58px!important;height:58px!important;flex:0 0 58px!important;border:1.5px solid rgba(174,120,255,.70)!important;
+ border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#56318c,#21152f 76%)!important;
+ box-shadow:0 0 0 3px rgba(146,85,220,.08),0 0 16px rgba(139,76,220,.15)!important;color:#fff!important
+}
+#homePage #chatList .home-neon-chat-row .home-neon-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#homePage #chatList .home-neon-chat-row .chat-info{flex:1 1 auto!important;min-width:0!important}
+#homePage #chatList .home-neon-chat-row .chat-name{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 6px!important;color:#fbf9ff!important;font-size:14px!important;font-weight:750!important;letter-spacing:-.25px!important}
+#homePage #chatList .home-neon-chat-row .chat-preview{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aaa3b8!important;font-size:12px!important;line-height:1.35!important}
+#homePage #chatList .home-neon-chat-row .chat-preview.unread-preview{color:#e4d6f5!important;font-weight:600!important}
+#homePage #chatList .home-neon-chat-row .chat-meta{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;align-self:stretch!important;justify-content:flex-start!important;gap:8px!important;min-width:43px!important;padding-top:2px!important;color:#aaa2b7!important;font-size:10px!important;white-space:nowrap!important}
+#homePage #chatList .home-neon-chat-row .unread{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:25px!important;height:25px!important;margin:0!important;padding:0 7px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#bd55ff,#7441df)!important;box-shadow:0 0 13px rgba(164,75,255,.25)!important;color:white!important;font-size:11px!important;font-weight:800!important}
+#homePage #chatList .home-neon-chat-row .new-message-label{display:none!important}
+#homePage #chatList .saved-messages-mark{color:#bd68ff!important;text-shadow:0 0 10px rgba(177,94,255,.45)}
+#homePage .home-compose-fab{right:24px!important;bottom:calc(105px + env(safe-area-inset-bottom))!important;width:60px!important;height:60px!important;border-radius:20px!important}
+@media(max-width:390px){
+ #homePage .home-neon-chat-list{gap:8px!important;padding-left:13px!important;padding-right:13px!important}
+ #homePage #chatList .home-neon-chat-row{min-height:82px!important;padding:10px 11px!important;border-radius:21px!important;gap:11px!important}
+ #homePage #chatList .home-neon-chat-row .home-neon-avatar,#homePage #chatList .home-neon-chat-row .avatar{width:53px!important;height:53px!important;flex-basis:53px!important}
+ #homePage #chatList .home-neon-chat-row .chat-name{font-size:13px!important}
+ #homePage #chatList .home-neon-chat-row .chat-preview{font-size:11px!important}
+}
+</style>
+
 </body>
 </html>
 
