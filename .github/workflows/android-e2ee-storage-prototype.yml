@@ -1,0 +1,35 @@
+name: Android E2EE storage prototype checks
+
+on:
+  pull_request:
+    paths:
+      - "android-e2ee-prototype/**"
+      - ".github/workflows/android-e2ee-storage-prototype.yml"
+  push:
+    branches:
+      - "spike/expo-android-e2ee-storage"
+    paths:
+      - "android-e2ee-prototype/**"
+      - ".github/workflows/android-e2ee-storage-prototype.yml"
+
+jobs:
+  config-and-bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-e2ee-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: android-e2ee-prototype/package-lock.json
+      - name: Install pinned dependencies
+        run: npm install
+      - name: Validate Expo-compatible package versions
+        run: npx expo install --check
+      - name: Require pinned protocol SDK and SQLCipher
+        run: npm run check
+      - name: Bundle Android JavaScript
+        run: npx expo export --platform android
