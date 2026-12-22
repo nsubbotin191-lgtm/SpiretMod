@@ -10,7 +10,7 @@
   "theme_color": "#10091e",
   "icons": [
     {
-      "src": "./assets/spiretmod-brand-v4.svg",
+      "src": "./assets/spiretmod-brand-v5.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
