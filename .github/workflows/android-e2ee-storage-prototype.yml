@@ -59,7 +59,21 @@ jobs:
         run: npx expo install --check
       - name: Generate native Android project with SQLCipher config
         run: npx expo prebuild --platform android --non-interactive
-      - name: Build native debug APK
+      - name: Embed JavaScript bundle in debug APK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('android/app/build.gradle')
+          source = path.read_text()
+          marker = 'react {'
+          if marker not in source:
+              raise SystemExit('React Gradle configuration block not found')
+          source = source.replace(marker, marker + '\\n    debuggableVariants = []', 1)
+          path.write_text(source)
+          if 'debuggableVariants = []' not in source:
+              raise SystemExit('Could not enable JS bundling for debug variant')
+          PY
+      - name: Build standalone native debug APK
         run: |
           cd android
           chmod +x gradlew
