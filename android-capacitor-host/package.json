@@ -1,0 +1,17 @@
+{
+  "name": "spiretmod-android-host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Experimental Capacitor host for the existing SpiretMod web app. Not production E2EE.",
+  "scripts": {
+    "android:sync": "cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}
