@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#10091e">
 <meta name="spiret-build" content="2026-12-17-domcontentloaded-boot-fix-5">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
-<link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v4.svg">
-<link rel="apple-touch-icon" href="./assets/spiretmod-brand-v4.svg">
+<link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v5.svg">
+<link rel="apple-touch-icon" href="./assets/spiretmod-brand-v5.svg">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>SpiretMod</title>
 <style>
@@ -1599,10 +1599,17 @@ body{
 .profile-menu-row .spiret-custom-profile-icon{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;flex:0 0 28px!important;box-sizing:border-box!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;line-height:0!important}
 .profile-menu-row .spiret-custom-profile-icon img{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;object-fit:contain!important;display:block!important;margin:0!important;position:static!important;transform:none!important}
 </style>
+<style id="spiret-brand-and-channel-icon-v1">
+#homePage .home-logo-line{gap:10px!important;align-items:center!important}
+#homePage .home-logo-mark.brand-logo-image{width:62px!important;height:62px!important;flex:0 0 62px!important;object-fit:contain!important}
+#homePage .home-neon-header .brand{line-height:1.04!important;letter-spacing:-1.45px!important;white-space:nowrap}
+#chatScreen .chat-head .chat-personalization-icon-btn{display:grid;place-items:center}
+#chatScreen .chat-head .chat-personalization-icon-btn img{display:block;width:25px;height:25px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(177,111,255,.55))}
+</style>
 </head>
 <body class="neon-glass">
 
-<div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v4.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
+<div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
 <script>
 /* Startup watchdog: never leave users on an endless splash screen.
    If Supabase loaded, offer the login screen; otherwise offer a clean retry. */
@@ -1675,7 +1682,7 @@ body{
 </script>
 <div id="auth" style="display:none">
   <div class="auth-logo">
-    <img class="logo-mark brand-logo-image" src="./assets/spiretmod-brand-v4.svg" alt="Логотип SpiretMod">
+    <img class="logo-mark brand-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="Логотип SpiretMod">
     <h1>SpiretMod</h1>
     <p>OWN YOUR SPACE</p>
   </div>
@@ -1746,7 +1753,7 @@ body{
     </div>
     <header class="topbar home-neon-header">
       <div class="home-brand-wrap">
-        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v4.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
+        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
       <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button></div>
     </header>
@@ -1897,7 +1904,7 @@ body{
         <span class="chat-head-status" id="chatStatus">● В сети</span>
       </div>
     </div>
-    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn" type="button" aria-label="Оформление этого чата" onclick="showChatPersonalization()">🎨</button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn chat-personalization-icon-btn" type="button" aria-label="Оформление этого чата" onclick="showChatPersonalization()"><img src="./assets/icons/personalization.svg" alt="" /></button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
