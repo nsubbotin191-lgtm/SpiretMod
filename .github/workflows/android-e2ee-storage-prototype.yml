@@ -31,3 +31,37 @@ jobs:
         run: npm run check
       - name: Bundle Android JavaScript
         run: npx expo export --platform android
+
+  native-debug-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-e2ee-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned dependencies
+        run: npm install
+      - name: Validate Expo-compatible package versions
+        run: npx expo install --check
+      - name: Generate native Android project with SQLCipher config
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build native debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spiretmod-e2ee-storage-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
