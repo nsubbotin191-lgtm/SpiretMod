@@ -3287,6 +3287,14 @@ async function openChat(conversationId,title){
  const {data:room}=await supabaseClient.from('conversations').select('id,title,is_group,is_channel,is_saved_messages,created_by,description,avatar_url').eq('id',conversationId).maybeSingle();
  if(activeConversationId!==conversationId||chatOpenVersion!==openVersion)return;
  activeRoom=room||null;
+ const chatLookButton=document.querySelector('#chatScreen .chat-personalization-icon-btn');
+ if(chatLookButton){
+  const channel=!!room?.is_channel;
+  const icon=chatLookButton.querySelector('img');
+  if(icon)icon.src=channel?'./assets/icons/channel-style.svg':'./assets/icons/personalization.svg';
+  chatLookButton.setAttribute('aria-label',channel?'Изменить оформление канала':'Оформление этого чата');
+  chatLookButton.title=channel?'Оформление канала':'Оформление чата';
+ }
  /* Realtime subscription is established before the first history fetch. */
  let baseTitle=room?.is_saved_messages?'Избранное':(room?.title||title||'Личный чат');
  const isDirectPeer=!!(room&&!room.is_group&&!room.is_channel&&!room.is_saved_messages);
@@ -5582,6 +5590,15 @@ document.addEventListener('DOMContentLoaded',applySpiretChatWallpaper);
 #homePage .home-logo-mark.brand-logo-image{width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 0 7px rgba(193,139,255,.72)) drop-shadow(0 0 15px rgba(127,52,239,.5))!important}
 #homePage .home-neon-header .brand{letter-spacing:-1.6px!important}
 #chatScreen .chat-head .chat-personalization-icon-btn img{width:27px;height:27px;object-fit:contain}
+</style>
+
+<style id="spiret-logo-quiet-channel-style-v2">
+/* Smaller, quieter brand symbol so the wordmark stays primary. */
+#homePage .home-logo-line{gap:7px!important}
+#homePage .home-logo-mark.brand-logo-image{width:43px!important;height:43px!important;flex:0 0 43px!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:.88!important;filter:drop-shadow(0 0 3px rgba(181,129,255,.42))!important}
+#homePage .home-neon-header .brand{letter-spacing:-1.45px!important}
+#chatScreen .chat-head .chat-personalization-icon-btn{display:grid;place-items:center}
+#chatScreen .chat-head .chat-personalization-icon-btn img{width:25px!important;height:25px!important;object-fit:contain!important;filter:drop-shadow(0 0 3px rgba(177,111,255,.35))!important}
 </style>
 </body>
 </html>

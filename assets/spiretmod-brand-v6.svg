@@ -5,10 +5,12 @@
  <linearGradient id="o" x1="70" y1="370" x2="440" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#7540d8"/><stop offset=".5" stop-color="#d6a5ff"/><stop offset="1" stop-color="#8a50e8"/></linearGradient>
  <filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
+<g transform="translate(56 56) scale(.78)">
 <path d="M92 342C135 414 285 402 397 298c29-27 34-59 14-82" fill="none" stroke="url(#o)" stroke-width="14" stroke-linecap="round"/>
 <path d="M82 220 389 132c23-7 33 4 22 26L292 370c-12 24-28 25-48 6l-51-49-34 25c-14 10-28 3-27-15l-1-63-49-29c-17-10-18-20 0-25Z" fill="url(#p)"/>
 <path d="M137 274 401 151 292 370c-12 24-28 25-48 6l-39-50Z" fill="url(#f)"/>
 <path d="M137 274 401 151 205 327" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
 <path d="M411 65c6 24 14 32 38 38-24 6-32 14-38 38-6-24-14-32-38-38 24-6 32-14 38-38Z" fill="#fff"/>
 <circle cx="411" cy="103" r="44" fill="#b779ff" opacity=".22" filter="url(#g)"/>
+</g>
 </svg>
