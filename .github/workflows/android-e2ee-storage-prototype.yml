@@ -23,8 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.13"
-          cache: npm
-          cache-dependency-path: android-e2ee-prototype/package-lock.json
       - name: Install pinned dependencies
         run: npm install
       - name: Validate Expo-compatible package versions
