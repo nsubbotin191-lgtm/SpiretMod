@@ -1,0 +1,87 @@
+name: Android E2EE storage prototype checks
+
+on:
+  pull_request:
+    paths:
+      - "android-e2ee-prototype/**"
+      - ".github/workflows/android-e2ee-storage-prototype.yml"
+  push:
+    branches:
+      - "spike/expo-android-e2ee-storage"
+    paths:
+      - "android-e2ee-prototype/**"
+      - ".github/workflows/android-e2ee-storage-prototype.yml"
+
+jobs:
+  config-and-bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-e2ee-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install pinned dependencies
+        run: npm install
+      - name: Validate Expo-compatible package versions
+        run: npx expo install --check
+      - name: Require pinned protocol SDK and SQLCipher
+        run: npm run check
+      - name: Bundle Android JavaScript
+        run: npx expo export --platform android
+
+  native-debug-apk:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    defaults:
+      run:
+        working-directory: android-e2ee-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install pinned dependencies
+        run: npm install
+      - name: Validate Expo-compatible package versions
+        run: npx expo install --check
+      - name: Generate native Android project with SQLCipher config
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Embed JavaScript bundle in debug APK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('android/app/build.gradle')
+          source = path.read_text()
+          marker = 'react {'
+          if marker not in source:
+              raise SystemExit('React Gradle configuration block not found')
+          source = source.replace(marker, marker + chr(10) + '    debuggableVariants = []', 1)
+          path.write_text(source)
+          if 'debuggableVariants = []' not in source:
+              raise SystemExit('Could not enable JS bundling for debug variant')
+          PY
+      - name: Build standalone native debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spiretmod-e2ee-storage-debug-apk
+          path: android-e2ee-prototype/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

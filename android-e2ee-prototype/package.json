@@ -1,0 +1,23 @@
+{
+  "name": "spiretmod-android-e2ee-storage-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "prebuild:android": "expo prebuild --platform android",
+    "check": "node -e \"const p=require('./package.json');const c=require('./app.json');if(p.dependencies['@open-e2ee/signal-protocol-sdk']!=='15.2.0'||c.expo.plugins.find(x=>Array.isArray(x)&&x[0]==='expo-sqlite')?.[1]?.useSQLCipher!==true)process.exit(1);console.log('Config gate passed: SDK pinned and SQLCipher required')\""
+  },
+  "dependencies": {
+    "@open-e2ee/signal-protocol-sdk": "15.2.0",
+    "expo": "~59.0.0",
+    "expo-secure-store": "~59.0.1",
+    "expo-sqlite": "~59.0.0",
+    "react": "19.3.0",
+    "react-native": "0.89.1"
+  }
+}
