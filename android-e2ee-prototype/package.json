@@ -10,7 +10,7 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "prebuild:android": "expo prebuild --platform android",
-    "check": "node --check App.js"
+    "check": "node -e \"const p=require('./package.json');const c=require('./app.json');if(p.dependencies['@open-e2ee/signal-protocol-sdk']!=='15.2.0'||c.expo.plugins.find(x=>Array.isArray(x)&&x[0]==='expo-sqlite')?.[1]?.useSQLCipher!==true)process.exit(1);console.log('Config gate passed: SDK pinned and SQLCipher required')\""
   },
   "dependencies": {
     "@open-e2ee/signal-protocol-sdk": "15.2.0",
