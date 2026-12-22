@@ -1,9 +1,14 @@
 (function(){
 'use strict';
 function e2eeEsc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function loadE2EETestLab(){
+ if(window.showE2EETestLab)return;
+ if(document.getElementById('spiretE2EETestLabScript'))return;
+ const script=document.createElement('script');script.id='spiretE2EETestLabScript';script.src='./assets/spiret-e2ee-test-lab.js';script.defer=true;document.head.appendChild(script);
+}
 async function showE2EESettings(){
  if(!currentUser)return toast('Сначала войди в аккаунт.');
- showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
+ showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="secondary-btn" onclick="loadE2EETestLab();setTimeout(()=>window.showE2EETestLab&&window.showE2EETestLab(),250)">Тестовая лаборатория</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
  try{
   const {data,error}=await supabaseClient.from('spiret_e2ee_key_backups').select('user_id,updated_at').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
@@ -38,6 +43,7 @@ async function restoreE2EERecovery(){
  }catch(error){if(btn){btn.disabled=false;btn.textContent='Восстановить';}toast(error.message||'Не удалось восстановить ключ.');}
 }
 window.showE2EESettings=showE2EESettings;
+window.loadE2EETestLab=loadE2EETestLab;
 window.showE2EESetup=showE2EESetup;
 window.createE2EERecovery=createE2EERecovery;
 window.showE2EERestore=showE2EERestore;
