@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#10091e">
 <meta name="spiret-build" content="2026-12-17-domcontentloaded-boot-fix-5">
 <meta name="description" content="SpiretMod — твоё пространство для общения.">
-<link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v5.svg">
-<link rel="apple-touch-icon" href="./assets/spiretmod-brand-v5.svg">
+<link rel="icon" type="image/svg+xml" href="./assets/spiretmod-brand-v6.svg">
+<link rel="apple-touch-icon" href="./assets/spiretmod-brand-v6.svg">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>SpiretMod</title>
 <style>
@@ -1609,7 +1609,7 @@ body{
 </head>
 <body class="neon-glass">
 
-<div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
+<div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v6.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
 <script>
 /* Startup watchdog: never leave users on an endless splash screen.
    If Supabase loaded, offer the login screen; otherwise offer a clean retry. */
@@ -1682,7 +1682,7 @@ body{
 </script>
 <div id="auth" style="display:none">
   <div class="auth-logo">
-    <img class="logo-mark brand-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="Логотип SpiretMod">
+    <img class="logo-mark brand-logo-image" src="./assets/spiretmod-brand-v6.svg" alt="Логотип SpiretMod">
     <h1>SpiretMod</h1>
     <p>OWN YOUR SPACE</p>
   </div>
@@ -1753,7 +1753,7 @@ body{
     </div>
     <header class="topbar home-neon-header">
       <div class="home-brand-wrap">
-        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v5.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
+        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v6.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
       <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button></div>
     </header>
@@ -1904,7 +1904,7 @@ body{
         <span class="chat-head-status" id="chatStatus">● В сети</span>
       </div>
     </div>
-    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn chat-personalization-icon-btn" type="button" aria-label="Оформление этого чата" onclick="showChatPersonalization()"><img src="./assets/icons/personalization.svg" alt="" /></button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
+    <button class="chat-rename-btn" id="chatRenameBtn" style="display:none" aria-label="Переименовать контакт" onclick="renameCurrentChat()">✎</button><button class="icon-btn chat-personalization-icon-btn" type="button" aria-label="Оформление этого чата" onclick="showChatPersonalization()"><img src="./assets/icons/channel-style.svg" alt="" /></button><button class="icon-btn" id="chatInfoBtn" onclick="showRoomSettings()">⋯</button>
   </div>
   <div class="messages" id="messages">
     <div class="message">Привет! Добро пожаловать в SpiretMod 💜</div>
@@ -5575,6 +5575,14 @@ function applySpiretChatWallpaper(){
 }
 document.addEventListener('DOMContentLoaded',applySpiretChatWallpaper);
 </script>
+
+<style id="spiret-brand-mark-v6-polish">
+/* Center the mark optically beside the wordmark; avoid the oversized boxed look. */
+#homePage .home-logo-line{gap:9px!important;align-items:center!important}
+#homePage .home-logo-mark.brand-logo-image{width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 0 7px rgba(193,139,255,.72)) drop-shadow(0 0 15px rgba(127,52,239,.5))!important}
+#homePage .home-neon-header .brand{letter-spacing:-1.6px!important}
+#chatScreen .chat-head .chat-personalization-icon-btn img{width:27px;height:27px;object-fit:contain}
+</style>
 </body>
 </html>
 
