@@ -3128,14 +3128,14 @@ async function loadConversations(){
    const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
-   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('');
   const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
   const renderedHtml=html||empty;
   window.__spiretChatListHtml=renderedHtml;
   $('chatList').innerHTML=renderedHtml;$('contactChatList').innerHTML=renderedHtml;
   const avatarValues=[...list.map(x=>x.conversations?.avatar_url),...Object.values(peerAvatarByChat)].filter(Boolean);
-  resolveMediaUrls(avatarValues).then(urls=>{if(!valid())return;document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';if(!url||el.querySelector('img'))return;const img=document.createElement('img');img.loading='eager';img.decoding='async';img.fetchPriority='high';img.alt='';img.src=url;el.replaceChildren(img);});}).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
+  resolveMediaUrls(avatarValues).then(urls=>{if(!valid())return;document.querySelectorAll('.home-neon-avatar[data-avatar-source]').forEach(el=>{const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';if(!url||el.querySelector('img'))return;const img=document.createElement('img');img.loading='eager';img.decoding='async';img.fetchPriority='high';img.alt='';img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};img.src=url;el.replaceChildren(img);});}).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
  }catch(e){console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');}
 }async function searchUsers(query){
  clearTimeout(searchTimer);const q=query.trim();if(q.length<2){$('userResults').innerHTML='<div class="chat-preview" style="padding:12px">Введи минимум 2 символа.</div>';return;}
@@ -5326,6 +5326,31 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
  }
  #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-name{font-size:15px!important}
  #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row .chat-preview{font-size:12px!important}
+}
+</style>
+
+<!-- SpiretMod chat alignment and avatar fallback v5 -->
+<style id="spiret-chat-align-avatar-fallback-v5">
+/* Align conversation content to the screen edge like the reference messenger. */
+#app #homePage #chatList.chat-list{
+ width:calc(100% + 34px)!important;max-width:none!important;
+ margin-left:-17px!important;margin-right:0!important;
+ padding:0 0 22px!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row,
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:nth-child(n),
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row.saved-messages-row{
+ width:100%!important;padding-left:9px!important;padding-right:15px!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar{
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar img{
+ position:static!important;display:block!important;max-width:100%!important;max-height:100%!important;
+ object-fit:cover!important;object-position:center!important;
+}
+@media(max-width:390px){
+ #app #homePage #chatList.chat-list{width:calc(100% + 26px)!important;margin-left:-13px!important}
 }
 </style>
 
