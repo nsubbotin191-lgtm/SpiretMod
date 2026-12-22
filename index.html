@@ -5354,6 +5354,35 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 }
 </style>
 
+<!-- SpiretMod chat list viewport bounds fix v6 -->
+<style id="spiret-chat-list-viewport-bounds-v6">
+/* Keep every row and avatar fully inside the viewport. */
+#app #homePage #chatList.chat-list{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin-left:0!important;margin-right:0!important;
+ padding-left:12px!important;padding-right:12px!important;
+ overflow-x:hidden!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row,
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:nth-child(n),
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row.saved-messages-row{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin-left:0!important;margin-right:0!important;
+ padding-left:10px!important;padding-right:12px!important;
+}
+#app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row > .home-neon-avatar{
+ flex-shrink:0!important;margin-left:0!important;
+}
+@media(max-width:390px){
+ #app #homePage #chatList.chat-list{width:100%!important;margin-left:0!important;padding-left:9px!important;padding-right:9px!important}
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row,
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row:nth-child(n),
+ #app #homePage #chatList.chat-list > .chat-row.chat-open.home-neon-chat-row.saved-messages-row{
+  width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:8px!important;padding-right:9px!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
