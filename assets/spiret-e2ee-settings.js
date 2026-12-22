@@ -3,7 +3,7 @@
 function e2eeEsc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function showE2EESettings(){
  if(!currentUser)return toast('Сначала войди в аккаунт.');
- showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
+ showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="secondary-btn" onclick="openSpiretE2EELab()">Тестовая лаборатория</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
  try{
   const {data,error}=await supabaseClient.from('spiret_e2ee_key_backups').select('user_id,updated_at').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
@@ -37,7 +37,21 @@ async function restoreE2EERecovery(){
   showModal('<h3>✓ Ключ восстановлен</h3><p class="chat-preview">Ключ расшифрован на этом устройстве и находится в памяти текущей вкладки. После закрытия вкладки потребуется снова восстановить его.</p><div class="modal-actions"><button class="primary-btn" onclick="closeModal()">Готово</button></div>');
  }catch(error){if(btn){btn.disabled=false;btn.textContent='Восстановить';}toast(error.message||'Не удалось восстановить ключ.');}
 }
+
+async function openSpiretE2EELab(){
+ if(typeof window.showE2EETestLab==='function')return window.showE2EETestLab();
+ try{
+  let script=document.getElementById('spiret-e2ee-test-lab-script');
+  if(!script){script=document.createElement('script');script.id='spiret-e2ee-test-lab-script';script.src='./assets/spiret-e2ee-test-lab.js';document.head.appendChild(script);}
+  if(script.dataset.loaded==='1')return window.showE2EETestLab();
+  await new Promise((resolve,reject)=>{script.addEventListener('load',resolve,{once:true});script.addEventListener('error',()=>reject(new Error('Не удалось загрузить тестовую лабораторию.')),{once:true});});
+  script.dataset.loaded='1';
+  if(typeof window.showE2EETestLab!=='function')throw new Error('Лаборатория загружена, но не инициализировалась.');
+  window.showE2EETestLab();
+ }catch(error){toast(error.message||'Не удалось открыть лабораторию.');}
+}
 window.showE2EESettings=showE2EESettings;
+window.openSpiretE2EELab=openSpiretE2EELab;
 window.showE2EESetup=showE2EESetup;
 window.createE2EERecovery=createE2EERecovery;
 window.showE2EERestore=showE2EERestore;
