@@ -6,7 +6,7 @@ function panel(body){
  root.showModal('<h3>🧪 E2EE — тестовая лаборатория</h3><p class="chat-preview">Два виртуальных участника на одном телефоне. Ключи существуют только в памяти этой вкладки и удаляются при закрытии.</p>'+body+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button></div>');
 }
 async function keyPair(){
- return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+ return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
 }
 async function derive(privateKey,publicKey){
  return crypto.subtle.deriveKey({name:'ECDH',public:publicKey},privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
