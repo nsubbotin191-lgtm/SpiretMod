@@ -1595,6 +1595,10 @@ body{
 .spiret-settings-row>span:last-child{flex:1;min-width:0}
 .spiret-settings-row small{display:inline-block;margin-top:3px;color:var(--muted,#aaa)}
 </style>
+<style id="spiret-profile-icon-alignment-v2">
+.profile-menu-row .spiret-custom-profile-icon{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;flex:0 0 28px!important;box-sizing:border-box!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;line-height:0!important}
+.profile-menu-row .spiret-custom-profile-icon img{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;object-fit:contain!important;display:block!important;margin:0!important;position:static!important;transform:none!important}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -1808,7 +1812,7 @@ body{
       </div>
     </div>
     <div class="profile-menu">
-      <button class="profile-menu-row spire-profile-entry" onclick="showPage(&quot;spirePage&quot;)"><span class="profile-menu-icon">💠</span><span>Spire — кошелёк</span><small>Валюта SPR</small><b>›</b></button>
+      <button class="profile-menu-row spire-profile-entry" onclick="showPage(&quot;spirePage&quot;)"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/spire-wallet.svg" alt="" /></span><span>Spire — кошелёк</span><small>Валюта SPR</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showProfileEditor()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/profile-edit.svg" alt="" /></span><span>Редактировать профиль</span><b>›</b></button>
       <button class="profile-menu-row" onclick="showSpiretProSettings()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/pro-settings.svg" alt="" /></span><span>PRO — настройки</span><small>Все возможности</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showPersonalizationHub()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/personalization.svg" alt="" /></span><span>Оформление</span><small>Фоны, темы, обои и снег</small><b>›</b></button>
@@ -1816,8 +1820,8 @@ body{
     <div class="profile-menu" style="margin-top:12px"><button class="profile-menu-row" onclick="showProfileFrames()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/my-frames.svg" alt="" /></span><span>Мои рамки</span><small>Коллекция и экипировка</small><b>›</b></button></div>
     <section id="profileFramesPanel" hidden style="padding:8px 18px 18px"><div class="section-title" style="padding-left:2px">Коллекция рамок</div><div id="profileFramesList"><div class="spire-empty">Загружаем коллекцию…</div></div></section>
     <div class="profile-menu profile-menu-secondary">
-      <button class="profile-menu-row" onclick="showNotificationSettings()"><span class="profile-menu-icon">♧</span><span>Уведомления</span><b>›</b></button>
-      <button class="profile-menu-row" onclick="showPrivacySettings()"><span class="profile-menu-icon">▣</span><span>Конфиденциальность</span><b>›</b></button>
+      <button class="profile-menu-row" onclick="showNotificationSettings()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/notifications.svg" alt="" /></span><span>Уведомления</span><b>›</b></button>
+      <button class="profile-menu-row" onclick="showPrivacySettings()"><span class="profile-menu-icon spiret-custom-profile-icon"><img src="assets/icons/privacy.svg" alt="" /></span><span>Конфиденциальность</span><b>›</b></button>
     </div>
     <div class="profile-pro-card" onclick="showSpiretPro()">
       <div class="profile-pro-icon">✦</div><div><small>ЭКСКЛЮЗИВНЫЙ СТАТУС</small><strong>SPIRET PRO</strong><span id="proEntrySubtitle">Премиум-возможности и оформление</span></div><b>›</b>
