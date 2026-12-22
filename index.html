@@ -1584,6 +1584,17 @@ body{
 }
 @keyframes spiretArcDrift{from{opacity:.55}to{opacity:1}}
 </style>
+<style id="spiret-app-icon-picker">
+.spire-appicon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.spire-appicon-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 10px 13px;border:1px solid rgba(190,145,255,.2);border-radius:20px;background:linear-gradient(145deg,rgba(42,25,65,.82),rgba(12,10,26,.92));color:#f7f1ff;min-width:0}
+.spire-appicon-card.is-selected{border-color:#b77aff;box-shadow:0 0 0 2px rgba(171,104,255,.18),0 0 22px rgba(151,74,255,.2)}
+.spire-appicon-art{display:block;width:min(100%,142px);aspect-ratio:1;border-radius:26px;overflow:hidden;filter:drop-shadow(0 8px 15px rgba(104,35,206,.24))}
+.spire-appicon-art svg{display:block;width:100%;height:100%}
+.spire-appicon-name{font-weight:700;font-size:15px}
+.spire-appicon-state{font-size:11px;color:#c69aff;min-height:14px}
+.spire-appicon-card.is-selected .spire-appicon-state:after{content:"✓ Выбрано"}
+@media(min-width:520px){.spire-appicon-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -1801,6 +1812,7 @@ body{
       <button class="profile-menu-row" onclick="showProfileEditor()"><span class="profile-menu-icon">♙</span><span>Редактировать профиль</span><b>›</b></button>
       <button class="profile-menu-row" onclick="showSpiretProSettings()"><span class="profile-menu-icon">♛</span><span>PRO — настройки</span><small>Все возможности</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showAppearanceSettings()"><span class="profile-menu-icon">☷</span><span>Оформление</span><small>Midnight Violet</small><b>›</b></button>
+      <button class="profile-menu-row" onclick="showAppIconSettings()"><span class="profile-menu-icon">✦</span><span>Иконка приложения</span><small>Космос · Стекло · Кристалл</small><b>›</b></button>
       <button class="profile-menu-row" onclick="showChatBackgroundSettings()"><span class="profile-menu-icon">▧</span><span>Фон чатов</span><small>Настроить</small><b>›</b></button>
       <button class="profile-menu-row profile-snow-row" onclick="toggleSpiretSnow()"><span class="profile-menu-icon">❄</span><span>Снег в приложении</span><span class="profile-switch" id="profileSnowSwitch"><i></i></span></button>
     </div>
@@ -1812,6 +1824,28 @@ body{
     </div>
     <div class="profile-pro-card" onclick="showSpiretPro()">
       <div class="profile-pro-icon">✦</div><div><small>ЭКСКЛЮЗИВНЫЙ СТАТУС</small><strong>SPIRET PRO</strong><span id="proEntrySubtitle">Премиум-возможности и оформление</span></div><b>›</b>
+    </div>
+  </section>
+
+  <section id="appIconPage" class="page" style="padding-bottom:110px">
+    <header class="topbar"><button class="icon-btn" onclick="showPage('profilePage')">←</button><div class="brand">Иконка<span>.</span></div><div style="width:43px"></div></header>
+    <div style="padding:8px 18px 22px">
+      <div style="font-size:14px;color:var(--muted,#aaa);line-height:1.5;margin:0 2px 18px">Выбери значок SpiretMod для главного экрана телефона. Изменение применяется к этому приложению.</div>
+      <div class="spire-appicon-grid">
+        <button type="button" class="spire-appicon-card" data-app-icon="crystal" onclick="applySpiretAppIcon('crystal')">
+          <span class="spire-appicon-art spire-appicon-crystal"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="crystalBg" x2="1" y2="1"><stop stop-color="#13052f"/><stop offset=".55" stop-color="#4e0ac0"/><stop offset="1" stop-color="#180b3d"/></linearGradient><linearGradient id="crystalPlane" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d8c6ff"/><stop offset="1" stop-color="#8f55ff"/></linearGradient></defs><rect x="3" y="3" width="114" height="114" rx="27" fill="url(#crystalBg)"/><path d="M22 48 92 25 72 92 56 73 38 86Z" fill="url(#crystalPlane)" stroke="#f4eaff" stroke-width="1.5"/><path d="m22 48 34 25 36-48M56 73l16 19 20-67" fill="none" stroke="#a77aff" stroke-width="1.4" opacity=".8"/><path d="m72 92-16-19 36-48" fill="#9b63ff" opacity=".55"/></svg></span>
+          <span class="spire-appicon-name">Кристалл</span><span class="spire-appicon-state"></span>
+        </button>
+        <button type="button" class="spire-appicon-card" data-app-icon="glass" onclick="applySpiretAppIcon('glass')">
+          <span class="spire-appicon-art spire-appicon-glass"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="glassBg" x2="1" y2="1"><stop stop-color="#eee0ff"/><stop offset=".3" stop-color="#21104c"/><stop offset=".72" stop-color="#392078"/><stop offset="1" stop-color="#c05cff"/></linearGradient><linearGradient id="glassPlane" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#eadcff"/><stop offset="1" stop-color="#9b64ff"/></linearGradient></defs><rect x="3" y="3" width="114" height="114" rx="27" fill="url(#glassBg)"/><path d="M17 49 91 24 72 94 55 73 35 86Z" fill="url(#glassPlane)" fill-opacity=".92" stroke="#fff" stroke-width="1.8"/><path d="m17 49 38 24 36-49M55 73l17 21 19-70" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><path d="M11 20Q25 2 49 7M70 111q28 8 42-19" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></svg></span>
+          <span class="spire-appicon-name">Стекло</span><span class="spire-appicon-state"></span>
+        </button>
+        <button type="button" class="spire-appicon-card" data-app-icon="cosmos" onclick="applySpiretAppIcon('cosmos')">
+          <span class="spire-appicon-art spire-appicon-cosmos"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="cosmosBg"><stop stop-color="#3e0a82"/><stop offset=".7" stop-color="#12052f"/><stop offset="1" stop-color="#070319"/></radialGradient><linearGradient id="cosmosPlane" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#d9c2ff"/><stop offset="1" stop-color="#9555ff"/></linearGradient></defs><rect x="3" y="3" width="114" height="114" rx="27" fill="url(#cosmosBg)"/><g fill="#e9d8ff"><circle cx="23" cy="24" r="1.2"/><circle cx="42" cy="15" r="1"/><circle cx="93" cy="25" r="1.5"/><circle cx="102" cy="48" r="1"/><circle cx="28" cy="88" r="1"/><path d="M91 13v13m-6.5-6.5h13" stroke="#fff" stroke-width="2"/></g><path d="M18 51 92 26 72 94 55 74 36 87Z" fill="url(#cosmosPlane)" stroke="#fff" stroke-width="1.4"/><path d="M8 104Q56 90 112 106" fill="none" stroke="#9e4dff" stroke-width="5" opacity=".8"/></svg></span>
+          <span class="spire-appicon-name">Космос</span><span class="spire-appicon-state"></span>
+        </button>
+      </div>
+      <div id="spireAppIconNotice" style="min-height:22px;margin-top:18px;text-align:center;color:var(--muted,#aaa);font-size:13px">Выбранная иконка сохранится на этом устройстве.</div>
     </div>
   </section>
 
@@ -5522,6 +5556,42 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 }
 </style>
 
+<script id="spiret-app-icon-picker-js">
+function showAppIconSettings(){
+  showPage('appIconPage');
+  refreshSpiretAppIconSelection();
+}
+function refreshSpiretAppIconSelection(){
+  let selected='default';
+  try{
+    if(window.FreeApp&&window.FreeApp.appIcon)selected=window.FreeApp.appIcon.get()||'default';
+    else selected=localStorage.getItem('spiret_app_icon_preview')||'default';
+  }catch(e){}
+  document.querySelectorAll('[data-app-icon]').forEach(card=>{
+    const active=card.getAttribute('data-app-icon')===selected;
+    card.classList.toggle('is-selected',active);
+  });
+  const note=document.getElementById('spireAppIconNotice');
+  if(note)note.textContent=selected==='default'?'Сейчас используется стандартная иконка SpiretMod.':'Сейчас выбрана иконка «'+({crystal:'Кристалл',glass:'Стекло',cosmos:'Космос'}[selected]||selected)+'».';
+}
+function applySpiretAppIcon(name){
+  const labels={crystal:'Кристалл',glass:'Стекло',cosmos:'Космос'};
+  const note=document.getElementById('spireAppIconNotice');
+  if(!labels[name])return;
+  if(!window.FreeApp||!window.FreeApp.appIcon){
+    if(note)note.textContent='Смена значка доступна после обновления Android-приложения.';
+    return;
+  }
+  let ok=false;
+  try{ok=window.FreeApp.appIcon.set(name);}catch(e){}
+  if(ok){
+    try{localStorage.setItem('spiret_app_icon_preview',name);}catch(e){}
+    refreshSpiretAppIconSelection();
+    if(note)note.textContent='Иконка «'+labels[name]+'» применена. Если лаунчер не обновил значок сразу, подожди несколько секунд.';
+    if(window.FreeApp.toast)window.FreeApp.toast('Иконка SpiretMod изменена');
+  }else if(note)note.textContent='Не удалось сменить иконку. Обнови SpiretMod до последней версии.';
+}
+</script>
 </body>
 </html>
 
