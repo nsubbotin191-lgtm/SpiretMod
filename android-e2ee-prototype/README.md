@@ -18,7 +18,7 @@ Official SDK documentation:
 - Node.js 22.13 or newer.
 - Native Android development build required. Expo Go is not supported for the SQLCipher store.
 
-The Expo dependency versions are initial compatibility pins. Before a device build, run `npx expo install --check` and `npx expo install expo-sqlite expo-secure-store expo-dev-client`; commit the resulting lockfile only after the native build and runtime check pass.
+The project pins Expo SDK 59, React Native 0.89, React 19.3, OpenE2EE 15.2.0, and the SDK-59-matched `expo-sqlite` / `expo-secure-store` packages. Install the native development client with `npx expo install expo-dev-client`, then run `npx expo install --check`. Commit the generated lockfile only after dependency validation and a native build pass.
 
 ## Install and build
 
