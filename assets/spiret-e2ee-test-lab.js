@@ -45,12 +45,31 @@ async function negative(mode){
   panel('<div class="chat-preview" style="padding:12px">✓ Ожидаемый отказ: '+(mode==='wrong'?'чужой ключ не расшифровал сообщение.':'изменённый шифротекст не прошёл проверку целостности.')+'<br><br>Это демонстрационный тест Web Crypto, не сертификация E2EE-протокола.</div><div class="modal-actions"><button class="primary-btn" onclick="spiretE2EELabReset()">Начать заново</button></div>');
  }
 }
+async function storageTest(){
+ if(!root.indexedDB)return panel('<div class="chat-preview" style="padding:12px">✕ IndexedDB недоступна в этом браузере.</div>');
+ const dbName='spiretmod-e2ee-lab-temp-'+Date.now();
+ try{
+  const db=await new Promise((resolve,reject)=>{
+   const req=indexedDB.open(dbName,1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('probe',{keyPath:'id'});
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  const marker='local-storage-test-'+crypto.getRandomValues(new Uint32Array(1))[0];
+  await new Promise((resolve,reject)=>{const tx=db.transaction('probe','readwrite');tx.objectStore('probe').put({id:'probe',value:marker});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  const read=await new Promise((resolve,reject)=>{const tx=db.transaction('probe','readonly');const req=tx.objectStore('probe').get('probe');req.onsuccess=()=>resolve(req.result&&req.result.value);req.onerror=()=>reject(req.error);});
+  db.close();
+  await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(dbName);req.onsuccess=resolve;req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Удаление временной базы заблокировано другой вкладкой.'));});
+  if(read!==marker)throw new Error('Проверка чтения вернула другое значение.');
+  panel('<div class="chat-preview" style="padding:12px">✓ IndexedDB: временная запись сохранена и прочитана.<br>✓ Временная база удалена после проверки.<br><br>Это проверяет обычное хранилище браузера. Шифрование базы (SQLCipher) и Android Keystore этим тестом не подтверждаются.</div>');
+ }catch(e){try{indexedDB.deleteDatabase(dbName);}catch(_){}panel('<div class="chat-preview" style="padding:12px">✕ Проверка IndexedDB не пройдена: '+esc(e.message||e)+'</div>');}
+}
 function reset(){alice=null;bob=null;last=null;open();}
 function open(){
- panel('<p class="chat-preview">Тест использует Web Crypto (ECDH P-256 + AES-256-GCM) только для демонстрации обмена между двумя независимыми виртуальными участниками. Он не подключается к реальным чатам, Supabase или резервным копиям.</p><div class="chat-preview" style="padding:12px">Статус: '+(alice&&bob?'Устройства созданы':'Устройства ещё не созданы')+'</div><div class="modal-actions"><button class="primary-btn" onclick="spiretE2EELabGenerate()">Создать Alice и Bob</button></div>');
+ panel('<p class="chat-preview">Два виртуальных участника на одном телефоне. Криптотест использует Web Crypto (ECDH P-256 + AES-256-GCM). Отдельно можно проверить обычное локальное хранилище браузера. Никаких реальных чатов, Supabase или резервных копий.</p><div class="chat-preview" style="padding:12px">Статус: '+(alice&&bob?'Устройства созданы':'Устройства ещё не созданы')+'</div><div class="modal-actions"><button class="primary-btn" onclick="spiretE2EELabGenerate()">Создать Alice и Bob</button><button class="secondary-btn" onclick="spiretE2EELabStorage()">Проверить хранилище</button></div>');
 }
 root.showE2EETestLab=open;
 root.spiretE2EELabGenerate=()=>generate().catch(e=>toast(e.message||String(e)));
+root.spiretE2EELabStorage=storageTest;
 root.spiretE2EELabSend=send;
 root.spiretE2EELabWrongKey=()=>negative('wrong');
 root.spiretE2EELabTamper=()=>negative('tamper');
