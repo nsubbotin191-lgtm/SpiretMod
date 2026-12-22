@@ -4,11 +4,11 @@ function e2eeEsc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 function loadE2EETestLab(){
  if(window.showE2EETestLab)return;
  if(document.getElementById('spiretE2EETestLabScript'))return;
- const script=document.createElement('script');script.id='spiretE2EETestLabScript';script.src='./assets/spiret-e2ee-test-lab.js';script.defer=true;document.head.appendChild(script);
+ const script=document.createElement('script');script.id='spiretE2EETestLabScript';script.src='./assets/spiret-e2ee-test-lab.js';script.onload=()=>window.showE2EETestLab&&window.showE2EETestLab();script.onerror=()=>toast('Не удалось загрузить тестовую лабораторию.');document.head.appendChild(script);
 }
 async function showE2EESettings(){
  if(!currentUser)return toast('Сначала войди в аккаунт.');
- showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="secondary-btn" onclick="loadE2EETestLab();setTimeout(()=>window.showE2EETestLab&&window.showE2EETestLab(),250)">Тестовая лаборатория</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
+ showModal('<h3>🔐 Защита переписок</h3><p class="chat-preview">Здесь можно создать или восстановить зашифрованную резервную копию ключа. Пароль восстановления не отправляется на сервер.</p><div id="e2eeVaultStatus" class="chat-preview" style="padding:12px">Проверяем состояние…</div><div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Закрыть</button><button class="secondary-btn" onclick="loadE2EETestLab()">Тестовая лаборатория</button><button class="primary-btn" onclick="showE2EESetup()">Настроить</button></div>');
  try{
   const {data,error}=await supabaseClient.from('spiret_e2ee_key_backups').select('user_id,updated_at').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
