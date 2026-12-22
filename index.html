@@ -744,7 +744,7 @@ body{background:#07050d}
 @media(prefers-reduced-motion:reduce){.pro-animated-emoji,.profile-avatar.pro-frame-rainbow:after{animation:none}}
 
 /* Reliable CSS snowfall for Android WebView */
-#spiretSnow{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+#spiretSnow{display:none;position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .spiret-snowflake{position:absolute;top:-18px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 5px rgba(220,205,255,.45);will-change:transform;animation-name:spiretSnowFall;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes spiretSnowFall{0%{transform:translate3d(0,-20px,0)}50%{transform:translate3d(24px,52vh,0)}100%{transform:translate3d(-12px,110vh,0)}}
 
@@ -1640,7 +1640,7 @@ body{
 (function(){
  function initSpiretSnow(){
   if(document.getElementById('spiretSnow'))return;
-  const layer=document.createElement('div');layer.id='spiretSnow';layer.setAttribute('aria-hidden','true');
+  const layer=document.createElement('div');layer.id='spiretSnow';layer.style.display='none';layer.setAttribute('aria-hidden','true');
   const count=Math.min(34,Math.max(22,Math.round(window.innerWidth/12)));
   for(let i=0;i<count;i++){
    const flake=document.createElement('i');flake.className='spiret-snowflake';
@@ -2848,12 +2848,12 @@ async function saveRoomSettings(){
 
 function getSpiretPreferences(){return readData('spiretmod_preferences_'+(currentUser?.id||'guest'),{});}
 function toggleSpiretSnow(){
- const prefs=getSpiretPreferences();prefs.snow=!prefs.snow;saveData('spiretmod_preferences_'+currentUser.id,prefs);
+ const prefs=getSpiretPreferences();prefs.snow=prefs.snow!==true;saveData('spiretmod_preferences_'+currentUser.id,prefs);
  const layer=$('spiretSnow');if(layer)layer.style.display=prefs.snow?'block':'none';
  const sw=$('profileSnowSwitch');if(sw)sw.classList.toggle('enabled',!!prefs.snow);
 }
 function applySpiretProfilePreferences(){
- const prefs=getSpiretPreferences();const enabled=prefs.snow!==false;
+ const prefs=getSpiretPreferences();const enabled=prefs.snow===true;
  const layer=$('spiretSnow');if(layer)layer.style.display=enabled?'block':'none';
  const sw=$('profileSnowSwitch');if(sw)sw.classList.toggle('enabled',enabled);
  const bg=prefs.chatBackground||'aurora';
@@ -3120,7 +3120,7 @@ async function loadConversations(){
    const c=item.conversations,saved=!!c.is_saved_messages,m=latest[c.id];
    const baseTitle=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
    const title=saved?'Избранное':((!c.is_channel&&!c.is_group)?chatDisplayName(c.id,baseTitle):baseTitle);
-   const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':'Начни общение 💜');
+   const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':(latest===window.__spiretInitialChatPaint?'Загружаем последнее сообщение…':'Начни общение 💜'));
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
    return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
@@ -3160,8 +3160,10 @@ async function loadConversations(){
    if(cb.is_saved_messages&&!ca.is_saved_messages)return 1;
    return new Date(b.joined_at||cb.created_at||0).getTime()-new Date(a.joined_at||ca.created_at||0).getTime();
   });
-  // Immediate first render: titles/previews may be basic, but the list is usable.
+  // First paint is deliberately lightweight; don't label existing chats as empty while details load.
+  window.__spiretInitialChatPaint=true;
   render(initialOrdered,{}, {},{}, {});
+  window.__spiretInitialChatPaint=false;
   if(!conversationRealtimeChannel||conversationRealtimeChannel.state==='closed'){
    conversationRealtimeChannel=supabaseClient.channel('conversation-list-'+viewerId)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
