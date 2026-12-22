@@ -19,7 +19,7 @@ async function generate(){
 async function send(){
  if(!alice||!bob)return toast('Сначала создай виртуальные устройства.');
  try{
-  const a=await derive(alice.privateKey,(await crypto.subtle.exportKey('jwk',bob.publicKey)).kty?bob.publicKey:bob.publicKey);
+  const a=await derive(alice.privateKey,bob.publicKey);
   const b=await derive(bob.privateKey,alice.publicKey);
   const text='Привет, Bob! Это тест E2EE от Alice.';
   const iv=crypto.getRandomValues(new Uint8Array(12));
