@@ -3096,12 +3096,15 @@ async function loadConversations(){
  const valid=()=>window.__spiretConversationLoadId===requestId&&currentUser?.id===viewerId;
  const home=$('chatList'),contacts=$('contactChatList');
  const cacheKey='spiret_chatlist_cache_'+viewerId;
- // Paint the last known list synchronously while the network refresh starts.
+ // Paint the last known list synchronously. Keep it on screen until fresh metadata
+ // is ready, otherwise the lightweight network result briefly replaces real names.
+ let hasUsableCache=false;
  try{
   const cached=localStorage.getItem(cacheKey);
   if(cached){
    const parsed=JSON.parse(cached);
    if(parsed&&typeof parsed.html==='string'&&Date.now()-Number(parsed.savedAt||0)<7*86400000){
+    hasUsableCache=true;
     window.__spiretChatListHtml=parsed.html;
     if(home)home.innerHTML=parsed.html;
     if(contacts)contacts.innerHTML=parsed.html;
@@ -3115,12 +3118,12 @@ async function loadConversations(){
   if(home)home.innerHTML=h;if(contacts)contacts.innerHTML=h;
  };
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
- const render=(ordered,latest,unread,peerNames,peerAvatarByChat)=>{
+ const render=(ordered,latest,unread,peerNames,peerAvatarByChat,isInitial=false)=>{
   const html=ordered.map(item=>{
    const c=item.conversations,saved=!!c.is_saved_messages,m=latest[c.id];
    const baseTitle=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
    const title=saved?'Избранное':((!c.is_channel&&!c.is_group)?chatDisplayName(c.id,baseTitle):baseTitle);
-   const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':(latest===window.__spiretInitialChatPaint?'Загружаем последнее сообщение…':'Начни общение 💜'));
+   const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':(isInitial?'Загружаем последнее сообщение…':'Начни общение 💜'));
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
    return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
@@ -3160,10 +3163,9 @@ async function loadConversations(){
    if(cb.is_saved_messages&&!ca.is_saved_messages)return 1;
    return new Date(b.joined_at||cb.created_at||0).getTime()-new Date(a.joined_at||ca.created_at||0).getTime();
   });
-  // First paint is deliberately lightweight; don't label existing chats as empty while details load.
-  window.__spiretInitialChatPaint=true;
-  render(initialOrdered,{}, {},{}, {});
-  window.__spiretInitialChatPaint=false;
+  // If a cached list is already visible, don't replace real names/previews with
+  // temporary placeholders. On a cold start, show a lightweight skeleton row state.
+  if(!hasUsableCache)render(initialOrdered,{}, {},{}, {},true);
   if(!conversationRealtimeChannel||conversationRealtimeChannel.state==='closed'){
    conversationRealtimeChannel=supabaseClient.channel('conversation-list-'+viewerId)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
