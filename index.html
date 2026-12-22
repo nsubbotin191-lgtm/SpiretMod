@@ -3194,17 +3194,9 @@ async function loadConversations(){
    if(!latest[m.conversation_id])latest[m.conversation_id]=m;
    if(m.sender_id!==viewerId&&new Date(m.created_at).getTime()>new Date(readMap[m.conversation_id]||'1970-01-01T00:00:00.000Z').getTime())unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;
   });
-  const ordered=[...list].sort((a,b)=>{
-   const ca=a.conversations,cb=b.conversations;
-   if(ca.is_saved_messages&&!cb.is_saved_messages)return -1;
-   if(cb.is_saved_messages&&!ca.is_saved_messages)return 1;
-   const ma=latest[ca.id],mb=latest[cb.id];
-   const ua=!!(ma&&ma.sender_id!==viewerId&&activeConversationId!==ca.id);
-   const ub=!!(mb&&mb.sender_id!==viewerId&&activeConversationId!==cb.id);
-   if(ua!==ub)return ua?-1:1;
-   return new Date(mb?.created_at||cb.created_at||0).getTime()-new Date(ma?.created_at||ca.created_at||0).getTime();
-  });
-  render(ordered,latest,unread,peerNames,peerAvatarByChat);
+  // Keep the exact order used for the instant first paint. Re-sorting after
+  // previews arrive made rows jump; the next refresh can apply a new stable order.
+  render(initialOrdered,latest,unread,peerNames,peerAvatarByChat);
  }catch(e){console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');}
 }
 async function searchUsers(query){
