@@ -1606,6 +1606,23 @@ body{
 #chatScreen .chat-head .chat-personalization-icon-btn{display:grid;place-items:center}
 #chatScreen .chat-head .chat-personalization-icon-btn img{display:block;width:25px;height:25px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(177,111,255,.55))}
 </style>
+
+<style id="spiret-compact-glass-header">
+#homePage .home-glass-header{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:calc(100% - 32px);min-height:62px;margin:12px 16px 18px;padding:8px 9px!important;border:1px solid rgba(205,160,255,.48);border-radius:28px;background:linear-gradient(112deg,rgba(49,31,76,.78),rgba(21,15,39,.76) 48%,rgba(59,29,91,.68));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(176,112,255,.14),0 8px 28px rgba(0,0,0,.26),0 0 22px rgba(145,66,255,.2);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+#homePage .home-glass-header:after{display:none!important}
+#homePage .home-glass-brand{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:0}
+#homePage .home-glass-logo{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid rgba(207,157,255,.68);background:radial-gradient(circle at 30% 20%,rgba(183,112,255,.45),rgba(38,18,68,.88) 72%);box-shadow:0 0 12px rgba(150,75,255,.42),inset 0 1px rgba(255,255,255,.28);overflow:hidden}
+#homePage .home-glass-logo img{display:block;width:27px;height:27px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(174,100,255,.8))}
+#homePage .home-glass-brand .brand{font-size:19px!important;letter-spacing:-.9px;white-space:nowrap;line-height:1}
+#homePage .home-glass-search{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:1 1 80px;min-width:0;height:40px;padding:0 10px;border:1px solid rgba(207,178,239,.26);border-radius:22px;background:linear-gradient(120deg,rgba(89,69,117,.48),rgba(46,34,67,.64));box-shadow:inset 0 1px rgba(255,255,255,.12),0 2px 9px rgba(0,0,0,.16);color:#e9e0f4;font-size:12px;white-space:nowrap;overflow:hidden}
+#homePage .home-glass-search-icon{font-size:21px;line-height:1;color:#e9dcff}
+#homePage .home-glass-action{display:grid;place-items:center;flex:0 0 38px;width:38px;height:40px;padding:0;border:1px solid rgba(207,178,239,.2);border-radius:15px;background:linear-gradient(145deg,rgba(81,62,107,.55),rgba(31,23,48,.78));color:#fff;font-size:25px;line-height:1;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+#homePage .home-glass-header .home-pro-button{flex:0 0 60px;min-width:60px;min-height:40px;height:40px;padding:0 8px!important;border-radius:22px!important;border:1px solid rgba(217,160,255,.72)!important;background:linear-gradient(145deg,#a13cf0,#6d25d4 58%,#4921a7)!important;box-shadow:inset 0 1px rgba(255,255,255,.34),0 0 14px rgba(153,64,255,.48)!important;animation:none!important}
+#homePage .home-glass-header .home-pro-button span{font-size:13px!important;letter-spacing:.2px}
+#homePage .spiret-ios-title{padding-top:2px!important}
+@media(max-width:370px){#homePage .home-glass-header{gap:6px;padding:7px!important}#homePage .home-glass-brand{gap:5px}#homePage .home-glass-brand .brand{font-size:17px!important}#homePage .home-glass-logo{width:30px;height:30px;flex-basis:30px}#homePage .home-glass-logo img{width:24px;height:24px}#homePage .home-glass-search{flex-basis:64px;padding:0 7px;font-size:11px}#homePage .home-glass-action{flex-basis:34px;width:34px;height:38px}#homePage .home-glass-header .home-pro-button{flex-basis:54px;min-width:54px;height:38px;min-height:38px}}
+@media(prefers-reduced-motion:reduce){#homePage .home-glass-header *{animation:none!important}}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -1751,11 +1768,14 @@ body{
       <div class="new-year-event-actions"><button class="primary-btn" id="newYearClaimButton" type="button" onclick="claimNewYearGift()">🎁 Забрать подарок · 227 SPR</button><button class="new-year-dismiss" type="button" onclick="dismissNewYearBanner()" aria-label="Скрыть баннер">×</button></div>
       <div class="new-year-event-status" id="newYearEventStatus"></div>
     </div>
-    <header class="topbar home-neon-header">
-      <div class="home-brand-wrap">
-        <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v7.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
+    <header class="topbar home-neon-header home-glass-header">
+      <div class="home-glass-brand">
+        <span class="home-glass-logo"><img class="brand-logo-image" src="./assets/spiretmod-brand-v7.svg" alt=""></span>
+        <div class="brand">Spiret<span>Mod</span></div>
       </div>
-      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button></div>
+      <button class="home-glass-search" type="button" aria-label="Поиск по чатам" onclick="document.getElementById('searchInput')?.focus()"><span class="home-glass-search-icon">⌕</span><span>Поиск...</span></button>
+      <button class="home-glass-action" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button>
+      <button class="home-pro-button" type="button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button>
     </header>
 
 
