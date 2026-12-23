@@ -1668,6 +1668,42 @@ body{
  #homePage .home-neon-header.home-glass-header{width:calc(100% - 24px)!important;margin:15px 12px 19px!important;gap:6px!important}
 }
 </style>
+<style id="spiret-glass-header-layout-fix">
+#homePage .home-neon-header.home-glass-header{
+ width:calc(100% - 34px)!important;
+ margin:18px 17px 8px!important;
+ min-height:60px!important;
+ padding:7px 9px!important;
+ gap:8px!important;
+ justify-content:space-between!important;
+}
+#homePage .home-glass-brand{flex:0 1 auto!important;min-width:0!important;gap:6px!important}
+#homePage .home-glass-logo{width:32px!important;height:32px!important;flex:0 0 32px!important}
+#homePage .home-glass-logo img{width:25px!important;height:25px!important}
+#homePage .home-glass-brand .brand{font-size:clamp(16px,4.7vw,19px)!important;letter-spacing:-.8px!important;white-space:nowrap!important}
+#homePage .home-glass-search{
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ height:38px!important;padding:0 9px!important;gap:6px!important;
+ overflow:hidden!important;white-space:nowrap!important;
+}
+#homePage .home-glass-search-icon{flex:0 0 auto!important;font-size:19px!important}
+#homePage .home-glass-search>span:last-child{
+ display:block!important;min-width:0!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important
+}
+#homePage .home-glass-header .home-pro-button{
+ flex:0 0 66px!important;width:66px!important;min-width:66px!important;
+ height:38px!important;min-height:38px!important;padding:0 7px!important
+}
+#homePage .spiret-ios-title{padding-top:2px!important;padding-bottom:8px!important;margin-top:0!important}
+@media(max-width:370px){
+ #homePage .home-neon-header.home-glass-header{width:calc(100% - 24px)!important;margin:15px 12px 7px!important;gap:6px!important}
+ #homePage .home-glass-brand .brand{font-size:16px!important}
+ #homePage .home-glass-logo{width:29px!important;height:29px!important;flex-basis:29px!important}
+ #homePage .home-glass-search{padding:0 7px!important}
+ #homePage .home-glass-header .home-pro-button{flex-basis:58px!important;width:58px!important;min-width:58px!important}
+}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -1819,7 +1855,6 @@ body{
         <div class="brand">Spiret<span>Mod</span></div>
       </div>
       <button class="home-glass-search" type="button" aria-label="Поиск по чатам" onclick="document.getElementById('searchInput')?.focus()"><span class="home-glass-search-icon">⌕</span><span>Поиск...</span></button>
-      <button class="home-glass-action" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button>
       <button class="home-pro-button" type="button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button>
     </header>
 
