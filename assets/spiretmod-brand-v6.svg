@@ -1,16 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="p" x1="120" y1="100" x2="380" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".62" stop-color="#f0e7ff"/><stop offset="1" stop-color="#cba6ff"/></linearGradient>
- <linearGradient id="f" x1="180" y1="180" x2="360" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#d8b0ff"/><stop offset="1" stop-color="#7138d0"/></linearGradient>
- <linearGradient id="o" x1="70" y1="370" x2="440" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#7540d8"/><stop offset=".5" stop-color="#d6a5ff"/><stop offset="1" stop-color="#8a50e8"/></linearGradient>
- <filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+ <linearGradient id="plane" x1="120" y1="110" x2="380" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".58" stop-color="#f0e5ff"/><stop offset="1" stop-color="#c59aff"/></linearGradient>
+ <linearGradient id="fold" x1="190" y1="210" x2="350" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#c995ff"/><stop offset="1" stop-color="#7134ce"/></linearGradient>
+ <filter id="soft" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="7"/></filter>
 </defs>
-<g transform="translate(56 56) scale(.78)">
-<path d="M92 342C135 414 285 402 397 298c29-27 34-59 14-82" fill="none" stroke="url(#o)" stroke-width="14" stroke-linecap="round"/>
-<path d="M82 220 389 132c23-7 33 4 22 26L292 370c-12 24-28 25-48 6l-51-49-34 25c-14 10-28 3-27-15l-1-63-49-29c-17-10-18-20 0-25Z" fill="url(#p)"/>
-<path d="M137 274 401 151 292 370c-12 24-28 25-48 6l-39-50Z" fill="url(#f)"/>
-<path d="M137 274 401 151 205 327" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
-<path d="M411 65c6 24 14 32 38 38-24 6-32 14-38 38-6-24-14-32-38-38 24-6 32-14 38-38Z" fill="#fff"/>
-<circle cx="411" cy="103" r="44" fill="#b779ff" opacity=".22" filter="url(#g)"/>
-</g>
+<path d="M92 235 393 145c22-7 32 4 21 25L292 373c-12 22-27 24-45 6l-55-53-37 28c-13 9-25 2-25-14l-2-67-40-25c-17-10-15-23 4-29Z" fill="#a96cff" opacity=".32" filter="url(#soft)"/>
+<path d="M92 235 393 145c22-7 32 4 21 25L292 373c-12 22-27 24-45 6l-55-53-37 28c-13 9-25 2-25-14l-2-67-40-25c-17-10-15-23 4-29Z" fill="url(#plane)"/>
+<path d="m153 273 261-120-122 220c-12 22-27 24-45 6l-55-53Z" fill="url(#fold)"/>
+<path d="m153 273 261-120-216 174" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5" stroke-linejoin="round"/>
+<path d="m153 273 37 53-2-55 226-118" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>
 </svg>
