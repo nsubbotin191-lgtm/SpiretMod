@@ -2687,7 +2687,7 @@ function paintSpiretAvatar(el,url,raw){
   try{
    const next=raw?.startsWith('spiret-media:')?await refreshSpiretAvatarUrl(raw):url;
    if(!el.isConnected||el.getAttribute('data-avatar-source')!==raw)return;
-   img.src=next+(next.includes('?')?'&':'?')+'spiret_retry='+Date.now();
+   img.src=raw?.startsWith('spiret-media:')?next:next+(next.includes('?')?'&':'?')+'spiret_retry='+Date.now();
   }catch(error){
    if(retries<3)setTimeout(retry,Math.min(700*retries,1800));
    else console.warn('[SpiretMod] avatar retry failed:',raw,error);
@@ -3429,8 +3429,23 @@ async function loadConversations(){
    return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('')||empty;
   if(!valid())return;
+  // Keep images that have already loaded when metadata refreshes rebuilds the rows.
+  const loadedAvatars=new Map();
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source] img').forEach(img=>{
+    const avatar=img.closest('.home-neon-avatar'),row=img.closest('.home-neon-chat-row');
+    if(avatar&&row&&img.complete&&img.naturalWidth>0)loadedAvatars.set(row.getAttribute('data-chat-id')+'|'+avatar.getAttribute('data-avatar-source'),img.currentSrc||img.src);
+   });
+  });
   window.__spiretChatListHtml=html;
   if(home)home.innerHTML=html;if(contacts)contacts.innerHTML=html;
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source]').forEach(avatar=>{
+    const row=avatar.closest('.home-neon-chat-row'),raw=avatar.getAttribute('data-avatar-source');
+    const src=loadedAvatars.get(row.getAttribute('data-chat-id')+'|'+raw);
+    if(src){const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';img.dataset.avatarSource=raw;img.src=src;avatar.replaceChildren(img);}
+   });
+  });
   try{localStorage.setItem(cacheKey,JSON.stringify({html,savedAt:Date.now()}));}catch(e){}
   applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')])
    .catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
