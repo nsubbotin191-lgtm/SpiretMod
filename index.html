@@ -2750,7 +2750,7 @@ async function createRoomNow(channel){
    const {error:avatarError}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:id,p_title:title,p_description:description,p_avatar_url:avatar});
    if(avatarError)throw avatarError;
   }
-  selectedUsers.clear();closeModal();await loadConversations();await loadChannels();await openChat(id,title);
+  selectedUsers.clear();closeModal();await loadConversations();await openChat(id,title);
   toast(channel?'Канал создан':'Группа создана — можно приглашать участников');
  }catch(e){if(submit)submit.disabled=false;toast('Не удалось создать: '+(e.message||e));}
 }
@@ -2859,7 +2859,7 @@ async function joinRoomFromInvite(token){
 async function saveRoomSettings(){
  try{let avatar=activeRoom.avatar_url||null;const file=$('roomAvatarFile').files[0];if(file)avatar=await uploadMedia(file,'rooms');
  const {error}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:activeConversationId,p_title:$('editRoomTitle').value.trim(),p_description:$('editRoomDescription').value.trim(),p_avatar_url:avatar});
- if(error)throw error;closeModal();await loadConversations();await loadChannels();await openChat(activeConversationId,activeRoom.title);toast('Изменения сохранены');
+ if(error)throw error;closeModal();await loadConversations();await openChat(activeConversationId,activeRoom.title);toast('Изменения сохранены');
  }catch(e){toast('Не удалось сохранить: '+e.message);}
 }
 
@@ -3712,7 +3712,7 @@ async function sendMessage(){
 }
 
 document.addEventListener('click', function(event) {
-  const channelButton=event.target.closest('.channel-open'); if(channelButton){(async()=>{const {error}=await supabaseClient.rpc('join_spiret_channel',{p_conversation_id:channelButton.dataset.id});if(error){toast('Не удалось подписаться: '+error.message);return;}await loadConversations();await loadChannels();await openChat(channelButton.dataset.id,channelButton.dataset.title);})();return;}
+  const channelButton=event.target.closest('.channel-open'); if(channelButton){(async()=>{const {error}=await supabaseClient.rpc('join_spiret_channel',{p_conversation_id:channelButton.dataset.id});if(error){toast('Не удалось подписаться: '+error.message);return;}await loadConversations();await openChat(channelButton.dataset.id,channelButton.dataset.title);})();return;}
   const selectButton=event.target.closest('.select-user-btn'); if(selectButton){const id=selectButton.dataset.userId;if(selectedUsers.has(id)){selectedUsers.delete(id);selectButton.textContent='В группу';}else{selectedUsers.set(id,true);selectButton.textContent='✓ Выбран';}return;}
   const favoriteOpen=event.target.closest('[data-favorite-open]');if(favoriteOpen){event.preventDefault();startDirectChat(favoriteOpen.dataset.favoriteOpen);return;}
   const directButton = event.target.closest('.direct-chat-btn');
