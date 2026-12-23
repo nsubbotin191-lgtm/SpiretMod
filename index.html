@@ -2642,27 +2642,6 @@ async function applySpiretAvatarUrls(nodes){
   img.src=url;el.replaceChildren(img);
  });
 }
-async function resolveMediaUrls(values){
- const result=new Map(),paths=[...new Set((values||[]).filter(v=>typeof v==='string'&&v.startsWith('spiret-media:')).map(v=>v.slice('spiret-media:'.length)))];
- const now=Date.now(),missing=[];
- (values||[]).forEach(v=>{if(v&&!v.startsWith('spiret-media:'))result.set(v,v);});
- paths.forEach(path=>{const cached=mediaSignedUrlCache.get(path);if(cached&&cached.expiresAt>now)result.set('spiret-media:'+path,cached.url);else missing.push(path);});
- if(missing.length){
-  const signedResult=await retrySupabaseRead(
-   ()=>supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600),
-   'ссылки на аватары и баннеры', 4
-  );
-  const {data,error}=signedResult;
-  if(error)throw new Error('Не удалось получить ссылки на изображения: '+(error.message||error));
-  (data||[]).forEach(item=>{
-   if(item.path&&item.signedUrl){
-    mediaSignedUrlCache.set(item.path,{url:item.signedUrl,expiresAt:now+50*60*1000});
-    result.set('spiret-media:'+item.path,item.signedUrl);
-   }
-  });
- }
- return result;
-}
 async function resolveMediaUrl(value){
  if(!value)return '';
  if(!value.startsWith('spiret-media:'))return value;
