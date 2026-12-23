@@ -1782,6 +1782,60 @@ body{
  #homePage .home-neon-header.home-glass-header{margin-top:18px!important}
 }
 </style>
+<style id="spiret-channel-editor-modern">
+#modalBackdrop:has(.channel-editor){padding:0!important;align-items:stretch!important;background:rgba(5,3,12,.82)!important;backdrop-filter:blur(16px)!important}
+#modalCard:has(.channel-editor){width:100%!important;max-width:560px!important;max-height:100dvh!important;height:100dvh!important;overflow-y:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% -10%,rgba(139,76,230,.28),transparent 44%),linear-gradient(180deg,#171026 0%,#0d0916 65%)!important;box-shadow:none!important;scrollbar-width:none}
+#modalCard:has(.channel-editor)::-webkit-scrollbar{display:none}
+.channel-editor{min-height:100%;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));color:#fbf8ff}
+.channel-editor-top{display:flex;align-items:center;gap:12px;height:42px}
+.channel-back{width:40px;height:40px;border:1px solid rgba(208,177,255,.16);border-radius:14px;background:rgba(255,255,255,.055);font-size:28px;line-height:1;color:#fff}
+.channel-editor-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#c49aff}
+.channel-editor-step{margin-left:auto;font-size:10px;color:#82768f;letter-spacing:1px}
+.channel-editor-hero{position:relative;text-align:center;padding:35px 0 25px;overflow:hidden}
+.channel-cover-glow{position:absolute;width:250px;height:160px;left:50%;top:-55px;transform:translateX(-50%);background:radial-gradient(ellipse,#8d42ef55,transparent 70%);pointer-events:none}
+.channel-avatar-edit{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:0 auto 19px;border-radius:36px;padding:3px;background:linear-gradient(145deg,#e1baff,#8b43ed 55%,#482174);box-shadow:0 12px 38px #8a40ef45;cursor:pointer}
+.channel-avatar-edit>img,.channel-avatar-edit>span:first-child{width:100%;height:100%;border-radius:33px;object-fit:cover}
+.channel-avatar-edit>span:first-child{display:grid;place-items:center;background:linear-gradient(145deg,#52327d,#21152f);font-size:38px;font-weight:800}
+.channel-avatar-camera{position:absolute;right:-5px;bottom:-5px;width:35px;height:35px;border:3px solid #171026;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#d2a4ff,#813ce8);font-size:21px;font-weight:700;box-shadow:0 5px 18px #8e42ed88}
+.channel-editor-hero h2{margin:0;font-size:25px;letter-spacing:-.8px;font-weight:800}
+.channel-editor-hero p{margin:8px 0 15px;color:#a99db9;font-size:12px;line-height:1.5}
+.channel-member-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid rgba(202,167,255,.15);border-radius:999px;background:rgba(255,255,255,.045);font-size:11px;color:#b9adc9}
+.channel-member-pill b{color:#f6edff;font-size:12px}
+.channel-member-dot{width:7px;height:7px;border-radius:50%;background:#a96aff;box-shadow:0 0 10px #a96aff}
+.channel-editor-section{margin:0 0 13px;padding:18px;border:1px solid rgba(203,166,255,.13);border-radius:23px;background:linear-gradient(145deg,rgba(35,25,53,.88),rgba(20,14,31,.94));box-shadow:0 12px 28px #0002,inset 0 1px #ffffff08}
+.channel-section-heading{display:flex;align-items:center;gap:11px;margin-bottom:19px}
+.channel-section-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#a76aff35,#7734d322);color:#d8b8ff;font-size:18px}
+.channel-section-heading b,.channel-upload-copy b{display:block;font-size:13px;font-weight:750}
+.channel-section-heading small,.channel-upload-copy small{display:block;margin-top:4px;color:#9588a8;font-size:10px;line-height:1.4}
+.channel-field-label{display:block;margin:0 0 8px;color:#c7bad7;font-size:11px;font-weight:650}
+.channel-field-input{display:block;width:100%;height:49px;margin:0 0 16px;padding:0 14px;border:1px solid rgba(192,155,240,.19);border-radius:14px;background:rgba(8,6,15,.72);color:#fff;font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.channel-field-input:focus{border-color:#ad75ff;box-shadow:0 0 0 3px #9b5cff20}
+.channel-description-head{display:flex;justify-content:space-between;align-items:center}
+.channel-description-head>span{font-size:10px;color:#82768f}
+.channel-description-input{height:auto;min-height:96px;resize:vertical;padding:13px 14px;line-height:1.5;margin-bottom:0}
+.channel-photo-section{margin-bottom:13px}
+.channel-photo-section .channel-section-heading{margin-bottom:14px}
+.channel-file-input{display:none!important}
+.channel-upload-tile{display:flex;align-items:center;gap:12px;padding:11px;border:1px dashed rgba(183,125,255,.45);border-radius:17px;background:rgba(151,86,255,.055);cursor:pointer}
+.channel-upload-preview{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;overflow:hidden;border-radius:15px;background:#302044;color:#d9bdff;font-size:21px;font-weight:700}
+.channel-upload-preview img{width:100%;height:100%;object-fit:cover}
+.channel-upload-copy{flex:1;min-width:0}
+.channel-upload-arrow{width:31px;height:31px;display:grid;place-items:center;border-radius:11px;background:#a65dff20;color:#d7b4ff;font-size:17px}
+.channel-invite-action{width:100%;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid rgba(203,166,255,.13);border-radius:17px;background:rgba(255,255,255,.035);text-align:left;color:#fff}
+.channel-invite-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#a66cff20;color:#d7b4ff;font-size:19px}
+.channel-invite-action>span:nth-child(2){flex:1}
+.channel-invite-action b{display:block;font-size:12px}
+.channel-invite-action small{display:block;margin-top:4px;color:#9488a5;font-size:10px}
+.channel-chevron{font-size:24px;color:#9488a5}
+.channel-editor-actions{position:sticky;bottom:0;display:flex;gap:10px;padding:17px 0 calc(4px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(13,9,22,.96) 24%);z-index:2}
+.channel-cancel,.channel-save{height:54px;border-radius:17px;font-size:12px;font-weight:750}
+.channel-cancel{flex:0 0 34%;border:1px solid rgba(203,166,255,.16);background:rgba(255,255,255,.045);color:#e4d9f0}
+.channel-save{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d3a5ff55;background:linear-gradient(110deg,#7734e6,#a65bff 55%,#c18aff);color:white;box-shadow:0 8px 27px #8a42ef55,inset 0 1px #ffffff50}
+.channel-save b{font-size:18px}
+.channel-save:disabled{opacity:.65}
+@media(min-width:650px){#modalBackdrop:has(.channel-editor){align-items:center!important;padding:24px!important}#modalCard:has(.channel-editor){height:min(900px,92dvh)!important;max-height:92dvh!important;border:1px solid rgba(203,166,255,.2)!important;border-radius:28px!important;box-shadow:0 25px 90px #0009!important}.channel-editor{padding:24px 28px 20px}}
+@media(max-width:370px){.channel-editor{padding-left:16px;padding-right:16px}.channel-editor-hero{padding-top:27px}.channel-editor-hero h2{font-size:22px}.channel-editor-section{padding:15px}}
+</style>
 </head>
 <body class="neon-glass">
 
@@ -2655,30 +2709,82 @@ function getCachedSpiretMediaUrl(value){
  const item=mediaSignedUrlCache.get(value.slice('spiret-media:'.length));
  return item&&item.expiresAt>Date.now()?item.url:'';
 }
-function paintSpiretAvatar(el,url){
- if(!el||!url||el.querySelector('img'))return;
+const spiretAvatarRefreshes=new Map();
+async function refreshSpiretAvatarUrl(value){
+ if(!value||!value.startsWith('spiret-media:'))return value||'';
+ const path=value.slice('spiret-media:'.length);
+ if(spiretAvatarRefreshes.has(path))return spiretAvatarRefreshes.get(path);
+ const task=(async()=>{
+  const result=await retrySupabaseRead(
+   ()=>supabaseClient.storage.from('spiret-media').createSignedUrls([path],3600),
+   'повторная ссылка на аватар',2,1800
+  );
+  const item=result.data?.[0],url=item?.signedUrl||item?.signedURL||'';
+  if(!url)throw new Error(item?.error?.message||item?.error||'Storage не вернул ссылку');
+  mediaSignedUrlCache.set(path,{url,expiresAt:Date.now()+55*60*1000});persistSpiretMediaCache();
+  return url;
+ })().finally(()=>spiretAvatarRefreshes.delete(path));
+ spiretAvatarRefreshes.set(path,task);
+ return task;
+}
+function paintSpiretAvatar(el,url,raw){
+ if(!el||!url)return;
+ const existing=el.querySelector('img');
+ if(existing&&existing.dataset.avatarSource===raw)return;
  const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';
- img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
+ img.dataset.avatarSource=raw||'';
+ let retries=0,settled=false;
+ const retry=async()=>{
+  if(settled||!el.isConnected||el.getAttribute('data-avatar-source')!==raw)return;
+  if(retries>=3){img.classList.add('avatar-load-failed');return;}
+  retries++;
+  try{
+   const next=raw?.startsWith('spiret-media:')?await refreshSpiretAvatarUrl(raw):url;
+   if(!el.isConnected||el.getAttribute('data-avatar-source')!==raw)return;
+   img.src=raw?.startsWith('spiret-media:')?next:next+(next.includes('?')?'&':'?')+'spiret_retry='+Date.now();
+  }catch(error){
+   if(retries<3)setTimeout(retry,Math.min(700*retries,1800));
+   else console.warn('[SpiretMod] avatar retry failed:',raw,error);
+  }
+ };
+ img.onload=()=>{settled=true;img.classList.remove('avatar-load-failed');};
+ img.onerror=()=>{if(retries<3)setTimeout(retry,250*retries);else img.classList.add('avatar-load-failed');};
  img.src=url;el.replaceChildren(img);
 }
 async function applySpiretAvatarUrls(nodes){
- const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
+ const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&(!el.querySelector('img')||el.querySelector('img').dataset.avatarSource!==el.getAttribute('data-avatar-source')));
  if(!pending.length)return;
- // Paint browser URLs and still-valid local signed URLs synchronously. A slow
- // Storage signing request must never hold already-known avatars behind a batch.
+ // Paint direct URLs and valid cached URLs before any network request.
  const unresolved=[];
  pending.forEach(el=>{
   const raw=el.getAttribute('data-avatar-source'),cached=getCachedSpiretMediaUrl(raw);
-  if(cached)paintSpiretAvatar(el,cached);else unresolved.push(el);
+  if(cached)paintSpiretAvatar(el,cached,raw);else if(!raw.startsWith('spiret-media:'))paintSpiretAvatar(el,raw,raw);else unresolved.push(el);
  });
  if(!unresolved.length)return;
  try{
   const urls=await resolveMediaUrls(unresolved.map(el=>el.getAttribute('data-avatar-source')));
+  const failed=[];
   unresolved.forEach(el=>{
    const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
-   if(url)paintSpiretAvatar(el,url);
+   if(url&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);
+   else if(raw?.startsWith('spiret-media:'))failed.push(el);
   });
- }catch(error){console.warn('[SpiretMod] avatar URL batch failed:',error);}
+  // Supabase can return per-file errors inside a successful batch response.
+  await Promise.allSettled(failed.map(async el=>{
+   const raw=el.getAttribute('data-avatar-source');
+   try{const url=await refreshSpiretAvatarUrl(raw);if(el.isConnected&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);}
+   catch(itemError){console.warn('[SpiretMod] avatar file signing failed:',raw,itemError);}
+  }));
+ }catch(error){
+  console.warn('[SpiretMod] avatar URL batch failed; retrying individually:',error);
+  // One failed batch must not blank every avatar in the list.
+  await Promise.allSettled(unresolved.map(async el=>{
+   const raw=el.getAttribute('data-avatar-source');
+   if(!raw||!raw.startsWith('spiret-media:'))return;
+   try{const url=await refreshSpiretAvatarUrl(raw);if(el.isConnected&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);}
+   catch(itemError){console.warn('[SpiretMod] individual avatar URL failed:',raw,itemError);}
+  }));
+ }
 }
 async function resolveMediaUrl(value){
  if(!value)return '';
@@ -2847,12 +2953,23 @@ async function signOutEverywhere(){
  const {error}=await supabaseClient.auth.signOut({scope:'global'});if(error){toast('Не удалось завершить сеансы: '+error.message);return;}
  currentUser=null;closeModal();$('app').style.display='none';$('startupSplash').classList.add('leaving');$('auth').style.display='flex';toast('Все сеансы отозваны. Войди снова.');
 }
-let pendingPhotoFile=null,pendingPhotoPreviewUrl=null;
+let pendingPhotoFile=null,pendingPhotoPreviewUrl=null,roomAvatarPreviewUrl=null;
 function showModal(html){$('modalCard').innerHTML=html;$('modalBackdrop').classList.add('open');}
 function closeModal(){
  $('modalBackdrop').classList.remove('open');
  if(pendingPhotoPreviewUrl){URL.revokeObjectURL(pendingPhotoPreviewUrl);pendingPhotoPreviewUrl=null;}
+ if(roomAvatarPreviewUrl){URL.revokeObjectURL(roomAvatarPreviewUrl);roomAvatarPreviewUrl=null;}
  pendingPhotoFile=null;
+}
+function previewRoomAvatar(input){
+ const file=input?.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Выбери изображение');input.value='';return;}
+ if(file.size>10*1024*1024){toast('Изображение должно быть меньше 10 МБ');input.value='';return;}
+ if(roomAvatarPreviewUrl)URL.revokeObjectURL(roomAvatarPreviewUrl);
+ roomAvatarPreviewUrl=URL.createObjectURL(file);
+ document.querySelectorAll('.channel-avatar-edit,.channel-upload-preview').forEach(el=>{
+  el.innerHTML='<img src="'+roomAvatarPreviewUrl+'" alt="Предпросмотр"><span class="channel-avatar-camera">✓</span>';
+ });
 }
 function openPhotoComposer(file){
  if(!file||!activeConversationId||!currentUser)return;
@@ -3056,9 +3173,22 @@ async function toggleReaction(messageId,emoji){
 }
 async function showRoomSettings(){
  if(!activeRoom||activeRoom.created_by!==currentUser.id){toast('Управлять может создатель чата');return;}
+ const room=activeRoom;
  const {data:members}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);
- const inviteButton=activeRoom.is_group&&!activeRoom.is_channel?'<button class="secondary-btn" style="width:100%;margin:12px 0" onclick="copyRoomInviteLink()">🔗 Создать / скопировать ссылку-приглашение</button>':'';
- showModal('<h3>'+(activeRoom.is_channel?'Управление каналом':'Управление группой')+'</h3><label>Название</label><input id="editRoomTitle" maxlength="60" value="'+escapeHtml(activeRoom.title||'')+'"><label>Описание</label><textarea id="editRoomDescription" rows="3">'+escapeHtml(activeRoom.description||'')+'</textarea><p class="chat-preview">'+(members||[]).length+(activeRoom.is_channel?' подписчиков':' участников')+'</p><label>Аватар группы</label><input id="roomAvatarFile" type="file" accept="image/*">'+inviteButton+'<div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">Отмена</button><button class="primary-btn" onclick="saveRoomSettings()">Сохранить</button></div>');
+ let avatarUrl='';try{if(room.avatar_url){const resolved=await resolveMediaUrls([room.avatar_url]);avatarUrl=resolved.get(room.avatar_url)||'';}}catch(e){console.warn('[SpiretMod] room avatar preview unavailable:',e);}
+ const isChannel=!!room.is_channel,heading=isChannel?'Редактирование канала':'Редактирование группы';
+ const avatar=avatarUrl?'<img src="'+escapeHtml(avatarUrl)+'" alt="">':'<span>'+escapeHtml(shortName(room.title||'Чат'))+'</span>';
+ const inviteButton=room.is_group&&!room.is_channel?'<button class="channel-invite-action" type="button" onclick="copyRoomInviteLink()"><span class="channel-invite-icon">↗</span><span><b>Ссылка-приглашение</b><small>Создать или скопировать ссылку</small></span><span class="channel-chevron">›</span></button>':'';
+ showModal('<div class="channel-editor">'+
+ '<div class="channel-editor-top"><button class="channel-back" type="button" onclick="closeModal()" aria-label="Закрыть">‹</button><span class="channel-editor-kicker">SPIRETMOD · '+(isChannel?'CHANNEL':'GROUP')+'</span><span class="channel-editor-step">01 / 01</span></div>'+
+ '<div class="channel-editor-hero"><div class="channel-cover-glow"></div><label class="channel-avatar-edit" for="roomAvatarFile" aria-label="Изменить фото">'+avatar+'<span class="channel-avatar-camera">＋</span></label><h2>'+heading+'</h2><p>Настройте внешний вид и информацию сообщества</p><div class="channel-member-pill"><span class="channel-member-dot"></span><b>'+(members||[]).length+'</b> '+(isChannel?'подписчиков':'участников')+'</div></div>'+
+ '<section class="channel-editor-section"><div class="channel-section-heading"><span class="channel-section-icon">✦</span><div><b>Основная информация</b><small>Название и описание сообщества</small></div></div>'+
+ '<label class="channel-field-label" for="editRoomTitle">Название</label><input class="channel-field-input" id="editRoomTitle" maxlength="60" value="'+escapeHtml(room.title||'')+'" placeholder="Название сообщества" autocomplete="off">'+
+ '<div class="channel-description-head"><label class="channel-field-label" for="editRoomDescription">Описание</label><span id="roomDescriptionCount">'+(room.description||'').length+'</span></div><textarea class="channel-field-input channel-description-input" id="editRoomDescription" rows="3" placeholder="Расскажите, о чём ваше сообщество…">'+escapeHtml(room.description||'')+'</textarea></section>'+
+ '<section class="channel-editor-section channel-photo-section"><div class="channel-section-heading"><span class="channel-section-icon">▧</span><div><b>Фото сообщества</b><small>Изображение, которое увидят участники</small></div></div><label class="channel-upload-tile" for="roomAvatarFile"><span class="channel-upload-preview">'+avatar+'</span><span class="channel-upload-copy"><b>Изменить изображение</b><small>JPG, PNG или WEBP · до 10 МБ</small></span><span class="channel-upload-arrow">↗</span></label><input id="roomAvatarFile" class="channel-file-input" type="file" accept="image/*" onchange="previewRoomAvatar(this)"></section>'+
+ inviteButton+'<div class="channel-editor-actions"><button class="channel-cancel" type="button" onclick="closeModal()">Отмена</button><button class="channel-save" id="saveRoomSettingsBtn" type="button" onclick="saveRoomSettings()"><span>Сохранить изменения</span><b>↗</b></button></div></div>');
+ const description=$('editRoomDescription'),counter=$('roomDescriptionCount');
+ if(description&&counter)description.addEventListener('input',()=>counter.textContent=description.value.length);
 }
 async function copyRoomInviteLink(){
  if(!activeRoom?.id)return;
@@ -3084,10 +3214,15 @@ async function joinRoomFromInvite(token){
  closeModal();await loadConversations();const {data:room}=await supabaseClient.from('conversations').select('title').eq('id',id).maybeSingle();await openChat(id,room?.title||'Группа');toast('Ты вступил(а) в группу 💜');
 }
 async function saveRoomSettings(){
- try{let avatar=activeRoom.avatar_url||null;const file=$('roomAvatarFile').files[0];if(file)avatar=await uploadMedia(file,'rooms');
- const {error}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:activeConversationId,p_title:$('editRoomTitle').value.trim(),p_description:$('editRoomDescription').value.trim(),p_avatar_url:avatar});
- if(error)throw error;closeModal();await loadConversations();await openChat(activeConversationId,activeRoom.title);toast('Изменения сохранены');
- }catch(e){toast('Не удалось сохранить: '+e.message);}
+ const button=$('saveRoomSettingsBtn');if(button){button.disabled=true;button.querySelector('span').textContent='Сохраняем…';}
+ try{
+  let avatar=activeRoom.avatar_url||null;const file=$('roomAvatarFile')?.files?.[0];if(file)avatar=await uploadMedia(file,'rooms');
+  const title=$('editRoomTitle')?.value.trim()||'',description=$('editRoomDescription')?.value.trim()||'';
+  if(!title)throw new Error('Укажи название сообщества');
+  const {error}=await supabaseClient.rpc('update_spiret_room',{p_conversation_id:activeConversationId,p_title:title,p_description:description,p_avatar_url:avatar});
+  if(error)throw error;
+  closeModal();await loadConversations();await openChat(activeConversationId,title);toast('Изменения сохранены');
+ }catch(e){if(button){button.disabled=false;button.querySelector('span').textContent='Сохранить изменения';}toast('Не удалось сохранить: '+e.message);}
 }
 
 
@@ -3375,6 +3510,13 @@ async function loadConversations(){
  };
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
  const render=(ordered,latest,unread,peerNames,peerAvatarByChat,isInitial=false)=>{
+  const existingAvatarByChat=new Map();
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source]').forEach(avatar=>{
+    const row=avatar.closest('.home-neon-chat-row'),src=avatar.getAttribute('data-avatar-source');
+    if(row&&src&&!existingAvatarByChat.has(row.getAttribute('data-chat-id')))existingAvatarByChat.set(row.getAttribute('data-chat-id'),src);
+   });
+  });
   const html=ordered.map(item=>{
    const c=item.conversations,saved=!!c.is_saved_messages,m=latest[c.id];
    const baseTitle=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
@@ -3382,11 +3524,26 @@ async function loadConversations(){
    const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':(isInitial?'Загружаем последнее сообщение…':'Начни общение 💜'));
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
-   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||existingAvatarByChat.get(c.id)||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('')||empty;
   if(!valid())return;
+  // Keep images that have already loaded when metadata refreshes rebuilds the rows.
+  const loadedAvatars=new Map();
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source] img').forEach(img=>{
+    const avatar=img.closest('.home-neon-avatar'),row=img.closest('.home-neon-chat-row');
+    if(avatar&&row&&img.complete&&img.naturalWidth>0)loadedAvatars.set(row.getAttribute('data-chat-id')+'|'+avatar.getAttribute('data-avatar-source'),img.currentSrc||img.src);
+   });
+  });
   window.__spiretChatListHtml=html;
   if(home)home.innerHTML=html;if(contacts)contacts.innerHTML=html;
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source]').forEach(avatar=>{
+    const row=avatar.closest('.home-neon-chat-row'),raw=avatar.getAttribute('data-avatar-source');
+    const src=loadedAvatars.get(row.getAttribute('data-chat-id')+'|'+raw);
+    if(src){const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';img.dataset.avatarSource=raw;img.src=src;avatar.replaceChildren(img);}
+   });
+  });
   try{localStorage.setItem(cacheKey,JSON.stringify({html,savedAt:Date.now()}));}catch(e){}
   applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')])
    .catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
