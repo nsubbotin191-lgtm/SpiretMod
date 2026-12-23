@@ -2655,30 +2655,74 @@ function getCachedSpiretMediaUrl(value){
  const item=mediaSignedUrlCache.get(value.slice('spiret-media:'.length));
  return item&&item.expiresAt>Date.now()?item.url:'';
 }
-function paintSpiretAvatar(el,url){
- if(!el||!url||el.querySelector('img'))return;
+const spiretAvatarRefreshes=new Map();
+async function refreshSpiretAvatarUrl(value){
+ if(!value||!value.startsWith('spiret-media:'))return value||'';
+ const path=value.slice('spiret-media:'.length);
+ if(spiretAvatarRefreshes.has(path))return spiretAvatarRefreshes.get(path);
+ const task=(async()=>{
+  const result=await retrySupabaseRead(
+   ()=>supabaseClient.storage.from('spiret-media').createSignedUrls([path],3600),
+   'повторная ссылка на аватар',2,1800
+  );
+  const item=result.data?.[0],url=item?.signedUrl||item?.signedURL||'';
+  if(!url)throw new Error(item?.error?.message||item?.error||'Storage не вернул ссылку');
+  mediaSignedUrlCache.set(path,{url,expiresAt:Date.now()+55*60*1000});persistSpiretMediaCache();
+  return url;
+ })().finally(()=>spiretAvatarRefreshes.delete(path));
+ spiretAvatarRefreshes.set(path,task);
+ return task;
+}
+function paintSpiretAvatar(el,url,raw){
+ if(!el||!url)return;
+ const existing=el.querySelector('img');
+ if(existing&&existing.dataset.avatarSource===raw)return;
  const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';
- img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
+ img.dataset.avatarSource=raw||'';
+ let retries=0,settled=false;
+ const retry=async()=>{
+  if(settled||!el.isConnected||el.getAttribute('data-avatar-source')!==raw)return;
+  if(retries>=3){img.classList.add('avatar-load-failed');return;}
+  retries++;
+  try{
+   const next=raw?.startsWith('spiret-media:')?await refreshSpiretAvatarUrl(raw):url;
+   if(!el.isConnected||el.getAttribute('data-avatar-source')!==raw)return;
+   img.src=next+(next.includes('?')?'&':'?')+'spiret_retry='+Date.now();
+  }catch(error){
+   if(retries<3)setTimeout(retry,Math.min(700*retries,1800));
+   else console.warn('[SpiretMod] avatar retry failed:',raw,error);
+  }
+ };
+ img.onload=()=>{settled=true;img.classList.remove('avatar-load-failed');};
+ img.onerror=()=>{if(retries<3)setTimeout(retry,250*retries);else img.classList.add('avatar-load-failed');};
  img.src=url;el.replaceChildren(img);
 }
 async function applySpiretAvatarUrls(nodes){
- const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
+ const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&(!el.querySelector('img')||el.querySelector('img').dataset.avatarSource!==el.getAttribute('data-avatar-source')));
  if(!pending.length)return;
- // Paint browser URLs and still-valid local signed URLs synchronously. A slow
- // Storage signing request must never hold already-known avatars behind a batch.
+ // Paint direct URLs and valid cached URLs before any network request.
  const unresolved=[];
  pending.forEach(el=>{
   const raw=el.getAttribute('data-avatar-source'),cached=getCachedSpiretMediaUrl(raw);
-  if(cached)paintSpiretAvatar(el,cached);else unresolved.push(el);
+  if(cached)paintSpiretAvatar(el,cached,raw);else if(!raw.startsWith('spiret-media:'))paintSpiretAvatar(el,raw,raw);else unresolved.push(el);
  });
  if(!unresolved.length)return;
  try{
   const urls=await resolveMediaUrls(unresolved.map(el=>el.getAttribute('data-avatar-source')));
   unresolved.forEach(el=>{
    const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
-   if(url)paintSpiretAvatar(el,url);
+   if(url&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);
   });
- }catch(error){console.warn('[SpiretMod] avatar URL batch failed:',error);}
+ }catch(error){
+  console.warn('[SpiretMod] avatar URL batch failed; retrying individually:',error);
+  // One failed batch must not blank every avatar in the list.
+  await Promise.allSettled(unresolved.map(async el=>{
+   const raw=el.getAttribute('data-avatar-source');
+   if(!raw||!raw.startsWith('spiret-media:'))return;
+   try{const url=await refreshSpiretAvatarUrl(raw);if(el.isConnected&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);}
+   catch(itemError){console.warn('[SpiretMod] individual avatar URL failed:',raw,itemError);}
+  }));
+ }
 }
 async function resolveMediaUrl(value){
  if(!value)return '';
