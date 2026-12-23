@@ -5209,6 +5209,8 @@ body{background:radial-gradient(ellipse at 50% -15%,#29213d 0,transparent 42%),#
 #app .bottom-nav .nav-item.active .nav-icon{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 13px #b96aff)!important}
 #app .home-compose-fab{background:linear-gradient(145deg,#b64dff,#7544f7 58%,#3e9eff)!important;border:1px solid #d7aaff!important;box-shadow:0 0 18px #a64cffaa,0 0 32px #42aaff44,inset 0 1px 0 #ffffff77!important}
 @media(max-width:390px){#homePage .home-header-actions{gap:5px}#homePage .home-header-icon{width:32px;font-size:26px}#homePage .home-pro-button{min-width:72px;padding:8px 11px!important}}
+/* Remove cyan strip under the home header. */
+#homePage .home-neon-header:after{content:none!important;display:none!important;animation:none!important}
 </style>
 <style id="spiret-saved-chat-pin">
 #homePage .chat-pin{color:#bd68ff;margin-left:5px;font-size:16px;text-shadow:0 0 9px #a04fff}
@@ -5826,7 +5828,3 @@ document.addEventListener('DOMContentLoaded',applySpiretChatWallpaper);
    if(avatar){const img=avatar.querySelector('img');if(img){const copy=img.cloneNode();copy.removeAttribute('loading');bubble.appendChild(copy)}else bubble.textContent=(avatar.textContent||name).trim().slice(0,2)}
    else bubble.textContent=name.slice(0,1);
    const label=document.createElement('span');label.className=
-<style id="spiret-startup-media-polish">
-/* Remove the cyan animated strip under the home header. */
-#homePage .home-neon-header:after{content:none!important;display:none!important;animation:none!important}
-</style>
