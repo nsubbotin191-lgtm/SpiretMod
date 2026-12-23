@@ -3419,6 +3419,13 @@ async function loadConversations(){
  };
  const empty='<div class="chat-preview" style="padding:12px">Пока нет чатов. Найди пользователя во вкладке «Контакты».</div>';
  const render=(ordered,latest,unread,peerNames,peerAvatarByChat,isInitial=false)=>{
+  const existingAvatarByChat=new Map();
+  [home,contacts].filter(Boolean).forEach(container=>{
+   container.querySelectorAll('.home-neon-chat-row[data-chat-id] .home-neon-avatar[data-avatar-source]').forEach(avatar=>{
+    const row=avatar.closest('.home-neon-chat-row'),src=avatar.getAttribute('data-avatar-source');
+    if(row&&src&&!existingAvatarByChat.has(row.getAttribute('data-chat-id')))existingAvatarByChat.set(row.getAttribute('data-chat-id'),src);
+   });
+  });
   const html=ordered.map(item=>{
    const c=item.conversations,saved=!!c.is_saved_messages,m=latest[c.id];
    const baseTitle=c.is_channel?(c.title||'Канал'):(c.is_group?(c.title||'Групповой чат'):(peerNames[c.id]||c.title||'Личный чат'));
@@ -3426,7 +3433,7 @@ async function loadConversations(){
    const preview=m?(m.attachment_type==='video'?'🎬 Видео':m.attachment_type==='file'?'📎 '+(m.attachment_name||'Файл'):(m.image_url?'📷 Фото':m.content)):(saved?'Личные заметки и файлы':(isInitial?'Загружаем последнее сообщение…':'Начни общение 💜'));
    const kind=c.is_channel?'channels':(c.is_group?'groups':'personal');
    const count=activeConversationId!==c.id?(unread[c.id]||0):0;
-   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
+   return '<div class="chat-row chat-open home-neon-chat-row '+(count?'has-unread ':'')+(saved?'saved-messages-row':'')+'" data-chat-kind="'+kind+'" data-chat-id="'+escapeHtml(c.id)+'" data-chat-title="'+escapeHtml(title)+'"><div class="avatar home-neon-avatar" data-avatar-source="'+escapeHtml(c.avatar_url||peerAvatarByChat[c.id]||existingAvatarByChat.get(c.id)||'')+'" data-avatar-fallback="'+escapeHtml(saved?'☆':shortName(title))+'">'+(saved?'☆':escapeHtml(shortName(title)))+'</div><div class="chat-info"><div class="chat-name">'+escapeHtml(title)+(saved?' <span class="saved-messages-mark">★</span>':((c.title==='SPIRET'||c.title==='TESTER | SPIRET')?' <span class="verified">✓</span>':''))+'</div><div class="chat-preview'+(count?' unread-preview':'')+'">'+escapeHtml(preview)+'</div>'+(count?'<span class="new-message-label">НОВОЕ СООБЩЕНИЕ</span>':'')+'</div><div class="chat-meta">'+(m?new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(count?'<div class="unread">'+(count>99?'99+':count)+'</div>':'')+'</div></div>';
   }).join('')||empty;
   if(!valid())return;
   // Keep images that have already loaded when metadata refreshes rebuilds the rows.
