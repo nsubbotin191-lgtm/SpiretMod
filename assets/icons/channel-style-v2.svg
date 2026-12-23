@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="r" x1="13" y1="9" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#f0ddff"/><stop offset=".42" stop-color="#bd83ff"/><stop offset="1" stop-color="#7135ce"/></linearGradient><linearGradient id="h" x1="28" y1="27" x2="39" y2="53" gradientUnits="userSpaceOnUse"><stop stop-color="#f7eaff"/><stop offset="1" stop-color="#a86bff"/></linearGradient></defs>
-<rect x="5" y="5" width="54" height="54" rx="15" fill="#211332" stroke="#9e70d8" stroke-opacity=".6" stroke-width="1.5"/>
-<rect x="12" y="13" width="35" height="15" rx="4" fill="url(#r)" stroke="#f0ddff" stroke-width="1.8"/>
-<path d="M43 28v8c0 3-2 5-5 5H34v6" fill="none" stroke="#f3e5ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="28" y="44" width="12" height="8" rx="2" fill="url(#h)" stroke="#f3e5ff" stroke-width="1.6"/>
-<path d="M12 20h35" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
-<path d="m49 8 2.1 5.2 5.2 2.1-5.2 2.1-2.1 5.2-2.1-5.2-5.2-2.1 5.2-2.1Z" fill="#fff"/>
+<defs>
+ <linearGradient id="rollerBody" x1="10" y1="8" x2="53" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#f2ddff"/><stop offset=".42" stop-color="#bf7cff"/><stop offset="1" stop-color="#6425bd"/></linearGradient>
+ <linearGradient id="handle" x1="31" y1="29" x2="40" y2="55" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1ff"/><stop offset="1" stop-color="#9b55ee"/></linearGradient>
+ <filter id="softGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#241238" stroke="#a978e8" stroke-opacity=".72" stroke-width="1.6"/>
+<rect x="9" y="12" width="43" height="19" rx="6" fill="#a85aff" opacity=".45" filter="url(#softGlow)"/>
+<rect x="10" y="11" width="42" height="19" rx="5" fill="url(#rollerBody)" stroke="#f5e5ff" stroke-width="2"/>
+<path d="M14 16h34" stroke="#fff" stroke-opacity=".62" stroke-width="2" stroke-linecap="round"/>
+<path d="M48 30v8c0 3-2 5-5 5h-6v8" fill="none" stroke="#f8edff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="31" y="48" width="13" height="8" rx="2.5" fill="url(#handle)" stroke="#fff0ff" stroke-width="1.5"/>
+<path d="m49 5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/>
 </svg>
