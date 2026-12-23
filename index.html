@@ -1782,6 +1782,19 @@ body{
  #homePage .home-neon-header.home-glass-header{margin-top:18px!important}
 }
 </style>
+
+<style id="spiret-remove-cyan-header-line-final">
+/* Final override: prevent later animation rules from restoring the cyan header strip. */
+#homePage .home-neon-header:after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+#homePage .home-neon-header{padding-bottom:18px!important}
+</style>
+
 </head>
 <body class="neon-glass">
 
