@@ -2610,7 +2610,24 @@ let isSpiretOwner = false;
 const REACTION_EMOJIS = ['❤️','🔥','👍','😂','😮','😢','👏','🎉'];
 
 const mediaSignedUrlCache=new Map();
+let mediaSignedUrlCacheOwner='';
+function restoreSpiretMediaCache(){
+ const owner=currentUser?.id||'guest';
+ if(mediaSignedUrlCacheOwner===owner)return;
+ mediaSignedUrlCache.clear();mediaSignedUrlCacheOwner=owner;
+ try{
+  const saved=JSON.parse(localStorage.getItem('spiret_media_signed_urls_v1_'+owner)||'{}');
+  Object.entries(saved).forEach(([path,item])=>{if(item?.url&&Number(item.expiresAt)>Date.now())mediaSignedUrlCache.set(path,item);});
+ }catch(e){console.warn('[SpiretMod] media cache restore skipped:',e);}
+}
+function persistSpiretMediaCache(){
+ try{
+  const entries=[...mediaSignedUrlCache.entries()].filter(([,item])=>item?.url&&item.expiresAt>Date.now()).slice(-100);
+  localStorage.setItem('spiret_media_signed_urls_v1_'+(currentUser?.id||'guest'),JSON.stringify(Object.fromEntries(entries)));
+ }catch(e){console.warn('[SpiretMod] media cache persist skipped:',e);}
+}
 async function resolveMediaUrls(values){
+ restoreSpiretMediaCache();
  const result=new Map(),paths=[...new Set((values||[]).filter(v=>typeof v==='string'&&v.startsWith('spiret-media:')).map(v=>v.slice('spiret-media:'.length)))];
  const now=Date.now(),missing=[];
  (values||[]).forEach(v=>{if(v&&!v.startsWith('spiret-media:'))result.set(v,v);});
@@ -2627,6 +2644,7 @@ async function resolveMediaUrls(values){
    if(path&&url){mediaSignedUrlCache.set(path,{url,expiresAt:Date.now()+55*60*1000});result.set('spiret-media:'+path,url);}
    else if(item.error)console.warn('[SpiretMod] media signing failed:',path,item.error);
   });
+  persistSpiretMediaCache();
  }
  return result;
 }
@@ -3317,6 +3335,7 @@ async function loadConversations(){
     window.__spiretChatListHtml=parsed.html;
     if(home)home.innerHTML=parsed.html;
     if(contacts)contacts.innerHTML=parsed.html;
+    applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')]).catch(e=>console.warn('[SpiretMod] cached avatar URLs:',e));
    }
   }
  }catch(e){console.warn('[SpiretMod] chat list cache skipped:',e);}
@@ -3416,6 +3435,7 @@ async function loadConversations(){
      if(title&&(!title.textContent.trim()||title.textContent.trim()==='Личный чат'))title.textContent=name;
     });
    });
+   try{const cachedHtml=home?.innerHTML||contacts?.innerHTML;if(cachedHtml)localStorage.setItem(cacheKey,JSON.stringify({html:cachedHtml,savedAt:Date.now()}));}catch(e){console.warn('[SpiretMod] peer avatar cache skipped:',e);}
    applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')])
     .catch(e=>console.warn('[SpiretMod] peer avatar URLs:',e));
   }).catch(e=>console.warn('[SpiretMod] peer profile hydration:',e));
