@@ -2618,6 +2618,38 @@ async function resolveMediaUrls(values){
  if(missing.length){
   const signedResult=await retrySupabaseRead(
    ()=>supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600),
+   'ссылки на аватары и баннеры', 2
+  );
+  const {data,error}=signedResult;
+  if(error)throw new Error('Не удалось получить ссылки на изображения: '+(error.message||error));
+  (data||[]).forEach((item,index)=>{
+   const path=item.path||missing[index],url=item.signedUrl||item.signedURL||'';
+   if(path&&url){mediaSignedUrlCache.set(path,{url,expiresAt:Date.now()+55*60*1000});result.set('spiret-media:'+path,url);}
+   else if(item.error)console.warn('[SpiretMod] media signing failed:',path,item.error);
+  });
+ }
+ return result;
+}
+async function applySpiretAvatarUrls(nodes){
+ const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
+ if(!pending.length)return;
+ const urls=await resolveMediaUrls(pending.map(el=>el.getAttribute('data-avatar-source')));
+ pending.forEach(el=>{
+  const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
+  if(!url||el.querySelector('img'))return;
+  const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';
+  img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
+  img.src=url;el.replaceChildren(img);
+ });
+}
+async function resolveMediaUrls(values){
+ const result=new Map(),paths=[...new Set((values||[]).filter(v=>typeof v==='string'&&v.startsWith('spiret-media:')).map(v=>v.slice('spiret-media:'.length)))];
+ const now=Date.now(),missing=[];
+ (values||[]).forEach(v=>{if(v&&!v.startsWith('spiret-media:'))result.set(v,v);});
+ paths.forEach(path=>{const cached=mediaSignedUrlCache.get(path);if(cached&&cached.expiresAt>now)result.set('spiret-media:'+path,cached.url);else missing.push(path);});
+ if(missing.length){
+  const signedResult=await retrySupabaseRead(
+   ()=>supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600),
    'ссылки на аватары и баннеры', 4
   );
   const {data,error}=signedResult;
@@ -3152,8 +3184,8 @@ async function updateProfile(){
   signedAvatar=media.get(avatarUrl)||'';
   signedBanner=media.get(bannerUrl)||'';
  }catch(e){console.warn('[SpiretMod] profile media URLs:',e);}
- // Do not gate CSS image rendering on the Image() preload probe: Android WebView
- // can report a false negative even when the signed URL is displayable as a CSS background.
+ if(signedAvatar){const preload=new Image();preload.decoding='async';preload.fetchPriority='high';preload.src=signedAvatar;}
+ if(signedBanner){const preload=new Image();preload.decoding='async';preload.fetchPriority='high';preload.src=signedBanner;}
  $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
  $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
  $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
@@ -3330,20 +3362,8 @@ async function loadConversations(){
   window.__spiretChatListHtml=html;
   if(home)home.innerHTML=html;if(contacts)contacts.innerHTML=html;
   try{localStorage.setItem(cacheKey,JSON.stringify({html,savedAt:Date.now()}));}catch(e){}
-  const nodes=[...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')];
-  const pending=nodes.filter(el=>el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
-  if(pending.length){
-   resolveMediaUrls(pending.map(el=>el.getAttribute('data-avatar-source'))).then(urls=>{
-    if(!valid())return;
-    pending.forEach(el=>{
-     const src=el.getAttribute('data-avatar-source'),url=src?urls.get(src):'';
-     if(!url||el.querySelector('img'))return;
-     const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.fetchPriority='high';
-     img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
-     img.src=url;el.replaceChildren(img);
-    });
-   }).catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
-  }
+  applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')])
+   .catch(e=>console.warn('[SpiretMod] batch avatar URLs:',e));
  };
  try{
   // Only the membership query blocks first paint; all expensive details follow it.
@@ -3389,10 +3409,9 @@ async function loadConversations(){
    });
    return {avatars,names};
   })().catch(error=>{console.warn('[SpiretMod] peer profiles:',error);return {avatars:{},names:{}};}):Promise.resolve({avatars:{},names:{}});
-  const [titlesResult,messagesResult,peerProfiles]=await Promise.all([titlesTask,messagesTask,peersTask]);
+  const [titlesResult,messagesResult]=await Promise.all([titlesTask,messagesTask]);
   if(!valid())return;
-  const peerAvatarByChat=peerProfiles.avatars||{};
-  const peerNames={...(peerProfiles.names||{})};
+  const peerNames={};
   if(titlesResult.error)console.warn('[SpiretMod] chat titles RPC unavailable; using profile fallback:',titlesResult.error);
   else(titlesResult.data||[]).forEach(x=>{if(x.chat_title)peerNames[x.conversation_id]=x.chat_title;});
   const rows=messagesResult.data||[];
@@ -3402,9 +3421,25 @@ async function loadConversations(){
    if(!latest[m.conversation_id])latest[m.conversation_id]=m;
    if(m.sender_id!==viewerId&&new Date(m.created_at).getTime()>new Date(readMap[m.conversation_id]||'1970-01-01T00:00:00.000Z').getTime())unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;
   });
-  // Keep the exact order used for the instant first paint. Re-sorting after
-  // previews arrive made rows jump; the next refresh can apply a new stable order.
-  render(initialOrdered,latest,unread,peerNames,peerAvatarByChat);
+  render(initialOrdered,latest,unread,peerNames,{});
+  peersTask.then(peerProfiles=>{
+   if(!valid())return;
+   const avatars=peerProfiles.avatars||{},names=peerProfiles.names||{};
+   Object.entries(avatars).forEach(([chatId,src])=>{
+    document.querySelectorAll('#chatList [data-chat-id="'+CSS.escape(chatId)+'"] .home-neon-avatar,#contactChatList [data-chat-id="'+CSS.escape(chatId)+'"] .home-neon-avatar').forEach(el=>{
+     if(!el.getAttribute('data-avatar-source'))el.setAttribute('data-avatar-source',src);
+    });
+   });
+   Object.entries(names).forEach(([chatId,name])=>{
+    if(peerNames[chatId])return;
+    document.querySelectorAll('#chatList [data-chat-id="'+CSS.escape(chatId)+'"],#contactChatList [data-chat-id="'+CSS.escape(chatId)+'"]').forEach(row=>{
+     const title=row.querySelector('.chat-name');
+     if(title&&(!title.textContent.trim()||title.textContent.trim()==='Личный чат'))title.textContent=name;
+    });
+   });
+   applySpiretAvatarUrls([...document.querySelectorAll('#chatList .home-neon-avatar[data-avatar-source],#contactChatList .home-neon-avatar[data-avatar-source]')])
+    .catch(e=>console.warn('[SpiretMod] peer avatar URLs:',e));
+  }).catch(e=>console.warn('[SpiretMod] peer profile hydration:',e));
  }catch(e){console.error('[SpiretMod] chat list load failed:',e);setLoadError(e?.message||'ошибка подключения');}
 }
 async function searchUsers(query){
@@ -3937,17 +3972,13 @@ async function startApp() {
   $('app').style.display = 'none';
   $('startupSplash').style.display = 'flex';
   $('startupSplash').classList.remove('leaving');
-  const splashMark=$('startupSplash').querySelector('.splash-mark');
-  const splashTitle=$('startupSplash').querySelector('.splash-title');
   const splashCaption=$('startupSplash').querySelector('.splash-caption');
-  const splashDelay=setTimeout(()=>{
-    if($('startupSplash').style.display!=='none' && $('app').style.display!=='block'){
-      if(splashMark)splashMark.style.display='none';
-      if(splashTitle)splashTitle.style.display='none';
-      if(splashCaption){splashCaption.textContent='Подключаемся к SpiretMod…';splashCaption.classList.add('connecting');}
-    }
-  },900);
-  try {
+   const splashDelay=setTimeout(()=>{
+     if($('startupSplash').style.display!=='none' && $('app').style.display!=='block'){
+       if(splashCaption){splashCaption.textContent='Подключаемся к SpiretMod…';splashCaption.classList.add('connecting');}
+     }
+   },900);
+   try {
     const sessionResult = await Promise.race([
       supabaseClient.auth.getSession(),
       new Promise((_,reject)=>setTimeout(()=>reject(new Error('Превышено время ожидания подключения.')),20000))
@@ -5816,3 +5847,7 @@ document.addEventListener('DOMContentLoaded',applySpiretChatWallpaper);
    if(avatar){const img=avatar.querySelector('img');if(img){const copy=img.cloneNode();copy.removeAttribute('loading');bubble.appendChild(copy)}else bubble.textContent=(avatar.textContent||name).trim().slice(0,2)}
    else bubble.textContent=name.slice(0,1);
    const label=document.createElement('span');label.className=
+<style id="spiret-startup-media-polish">
+/* Remove the cyan animated strip under the home header. */
+#homePage .home-neon-header:after{content:none!important;display:none!important;animation:none!important}
+</style>
