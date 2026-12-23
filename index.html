@@ -2709,10 +2709,18 @@ async function applySpiretAvatarUrls(nodes){
  if(!unresolved.length)return;
  try{
   const urls=await resolveMediaUrls(unresolved.map(el=>el.getAttribute('data-avatar-source')));
+  const failed=[];
   unresolved.forEach(el=>{
    const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
    if(url&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);
+   else if(raw?.startsWith('spiret-media:'))failed.push(el);
   });
+  // Supabase can return per-file errors inside a successful batch response.
+  await Promise.allSettled(failed.map(async el=>{
+   const raw=el.getAttribute('data-avatar-source');
+   try{const url=await refreshSpiretAvatarUrl(raw);if(el.isConnected&&el.getAttribute('data-avatar-source')===raw)paintSpiretAvatar(el,url,raw);}
+   catch(itemError){console.warn('[SpiretMod] avatar file signing failed:',raw,itemError);}
+  }));
  }catch(error){
   console.warn('[SpiretMod] avatar URL batch failed; retrying individually:',error);
   // One failed batch must not blank every avatar in the list.
