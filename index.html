@@ -1606,7 +1606,7 @@ body{
 #chatScreen .chat-head .chat-personalization-icon-btn{display:grid;place-items:center}
 #chatScreen .chat-head .chat-personalization-icon-btn img{display:block;width:25px;height:25px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(177,111,255,.55))}
 </style>
-</head>
+<link rel="stylesheet" href="./ios26-liquid-glass.css?v=2">\n</head>
 <body class="neon-glass">
 
 <div id="startupSplash" aria-label="SpiretMod загружается"><img class="splash-mark splash-logo-image" src="./assets/spiretmod-brand-v7.svg" alt="SpiretMod"><div class="splash-title">Spiret<span>Mod</span></div><div class="splash-caption">OWN YOUR SPACE</div><div class="splash-loader"></div></div>
@@ -1755,7 +1755,7 @@ body{
       <div class="home-brand-wrap">
         <div class="home-logo-line"><img class="home-logo-mark brand-logo-image" src="./assets/spiretmod-brand-v7.svg" alt="SpiretMod"><div class="brand">Spiret<span>Mod</span></div></div>
       </div>
-      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Найти чат" onclick="document.getElementById('searchInput')?.focus()">⌕</button><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">↗</button><button class="home-pro-button" onclick="showSpiretPro()" aria-label="SPIRET PRO"><span>PRO</span></button></div>
+      <div class="home-header-actions"><button class="home-header-icon" type="button" aria-label="Создать чат" onclick="document.getElementById('createFab')?.click()">＋</button><button class="home-header-icon home-more-button" type="button" aria-label="Оформление" onclick="showPersonalizationHub()">•••</button></div>
     </header>
 
 
@@ -1764,6 +1764,8 @@ body{
       <input class="search" id="searchInput" placeholder="⌕  Поиск по чатам">
       <button class="home-scan-button" type="button" aria-label="Поиск пользователей" onclick="showPage('contactsPage')">⌗</button>
     </div>
+
+    <div class="home-stories" id="homeStories" aria-label="Быстрый доступ к чатам"><button class="home-story home-story-static" type="button" onclick="showPage('contactsPage')"><span class="home-story-avatar home-story-favorite">♥</span><span class="home-story-label">Избранное</span></button><button class="home-story home-story-add" type="button" onclick="showPage('contactsPage')"><span class="home-story-avatar">＋</span><span class="home-story-label">Добавить</span></button></div>
 
     <div class="home-filter-row" id="homeChatFilters">
       <button class="home-filter active" data-filter="all" type="button">☏ Все</button>
@@ -1884,10 +1886,10 @@ body{
     <button class="nav-item active" onclick="showPage('homePage',this)" aria-label="Чаты">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3h.0A8.5 8.5 0 0 1 21 11.5Z"/><path d="M8.5 10h8M8.5 14h5"/></svg></span><span>Чаты</span>
     </button>
-    <button class="nav-item" onclick="showPage('feedPage',this)" aria-label="Лента"><span class="nav-icon">▤</span><span>Лента</span></button>
-    <button class="nav-item" onclick="showPage('contactsPage',this)" aria-label="Контакты"><span class="nav-icon">♙</span><span>Контакты</span></button>
-    <button class="nav-item" onclick="showPage('profilePage',this)" aria-label="Профиль">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2Z"/></svg></span><span>Профиль</span>
+    <button class="nav-item" onclick="showPage('feedPage',this)" aria-label="Каналы"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15 2 6"/></svg></span><span>Каналы</span></button>
+    <button class="nav-item" onclick="showPage('contactsPage',this)" aria-label="Контакты"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20v-1.4A5.2 5.2 0 0 1 8 13.4h2a5.2 5.2 0 0 1 5.2 5.2V20"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17 14h.6a4 4 0 0 1 4 4v2"/></svg></span><span>Контакты</span></button>
+    <button class="nav-item" onclick="showPage('profilePage',this)" aria-label="Настройки">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span>Настройки</span>
     </button>
   </nav>
 <button class="fab home-compose-fab" id="createFab" aria-label="Создать чат">✎</button>
@@ -5622,6 +5624,35 @@ document.addEventListener('DOMContentLoaded',applySpiretChatWallpaper);
 #chatScreen .chat-head .chat-personalization-icon-btn{width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;padding:0!important;display:grid!important;place-items:center!important}
 #chatScreen .chat-head .chat-personalization-icon-btn img{width:23px!important;height:23px!important;max-width:23px!important;max-height:23px!important;object-fit:contain!important;filter:drop-shadow(0 0 2px rgba(177,111,255,.28))!important}
 </style>
+<script id="spiret-liquid-glass-stories">
+(function(){
+ function syncStories(){
+  const strip=document.getElementById('homeStories'),list=document.getElementById('chatList');
+  if(!strip||!list)return;
+  strip.querySelectorAll('.home-story-live').forEach(n=>n.remove());
+  const rows=[...list.querySelectorAll(':scope > .chat-row.chat-open')].slice(0,4);
+  rows.forEach(row=>{
+   const name=row.getAttribute('data-chat-title')||row.querySelector('.chat-name')?.textContent?.trim()||'Чат';
+   const avatar=row.querySelector('.home-neon-avatar,.avatar');
+   const button=document.createElement('button');button.type='button';button.className='home-story home-story-live';
+   button.setAttribute('aria-label','Открыть чат: '+name);
+   const bubble=document.createElement('span');bubble.className='home-story-avatar';
+   if(avatar){const img=avatar.querySelector('img');if(img){const copy=img.cloneNode();copy.removeAttribute('loading');bubble.appendChild(copy)}else bubble.textContent=(avatar.textContent||name).trim().slice(0,2)}
+   else bubble.textContent=name.slice(0,1);
+   const label=document.createElement('span');label.className='home-story-label';label.textContent=name;
+   button.append(bubble,label);button.addEventListener('click',()=>row.click());
+   strip.insertBefore(button,strip.querySelector('.home-story-add'));
+  });
+ }
+ function start(){
+  const list=document.getElementById('chatList');
+  if(!list)return;
+  new MutationObserver(syncStories).observe(list,{childList:true,subtree:true});
+  syncStories();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
 
