@@ -2120,7 +2120,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Retry only read operations after temporary network/server failures. Never retry
 // authorization failures or writes, and never clear/replace the user's session.
-async function retrySupabaseRead(operation, label, attempts = 3) {
+async function retrySupabaseRead(operation, label, attempts = 3, timeoutMs = 10000) {
   let lastError;
   for (let attempt = 0; attempt < attempts; attempt++) {
     let timeoutId;
@@ -2133,7 +2133,7 @@ async function retrySupabaseRead(operation, label, attempts = 3) {
             error.name = 'TimeoutError';
             error.status = 408;
             reject(error);
-          }, 10000);
+          }, timeoutMs);
         })
       ]);
       if (result?.error) throw result.error;
@@ -2618,7 +2618,7 @@ async function resolveMediaUrls(values){
  if(missing.length){
   const signedResult=await retrySupabaseRead(
    ()=>supabaseClient.storage.from('spiret-media').createSignedUrls(missing,3600),
-   'ссылки на аватары и баннеры', 2
+   'ссылки на аватары и баннеры', 2, 5000
   );
   const {data,error}=signedResult;
   if(error)throw new Error('Не удалось получить ссылки на изображения: '+(error.message||error));
@@ -3151,8 +3151,6 @@ async function updateProfile(){
  const medalsEl=$('profileMedals');
  if(medalsEl)medalsEl.hidden=!(currentUser.id==='0a28bfd2-d805-4215-b393-7631231341ce'||String(username||'').replace(/^@/,'').toLowerCase()==='user_0371e2dc');
 
- try{const ownerResult=await retrySupabaseRead(()=>supabaseClient.rpc('is_spiret_owner'),'проверка статуса владельца',2);isSpiretOwner=!!ownerResult.data;}
- catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  $('profileName').innerHTML=escapeHtml(displayName)+(isSpiretOwner?' <span class="verified" title="Владелец SpiretMod">✓</span>':'')+(isPro?' <span class="profile-pro-pill" title="SPIRET PRO" aria-label="SPIRET PRO">♛ PRO</span>':'');
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
@@ -3171,6 +3169,8 @@ async function updateProfile(){
  $('profileAvatar').style.backgroundColor=profileBackground;
  $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
  $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
+ try{const ownerResult=await retrySupabaseRead(()=>supabaseClient.rpc('is_spiret_owner'),'проверка статуса владельца',2);isSpiretOwner=!!ownerResult.data;}
+ catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  applyProFrame();applyNewYearProfileFrame(data?.seasonal_profile_frame);if(data?.seasonal_profile_frame==='new_year_2027'){try{localStorage.setItem('spiretmod_new_year_2027_claimed_'+currentUser.id,'1')}catch(e){}const eventBanner=$('newYearEventBanner');if(eventBanner)eventBanner.hidden=true;}applySpiretProfilePreferences();
  window.spiretProStyle={avatar:data?.pro_avatar_effect||'none',frame:data?.pro_profile_frame||'none',name:data?.pro_name_color||'default'};
  applySpiretProProfileStyle();
