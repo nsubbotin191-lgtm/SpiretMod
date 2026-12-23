@@ -2648,17 +2648,37 @@ async function resolveMediaUrls(values){
  }
  return result;
 }
+function getCachedSpiretMediaUrl(value){
+ if(!value)return '';
+ if(!value.startsWith('spiret-media:'))return value;
+ restoreSpiretMediaCache();
+ const item=mediaSignedUrlCache.get(value.slice('spiret-media:'.length));
+ return item&&item.expiresAt>Date.now()?item.url:'';
+}
+function paintSpiretAvatar(el,url){
+ if(!el||!url||el.querySelector('img'))return;
+ const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';
+ img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
+ img.src=url;el.replaceChildren(img);
+}
 async function applySpiretAvatarUrls(nodes){
  const pending=[...(nodes||[])].filter(el=>el&&el.getAttribute('data-avatar-source')&&!el.querySelector('img'));
  if(!pending.length)return;
- const urls=await resolveMediaUrls(pending.map(el=>el.getAttribute('data-avatar-source')));
+ // Paint browser URLs and still-valid local signed URLs synchronously. A slow
+ // Storage signing request must never hold already-known avatars behind a batch.
+ const unresolved=[];
  pending.forEach(el=>{
-  const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
-  if(!url||el.querySelector('img'))return;
-  const img=document.createElement('img');img.alt='';img.loading='eager';img.decoding='async';img.fetchPriority='high';
-  img.onerror=()=>{img.remove();el.textContent=el.getAttribute('data-avatar-fallback')||'•';};
-  img.src=url;el.replaceChildren(img);
+  const raw=el.getAttribute('data-avatar-source'),cached=getCachedSpiretMediaUrl(raw);
+  if(cached)paintSpiretAvatar(el,cached);else unresolved.push(el);
  });
+ if(!unresolved.length)return;
+ try{
+  const urls=await resolveMediaUrls(unresolved.map(el=>el.getAttribute('data-avatar-source')));
+  unresolved.forEach(el=>{
+   const raw=el.getAttribute('data-avatar-source'),url=raw?urls.get(raw):'';
+   if(url)paintSpiretAvatar(el,url);
+  });
+ }catch(error){console.warn('[SpiretMod] avatar URL batch failed:',error);}
 }
 async function resolveMediaUrl(value){
  if(!value)return '';
@@ -3173,20 +3193,28 @@ async function updateProfile(){
  $('profileHead').classList.toggle('is-pro',isPro);
  const proSubtitle=$('proEntrySubtitle');if(proSubtitle)proSubtitle.textContent=isPro?'Подписка активна · SPIRET PRO':'Анимированная звезда и премиум-возможности';
  $('profileEmail').textContent=username?'@'+username:'Username не задан';
- let signedAvatar='',signedBanner='';
- try{
-  const media=await resolveMediaUrls([avatarUrl,bannerUrl]);
-  signedAvatar=media.get(avatarUrl)||'';
-  signedBanner=media.get(bannerUrl)||'';
- }catch(e){console.warn('[SpiretMod] profile media URLs:',e);}
- if(signedAvatar){const preload=new Image();preload.decoding='async';preload.fetchPriority='high';preload.src=signedAvatar;}
- if(signedBanner){const preload=new Image();preload.decoding='async';preload.fetchPriority='high';preload.src=signedBanner;}
- $('profileAvatar').textContent=signedAvatar?'':shortName(displayName);
- $('profileAvatar').style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
- $('profileAvatar').style.backgroundSize='cover';$('profileAvatar').style.backgroundPosition='center';
- $('profileAvatar').style.backgroundColor=profileBackground;
- $('profileBanner').style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
- $('profileBanner').style.backgroundColor=profileBackground;$('profileHead').style.backgroundColor=profileBackground;
+ // Apply valid cached media immediately; refresh expired/missing signed URLs in background.
+ let signedAvatar=getCachedSpiretMediaUrl(avatarUrl),signedBanner=getCachedSpiretMediaUrl(bannerUrl);
+ const paintProfileMedia=()=>{
+  const avatarEl=$('profileAvatar'),bannerEl=$('profileBanner');
+  if(avatarEl){
+   avatarEl.textContent=signedAvatar?'':shortName(displayName);
+   avatarEl.style.backgroundImage=signedAvatar?'url("'+signedAvatar.replace(/"/g,'')+'")':'';
+   avatarEl.style.backgroundSize='cover';avatarEl.style.backgroundPosition='center';avatarEl.style.backgroundColor=profileBackground;
+  }
+  if(bannerEl){
+   bannerEl.style.backgroundImage=signedBanner?'linear-gradient(180deg,rgba(11,7,19,.08),rgba(22,12,38,.78)),url("'+signedBanner.replace(/"/g,'')+'")':'';
+   bannerEl.style.backgroundColor=profileBackground;
+  }
+  $('profileHead').style.backgroundColor=profileBackground;
+ };
+ paintProfileMedia();
+ if((avatarUrl&&!signedAvatar)||(bannerUrl&&!signedBanner)){
+  resolveMediaUrls([avatarUrl,bannerUrl]).then(media=>{
+   signedAvatar=media.get(avatarUrl)||signedAvatar;signedBanner=media.get(bannerUrl)||signedBanner;
+   if(currentUser?.id===profileResult.data?.id)paintProfileMedia();
+  }).catch(e=>console.warn('[SpiretMod] background profile media URLs:',e));
+ }
  try{const ownerResult=await retrySupabaseRead(()=>supabaseClient.rpc('is_spiret_owner'),'проверка статуса владельца',2);isSpiretOwner=!!ownerResult.data;}
  catch(error){console.warn('[SpiretMod] owner badge lookup failed:',error);isSpiretOwner=false;}
  applyProFrame();applyNewYearProfileFrame(data?.seasonal_profile_frame);if(data?.seasonal_profile_frame==='new_year_2027'){try{localStorage.setItem('spiretmod_new_year_2027_claimed_'+currentUser.id,'1')}catch(e){}const eventBanner=$('newYearEventBanner');if(eventBanner)eventBanner.hidden=true;}applySpiretProfilePreferences();
