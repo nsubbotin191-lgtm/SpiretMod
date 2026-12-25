@@ -1421,6 +1421,14 @@ body{
 @keyframes newYearFrameShift{to{--new-year-angle:360deg;filter:hue-rotate(360deg)}}
 .profile-avatar.new-year-frame{overflow:visible}
 @media(max-width:380px){.new-year-event-title{font-size:22px}.new-year-countdown{gap:4px}.new-year-countdown span{min-width:36px;font-size:17px}}
+
+/* Reliable home filters and compact header touch targets. */
+#chatList .home-neon-chat-row[hidden]{display:none!important}
+#homePage .home-glass-header{gap:7px;min-height:60px;margin:10px 14px 16px;padding:7px 8px!important;border-radius:22px}
+#homePage .home-glass-search{cursor:pointer;min-height:40px}
+#homePage .home-glass-header .home-pro-button{flex-basis:54px;min-width:54px}
+#homePage .home-glass-header .home-glass-brand .brand{font-size:clamp(16px,4.7vw,19px)!important}
+@media(max-width:360px){#homePage .home-glass-header{width:calc(100% - 20px);margin-left:10px;margin-right:10px;gap:5px}#homePage .home-glass-brand{gap:5px}#homePage .home-glass-logo{width:30px;height:30px;flex-basis:30px}#homePage .home-glass-search{padding:0 8px;font-size:11px}#homePage .home-glass-header .home-pro-button{flex-basis:48px;min-width:48px}}
 </style>
 <style id="spiret-poll-message-styles">.spiret-poll-message{min-width:210px;max-width:min(100%,330px);padding:12px;border:1px solid rgba(202,160,255,.32);border-radius:16px;background:rgba(35,21,56,.52);color:#f4eaff}.spiret-poll-question{font-weight:750;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.spiret-poll-total,.spiret-poll-footer{font-size:11px;color:rgba(235,218,255,.68);margin:7px 0}.spiret-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;width:100%;margin:7px 0;padding:10px 11px;border:1px solid rgba(192,145,255,.5);border-radius:11px;background:rgba(116,71,165,.16);color:#f5eaff;text-align:left}.spiret-poll-option.selected{border-color:#c49aff;background:rgba(140,83,205,.27)}.spiret-poll-option-label,.spiret-poll-option-stats{position:relative;z-index:1}.spiret-poll-option-label{overflow-wrap:anywhere}.spiret-poll-option-stats{white-space:nowrap;font-size:11px;color:#dfc7ff}.spiret-poll-option-bar{position:absolute;inset:0 auto 0 0;background:rgba(171,111,245,.18);pointer-events:none}.spiret-poll-option:disabled{opacity:1}</style>
 <style id="spiret-composer-mobile-fix">
@@ -3904,7 +3912,21 @@ async function renderMessages(expectedVersion=messageLoadVersion,expectedConvers
     const footer=document.createElement('div');footer.className='spiret-poll-footer';footer.textContent=m.poll.multiple_choice?'Можно выбрать несколько вариантов':'Выбери один вариант';card.appendChild(footer);b.appendChild(card);
    }else if(m.content){const t=document.createElement('div');t.className='message-content';appendFormattedMessage(t,m.content);animateProEmojiText(t);b.appendChild(t);}
    if(m.image_url){const img=document.createElement('img');img.src=mediaUrlMap.get(m.image_url)||'';if(!img.src)img.alt='Фото недоступно';img.className='chat-photo';img.loading='lazy';img.onclick=()=>window.open(img.src,'_blank','noopener,noreferrer');b.appendChild(img);}
-   else if(m.attachment_url&&m.attachment_type==='video'){const video=document.createElement('video');video.src=mediaUrlMap.get(m.attachment_url)||'';video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';b.appendChild(video);}
+   else if(m.attachment_url&&m.attachment_type==='video'){
+    const video=document.createElement('video');
+    const initialVideoUrl=mediaUrlMap.get(m.attachment_url)||'';
+    video.controls=true;video.playsInline=true;video.preload='metadata';video.className='chat-video';
+    video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label','Видеосообщение');
+    if(initialVideoUrl)video.src=initialVideoUrl;
+    let videoUrlRetry=false;
+    video.addEventListener('error',async()=>{
+     if(videoUrlRetry||!m.attachment_url.startsWith('spiret-media:'))return;
+     videoUrlRetry=true;
+     try{const freshUrl=await refreshSpiretAvatarUrl(m.attachment_url);if(freshUrl){video.src=freshUrl;video.load();}}
+     catch(error){console.warn('[SpiretMod] video URL refresh failed:',error);}
+    });
+    b.appendChild(video);
+   }
    else if(m.attachment_url&&m.attachment_type==='file'){const fileLink=document.createElement('a');fileLink.href=mediaUrlMap.get(m.attachment_url)||'#';fileLink.target='_blank';fileLink.rel='noopener noreferrer';fileLink.className='chat-file-attachment';fileLink.textContent='📎 '+(m.attachment_name||'Скачать файл')+' · '+formatAttachmentSize(m.attachment_size);b.appendChild(fileLink);}
    const counts={};(m.reactions||[]).forEach(r=>counts[r.emoji]=(counts[r.emoji]||0)+1);
    if(Object.keys(counts).length){
@@ -4132,11 +4154,14 @@ $('authForm').addEventListener('submit', function(event) {
 });
 let activeHomeChatFilter='all';
 function applyHomeChatFilters(){
- const query=($('searchInput')?.value||'').toLowerCase().trim();
- document.querySelectorAll('#chatList .chat-row').forEach(row=>{
-  const matchesType=activeHomeChatFilter==='all'||row.dataset.chatKind===activeHomeChatFilter;
-  const matchesText=!query||row.textContent.toLowerCase().includes(query);
-  row.classList.toggle('home-filter-hidden',!(matchesType&&matchesText));
+ const query=($('searchInput')?.value||'').toLocaleLowerCase('ru').trim();
+ document.querySelectorAll('#chatList .home-neon-chat-row').forEach(row=>{
+  const kind=row.dataset.chatKind||'personal';
+  const matchesType=activeHomeChatFilter==='all'||kind===activeHomeChatFilter;
+  const matchesText=!query||row.textContent.toLocaleLowerCase('ru').includes(query);
+  const visible=matchesType&&matchesText;
+  row.hidden=!visible;
+  row.setAttribute('aria-hidden',String(!visible));
  });
 }
 $('searchInput').addEventListener('input',applyHomeChatFilters);
